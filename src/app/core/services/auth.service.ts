@@ -303,14 +303,21 @@ export class AuthService implements OnDestroy {
     this.verificationResendError.set(null);
   }
 
-  async signInWithGoogle(): Promise<boolean> {
+  async signInWithGoogle(returnUrl?: string): Promise<boolean> {
     this.clearError();
 
     try {
+      const callbackUrl = new URL('/registro', window.location.origin);
+      callbackUrl.searchParams.set('google', '1');
+
+      if (returnUrl?.startsWith('/') && !returnUrl.startsWith('//')) {
+        callbackUrl.searchParams.set('returnUrl', returnUrl);
+      }
+
       const { error } = await this.supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/registro?google=1`,
+          redirectTo: callbackUrl.toString(),
           queryParams: {
             prompt: 'select_account'
           }

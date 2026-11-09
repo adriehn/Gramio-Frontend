@@ -1,4 +1,4 @@
-﻿import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { RegisterComponent } from '@features/auth/register/register';
 import { ContactComponent } from './shared/contact/contact';
@@ -46,6 +46,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/observed-tdee/observed-tdee')
         .then(m => m.ObservedTdeeComponent)
+  },
+  {
+    path: 'planes',
+    loadComponent: () =>
+      import('./features/subscriptions/subscriptions')
+        .then(m => m.SubscriptionsComponent)
   },
   {
     path: 'contacto',

@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: block;
   position: sticky;
   /* Cambiado de relative a sticky */
@@ -125,6 +125,7 @@
   min-width: 0;
 }
 
+.plans-action,
 .logout-button,
 .login-button,
 .register-button {
@@ -147,6 +148,19 @@
     color 0.2s ease,
     border-color 0.2s ease,
     transform 0.2s ease;
+}
+
+.plans-action {
+  border: 1px solid #cfe0ca;
+  background: #f3f8f0;
+  color: #32764b;
+}
+
+.plans-action:hover,
+.plans-action.active {
+  border-color: #a9c9a5;
+  background: #eaf4e6;
+  color: #24583c;
 }
 
 .logout-button svg {
@@ -195,7 +209,8 @@
 .menu-toggle:focus-visible,
 .logout-button:focus-visible,
 .login-button:focus-visible,
-.register-button:focus-visible {
+.register-button:focus-visible,
+.plans-action:focus-visible {
   outline: 3px solid rgba(87, 151, 107, 0.4);
   outline-offset: 3px;
 }
@@ -234,6 +249,12 @@
 
   .logout-button {
     padding: 9px 10px;
+  }
+
+  .plans-action {
+    min-height: 36px;
+    padding: 8px 9px;
+    font-size: 10px;
   }
 }
 
@@ -398,7 +419,8 @@
   }
 
   .navbar-actions .login-button,
-  .navbar-actions .register-button {
+  .navbar-actions .register-button,
+  .navbar-actions .plans-action {
     min-height: 36px;
     padding: 8px 10px;
     font-size: 11px;
@@ -432,7 +454,8 @@
   }
 
   .navbar-actions .login-button,
-  .navbar-actions .register-button {
+  .navbar-actions .register-button,
+  .navbar-actions .plans-action {
     padding-right: 7px;
     padding-left: 7px;
     font-size: 10px;

@@ -123,7 +123,9 @@ export class RegisterComponent implements OnInit {
           height_cm: Number(this.heightCm)
         });
 
-        await this.router.navigate(['/nutricion']);
+        await this.router.navigateByUrl(
+          this.getPostAuthDestination('/nutricion')
+        );
         return;
       }
 
@@ -146,6 +148,25 @@ export class RegisterComponent implements OnInit {
           : 'No se pudo completar el inicio de sesión con Google.'
       );
     }
+  }
+
+  private getPostAuthDestination(fallback: string): string {
+    const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+    return requestedUrl?.startsWith('/') && !requestedUrl.startsWith('//')
+      ? requestedUrl
+      : fallback;
+  }
+
+  private getEmailConfirmationRedirect(): string {
+    const redirectUrl = new URL('/login', window.location.origin);
+    const destination = this.getPostAuthDestination('/perfil');
+
+    if (destination !== '/perfil') {
+      redirectUrl.searchParams.set('returnUrl', destination);
+    }
+
+    return redirectUrl.toString();
   }
 
   private async saveProfile(
@@ -186,7 +207,9 @@ export class RegisterComponent implements OnInit {
     this.auth.clearError();
     this.isSubmitting.set(true);
 
-    const success = await this.auth.signInWithGoogle();
+    const success = await this.auth.signInWithGoogle(
+      this.getPostAuthDestination('/nutricion')
+    );
 
     if (!success) {
       this.errorMessage.set(
@@ -289,7 +312,9 @@ export class RegisterComponent implements OnInit {
           '¡Tu perfil fue completado correctamente!'
         );
 
-        await this.router.navigate(['/perfil']);
+        await this.router.navigateByUrl(
+          this.getPostAuthDestination('/perfil')
+        );
         return;
       }
 
@@ -297,7 +322,8 @@ export class RegisterComponent implements OnInit {
         email: this.email.trim(),
         password: this.password,
         options: {
-          data: profileMetadata
+          data: profileMetadata,
+          emailRedirectTo: this.getEmailConfirmationRedirect()
         }
       });
 
@@ -320,7 +346,9 @@ export class RegisterComponent implements OnInit {
         '¡Tu cuenta fue creada correctamente!'
       );
 
-      await this.router.navigate(['/perfil']);
+      await this.router.navigateByUrl(
+        this.getPostAuthDestination('/perfil')
+      );
 
     } catch (error: unknown) {
       this.errorMessage.set(

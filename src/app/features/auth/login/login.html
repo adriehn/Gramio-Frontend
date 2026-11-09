@@ -1,4 +1,4 @@
-﻿
+
 <main class="login-page">
   <section class="login-card" aria-labelledby="login-title">
 
@@ -143,7 +143,7 @@
 
     <p class="register-prompt">
       ¿Todavía no tenés una cuenta?
-      <a routerLink="/registro">Crear cuenta</a>
+      <a routerLink="/registro" [queryParams]="returnUrl ? { returnUrl } : null">Crear cuenta</a>
     </p>
 
   </section>

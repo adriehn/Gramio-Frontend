@@ -1,4 +1,4 @@
-﻿<nav class="gramio-navbar" aria-label="Navegación principal">
+<nav class="gramio-navbar" aria-label="Navegación principal">
   <div class="navbar-brand">
     <a routerLink="/" class="brand-link" aria-label="Gramio - Inicio">
       <span class="brand-icon">
@@ -136,6 +136,7 @@
 
   <div class="navbar-actions">
     @if (auth.isAuthenticated()) {
+    <a routerLink="/planes" routerLinkActive="active" class="plans-action">Mi suscripción</a>
     <button type="button" (click)="logout()" class="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
@@ -146,6 +147,7 @@
       <span class="logout-label">Salir</span>
     </button>
     } @else {
+    <a routerLink="/planes" class="plans-action">Planes</a>
     <a routerLink="/login" class="login-button">Iniciar sesión</a>
     <a routerLink="/registro" class="register-button">Registrarse</a>
     }
