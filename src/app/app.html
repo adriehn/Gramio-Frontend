@@ -1,9 +1,12 @@
-﻿<div class="min-h-screen bg-slate-900 text-slate-100 flex flex-col">
+﻿
+<div class="min-h-screen bg-slate-900 text-slate-100 flex flex-col">
   <app-navbar></app-navbar>
 
   <main class="flex-1 w-full">
     <router-outlet></router-outlet>
-
   </main>
-  <app-hover-footer />
+
+  <app-hover-footer></app-hover-footer>
 </div>
+
+<app-premium-access-modal></app-premium-access-modal>

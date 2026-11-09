@@ -1,6 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map, Observable, tap , finalize  } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -17,6 +17,16 @@ import {
 export class SubscriptionService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/api/subscriptions`;
+
+  // Estado de suscripción disponible para toda la aplicación.
+  readonly subscriptionState = signal<UserSubscriptionState | null>(null);
+  readonly hasPremiumAccess = signal(false);
+  readonly subscriptionLoading = signal(false);
+
+  // Estado del modal Premium.
+  readonly premiumModalOpen = signal(false);
+  readonly premiumFeature = signal<string | null>(null);
+
 
   /** Obtiene los planes que el backend tiene habilitados. */
   getPlans(): Observable<SubscriptionPlan[]> {
@@ -64,8 +74,6 @@ export class SubscriptionService {
 
           return {
             accessPlan,
-            // `accessPlan` lo determina el backend; el frontend no concede
-            // acceso por su cuenta ni sustituye la autorización del servidor.
             hasPremiumAccess:
               data.hasPremiumAccess ?? accessPlan !== 'free',
             accessUntil,
@@ -73,6 +81,9 @@ export class SubscriptionService {
             subscription,
             planDetails: data.planDetails ?? null,
           };
+        }), tap((state) => {
+          this.subscriptionState.set(state);
+          this.hasPremiumAccess.set(state.hasPremiumAccess);
         }),
       );
   }
@@ -116,4 +127,26 @@ export class SubscriptionService {
         }),
       );
   }
+
+  /** Solicita la apertura del modal Premium. */
+  openPremiumModal(feature?: string): void {
+    this.premiumFeature.set(feature ?? null);
+    this.premiumModalOpen.set(true);
+  }
+
+  /** Cierra el modal Premium. */
+  closePremiumModal(): void {
+    this.premiumModalOpen.set(false);
+    this.premiumFeature.set(null);
+  }
+
+  /** Actualiza el estado de suscripción desde el backend. */
+  refreshSubscription(): Observable<UserSubscriptionState> {
+    this.subscriptionLoading.set(true);
+
+    return this.getMySubscription().pipe(
+      finalize(() => this.subscriptionLoading.set(false)),
+    );
+  }
+
 }

@@ -1,0 +1,81 @@
+
+@if (isOpen()) {
+  <div
+    class="premium-backdrop"
+    (click)="close()"
+    role="presentation"
+  >
+    <section
+      class="premium-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="premium-title"
+      aria-describedby="premium-description"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        type="button"
+        class="premium-close"
+        aria-label="Cerrar"
+        (click)="close()"
+      >
+        ×
+      </button>
+
+      <div class="premium-symbol" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 5.5c-1.4 8.1-5.5 12.2-13.5 13.6 8 1.4 12.1 5.5 13.5 13.4 1.4-7.9 5.5-12 13.5-13.4C29.5 17.7 25.4 13.6 24 5.5Z"/>
+          <path d="M11 31c-.7 4-2.7 6-6.5 6.7 3.8.7 5.8 2.7 6.5 6.3.7-3.6 2.7-5.6 6.5-6.3-3.8-.7-5.8-2.7-6.5-6.7Z"/>
+        </svg>
+      </div>
+
+      <span class="premium-eyebrow">GRAMIO PREMIUM</span>
+
+      <h2 id="premium-title">
+        Desbloqueá {{ featureTitle() }}
+      </h2>
+
+      <p id="premium-description">
+        {{ featureDescription() }}
+      </p>
+
+      <div class="premium-benefits">
+        <div>
+          <span class="benefit-check">✓</span>
+          Historial y seguimiento avanzado
+        </div>
+
+        <div>
+          <span class="benefit-check">✓</span>
+          Herramientas para conocer tu progreso
+        </div>
+
+        <div>
+          <span class="benefit-check">✓</span>
+          Más libertad para crear tus recetas
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="premium-primary"
+        (click)="goToPlans()"
+      >
+        Ver planes Premium
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <button
+        type="button"
+        class="premium-secondary"
+        (click)="close()"
+      >
+        Seguir con el plan gratuito
+      </button>
+
+      <span class="premium-footnote">
+        Elegí el plan que mejor acompañe tus objetivos.
+      </span>
+    </section>
+  </div>
+}
