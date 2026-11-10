@@ -16,6 +16,10 @@ export class FoodDiaryService {
     readonly entries = signal<DiaryEntry[]>([]);
     readonly loading = signal(false);
     readonly error = signal<string | null>(null);
+    // Caché de etiquetas personalizadas.
+    customFoodsCacheUpdatedAt = 0;
+    customFoodsCacheTtlMs = 60_000;
+    myCustomFoods = signal<FoodItem[]>([]);
 
     readonly activeGroup = computed(
         () => this.groups().find(group => group.status === 'open') ?? null

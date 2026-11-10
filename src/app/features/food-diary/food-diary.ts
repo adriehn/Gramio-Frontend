@@ -76,7 +76,6 @@ export class FoodDiary {
   readonly showHelpModal = signal(false);
   // Mis alimentos y etiquetas personalizadas.
   readonly showMyCustomFoodsModal = signal(false);
-  readonly myCustomFoods = signal<FoodItem[]>([]);
   readonly loadingMyCustomFoods = signal(false);
   // Edición y eliminación de etiquetas personalizadas.
   readonly editingCustomFood = signal<FoodItem | null>(null);
@@ -109,9 +108,7 @@ export class FoodDiary {
   private readonly subscription = inject(SubscriptionService);
   readonly checkingRecipeAccess = signal(false);
 
-  // Caché de etiquetas personalizadas.
-  private customFoodsCacheUpdatedAt = 0;
-  private readonly customFoodsCacheTtlMs = 60_000;
+
 
   readonly filteredHistory = computed(() => {
     const filter = this.historyFilter();
@@ -1112,7 +1109,7 @@ export class FoodDiary {
       )
       .subscribe({
         next: updatedFood => {
-          this.myCustomFoods.update(foods =>
+          this.diary.myCustomFoods.update(foods =>
             foods.map(item =>
               item.id === food.id
                 ? {
@@ -1128,7 +1125,7 @@ export class FoodDiary {
                 : item
             )
           );
-          this.customFoodsCacheUpdatedAt = Date.now();
+          this.diary.customFoodsCacheUpdatedAt = Date.now();
           // Si el alimento también estaba seleccionado, actualizarlo.
           if (this.selectedFood()?.id === food.id) {
             this.selectedFood.update(current =>
@@ -1205,7 +1202,7 @@ export class FoodDiary {
       )
       .subscribe({
         next: () => {
-          this.myCustomFoods.update(foods =>
+          this.diary.myCustomFoods.update(foods =>
             foods.filter(item => item.id !== food.id)
           );
 
@@ -1218,7 +1215,7 @@ export class FoodDiary {
           this.searchResults.update(foods =>
             foods.filter(item => item.id !== food.id)
           );
-          this.customFoodsCacheUpdatedAt = Date.now();
+          this.diary.customFoodsCacheUpdatedAt = Date.now();
           this.deletingCustomFood.set(null);
           this.editingCustomFood.set(null);
           this.localError.set(null);
@@ -1249,6 +1246,13 @@ export class FoodDiary {
 
   requestDeleteCustomRecipe(food: FoodItem): void {
     if (this.recipeActionBusy()) return;
+
+    // Verificamos si es Premium antes de mostrar la confirmación
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('additional_recipes');
+      return;
+    }
+
     this.localError.set(null);
     this.deletingCustomRecipe.set(food);
   }
@@ -1330,47 +1334,72 @@ export class FoodDiary {
 
 
   openMyCustomFoods(): void {
+    if (this.loadingMyCustomFoods()) return;
 
-    console.log('[GRAMIO] Estado de suscripción:', {
-      subscriptionState: this.subscription.subscriptionState(),
-      hasPremiumAccess: this.subscription.hasPremiumAccess(),
-      subscriptionLoading: this.subscription.subscriptionLoading()
-    });
-
-    // Verificar que la suscripción esté cargada.
-    if (!this.ensureSubscriptionLoaded(
-      () => this.openMyCustomFoods()
-    )) {
-      return;
-    }
-
-    // Las etiquetas personalizadas son exclusivas de Premium.
+    // Si el estado local no indica Premium, volver a verificar
+    // contra el backend antes de abrir el modal.
     if (!this.subscription.hasPremiumAccess()) {
-      this.subscription.openPremiumModal('custom_foods');
+
+      // No iniciar consultas duplicadas.
+      if (this.subscription.subscriptionLoading()) {
+        this.localError.set(
+          'Estamos verificando tu suscripción. Volvé a intentarlo en unos segundos.'
+        );
+        return;
+      }
+
+      this.subscription.refreshSubscription()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (state) => {
+
+            // El backend confirma que no tiene Premium.
+            if (!state.hasPremiumAccess) {
+              this.subscription.openPremiumModal('custom_foods');
+              return;
+            }
+
+            // El backend confirma que sí tiene Premium.
+            // Continuamos con la apertura normal.
+            this.openMyCustomFoods();
+          },
+
+          error: (error: unknown) => {
+            console.error(
+              'Error verificando acceso Premium:',
+              error
+            );
+
+            // Ante un error de verificación no mostrar
+            // un falso mensaje de que necesita Premium.
+            this.localError.set(
+              this.getErrorMessage(
+                error,
+                'No se pudo verificar tu suscripción. Intentá nuevamente.'
+              )
+            );
+          }
+        });
+
       return;
     }
 
-    // Abrir el modal inmediatamente.
+    // Ya tiene Premium.
     this.showMyCustomFoodsModal.set(true);
     this.localError.set(null);
 
     // Si ya hay una petición en curso, no duplicarla.
-    if (this.loadingMyCustomFoods()) {
-      return;
-    }
+    if (this.loadingMyCustomFoods()) return;
 
-    // Comprobar si tenemos datos recientes en caché.
+    // Comprobar si la caché sigue vigente.
     const cacheIsValid =
-      this.customFoodsCacheUpdatedAt > 0 &&
-      Date.now() - this.customFoodsCacheUpdatedAt <
-      this.customFoodsCacheTtlMs;
+      this.diary.customFoodsCacheUpdatedAt > 0 &&
+      Date.now() - this.diary.customFoodsCacheUpdatedAt <
+      this.diary.customFoodsCacheTtlMs;
 
-    // Si la caché está vigente, no necesitamos consultar al backend.
-    if (cacheIsValid) {
-      return;
-    }
+    if (cacheIsValid) return;
 
-    // Consultar etiquetas al backend.
+    // Obtener etiquetas.
     this.loadingMyCustomFoods.set(true);
 
     this.diary.getMyCustomFoods()
@@ -1382,10 +1411,8 @@ export class FoodDiary {
       )
       .subscribe({
         next: (foods) => {
-          this.myCustomFoods.set(foods);
-
-          // Guardar momento de actualización de la caché.
-          this.customFoodsCacheUpdatedAt = Date.now();
+          this.diary.myCustomFoods.set(foods);
+          this.diary.customFoodsCacheUpdatedAt = Date.now();
         },
 
         error: (error: unknown) => {

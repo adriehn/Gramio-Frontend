@@ -1093,12 +1093,12 @@
                 <p>Cargando tus etiquetas personalizadas...</p>
             </div>
 
-            } @else if (myCustomFoods().length > 0) {
+            } @else if (this.diary.myCustomFoods().length > 0) {
 
             <!-- LISTADO -->
             <div class="custom-foods-list">
 
-                @for (food of myCustomFoods(); track food.id) {
+                @for (food of this.diary.myCustomFoods(); track food.id) {
 
                 <article class="custom-food-card">
 
@@ -1128,7 +1128,7 @@
                             <button type="button" class="custom-food-icon-button delete" aria-label="Eliminar etiqueta"
                                 title="Eliminar" (click)="requestDeleteCustomFood(food)"
                                 [disabled]="customFoodActionBusy()">
-🗑                            </button>
+                                🗑 </button>
 
                         </div>
                     </div>

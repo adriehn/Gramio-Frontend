@@ -21,7 +21,7 @@ export class SubscriptionService {
   // Estado de suscripción disponible para toda la aplicación.
   readonly subscriptionState = signal<UserSubscriptionState | null>(null);
   readonly hasPremiumAccess = signal(false);
-  readonly subscriptionLoading = signal(false);
+  readonly subscriptionLoading = signal(true);
 
   // Estado del modal Premium.
   readonly premiumModalOpen = signal(false);

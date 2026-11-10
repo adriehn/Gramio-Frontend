@@ -1,9 +1,9 @@
-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChangeDetectorRef, Component, OnInit, inject, HostListener } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
 import { BodyMeasurement, BodyMeasurementMetric, BodyMeasurementWrite, MeasurementMetricOption, ChartPoint, ChartTick } from '../../core/models/body-measurement.model';
 import { BodyMeasurementService } from '../../core/services/body-measurement.service';
 
@@ -64,23 +64,20 @@ export class BodyMeasurements implements OnInit {
       this.cdr.markForCheck();
     }
   }
+
   get chartLayout() {
     if (this.isMobileChart) {
       return {
         width: 360,
         height: 250,
-
         axisLeft: 42,
         axisRight: 350,
         axisLabelX: 35,
-
         plotLeft: 46,
         plotRight: 344,
         plotTop: 26,
         plotBottom: 194,
-
         dateLabelY: 230,
-
         tooltipWidth: 132,
         tooltipHeight: 42
       };
@@ -89,28 +86,26 @@ export class BodyMeasurements implements OnInit {
     return {
       width: 600,
       height: 230,
-
       axisLeft: 49,
       axisRight: 582,
       axisLabelX: 41,
-
       plotLeft: 58,
       plotRight: 572,
       plotTop: 34,
       plotBottom: 178,
-
       dateLabelY: 203,
-
       tooltipWidth: 154,
       tooltipHeight: 44
     };
   }
-  //Modal de Medicion
+
+  // Modal de Medicion
   showGuideImages = false;
   currentImageIndex = 0;
   guideImages = [
     '/medicion_corporal.jpg',
   ];
+  
   /** El mes se representa siempre con el día 1. */
   selectedMonth = this.firstDayOfMonth(new Date());
 
@@ -173,6 +168,7 @@ export class BodyMeasurements implements OnInit {
           this.compareFromId = this.measurements[this.measurements.length - 1]?.id ?? '';
         },
         error: (error: unknown) => {
+          console.error('ERROR DE LA API MEASUREMENTS:', error);
           this.errorMessage = this.readError(
             error,
             'No se pudieron cargar las mediciones.'
@@ -204,6 +200,7 @@ export class BodyMeasurements implements OnInit {
 
     this.formVisible = true;
   }
+
   get activeChartPoint(): (ChartPoint & {
     tooltipX: number;
     tooltipY: number;
@@ -244,6 +241,7 @@ export class BodyMeasurements implements OnInit {
       tooltipHeight: layout.tooltipHeight
     };
   }
+
   onChartPointEnter(date: string): void {
     this.hoveredChartDate = date;
   }
@@ -278,6 +276,7 @@ export class BodyMeasurements implements OnInit {
       this.hoveredChartDate = null;
     }
   }
+
   editMeasurement(item: BodyMeasurement): void {
     this.editingId = item.id;
     this.errorMessage = '';
@@ -524,135 +523,136 @@ export class BodyMeasurements implements OnInit {
       ?? this.metricOptions[0];
   }
 
-get chartPoints(): ChartPoint[] {
-  const rows = this.chartMeasurements;
+  get chartPoints(): ChartPoint[] {
+    const rows = this.chartMeasurements;
 
-  if (!rows.length) return [];
+    if (!rows.length) return [];
 
-  const values = rows.map(row =>
-    this.metricValue(row, this.selectedMetric)!
-  );
+    const values = rows.map(row =>
+      this.metricValue(row, this.selectedMetric)!
+    );
 
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
 
-  const padding = max === min
-    ? Math.max(Math.abs(max) * 0.04, 1)
-    : (max - min) * 0.18;
+    const padding = max === min
+      ? Math.max(Math.abs(max) * 0.04, 1)
+      : (max - min) * 0.18;
 
-  const low = min - padding;
-  const high = max + padding;
+    const low = min - padding;
+    const high = max + padding;
 
-  const layout = this.chartLayout;
+    const layout = this.chartLayout;
 
-  const plotWidth = layout.plotRight - layout.plotLeft;
-  const plotHeight = layout.plotBottom - layout.plotTop;
-  const valueRange = high - low;
+    const plotWidth = layout.plotRight - layout.plotLeft;
+    const plotHeight = layout.plotBottom - layout.plotTop;
+    const valueRange = high - low;
 
-  return rows.map((row, index) => {
-    const value = values[index];
+    return rows.map((row, index) => {
+      const value = values[index];
 
-    const x = rows.length === 1
-      ? (layout.plotLeft + layout.plotRight) / 2
-      : layout.plotLeft + (index / (rows.length - 1)) * plotWidth;
+      const x = rows.length === 1
+        ? (layout.plotLeft + layout.plotRight) / 2
+        : layout.plotLeft + (index / (rows.length - 1)) * plotWidth;
 
-    const y = layout.plotBottom -
-      ((value - low) / valueRange) * plotHeight;
+      const y = layout.plotBottom -
+        ((value - low) / valueRange) * plotHeight;
 
-    return {
-      x,
-      y,
-      value,
-      date: row.measured_on,
-      label: this.formatShortDate(row.measured_on)
-    };
-  });
-}
+      return {
+        x,
+        y,
+        value,
+        date: row.measured_on,
+        label: this.formatShortDate(row.measured_on)
+      };
+    });
+  }
+
   get chartPolyline(): string {
     return this.chartPoints
       .map(point => `${point.x},${point.y}`)
       .join(' ');
   }
 
-get chartAreaPath(): string {
-  const points = this.chartPoints;
+  get chartAreaPath(): string {
+    const points = this.chartPoints;
 
-  if (points.length < 2) return '';
+    if (points.length < 2) return '';
 
-  const first = points[0];
-  const last = points[points.length - 1];
-  const baseline = this.chartLayout.plotBottom;
+    const first = points[0];
+    const last = points[points.length - 1];
+    const baseline = this.chartLayout.plotBottom;
 
-  return [
-    `M ${first.x},${baseline}`,
-    ...points.map(point => `L ${point.x},${point.y}`),
-    `L ${last.x},${baseline}`,
-    'Z'
-  ].join(' ');
-}
-
-get chartTicks(): ChartTick[] {
-  const points = this.chartPoints;
-
-  if (!points.length) return [];
-
-  const values = points.map(point => point.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-
-  const padding = max === min
-    ? Math.max(Math.abs(max) * 0.04, 1)
-    : (max - min) * 0.18;
-
-  const low = min - padding;
-  const high = max + padding;
-
-  const layout = this.chartLayout;
-  const tickCount = 5;
-
-  return Array.from({ length: tickCount }, (_, index) => {
-    const ratio = index / (tickCount - 1);
-    const value = high - (high - low) * ratio;
-
-    const y = layout.plotTop +
-      ratio * (layout.plotBottom - layout.plotTop);
-
-    return {
-      value,
-      y,
-      label: value.toLocaleString('es-AR', {
-        maximumFractionDigits: 1
-      })
-    };
-  });
-}
-
-get chartDateLabels(): Array<{ x: number; label: string }> {
-  const points = this.chartPoints;
-
-  if (!points.length) return [];
-
-  const maxLabels = this.isMobileChart ? 4 : 5;
-
-  if (points.length <= maxLabels) {
-    return points.map(point => ({
-      x: point.x,
-      label: point.label
-    }));
+    return [
+      `M ${first.x},${baseline}`,
+      ...points.map(point => `L ${point.x},${point.y}`),
+      `L ${last.x},${baseline}`,
+      'Z'
+    ].join(' ');
   }
 
-  const indexes = Array.from(
-    { length: maxLabels },
-    (_, index) => Math.round(
-      index * (points.length - 1) / (maxLabels - 1)
-    )
-  );
+  get chartTicks(): ChartTick[] {
+    const points = this.chartPoints;
 
-  return [...new Set(indexes)].map(index => ({
-    x: points[index].x,
-    label: points[index].label
-  }));
-}
+    if (!points.length) return [];
+
+    const values = points.map(point => point.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    const padding = max === min
+      ? Math.max(Math.abs(max) * 0.04, 1)
+      : (max - min) * 0.18;
+
+    const low = min - padding;
+    const high = max + padding;
+
+    const layout = this.chartLayout;
+    const tickCount = 5;
+
+    return Array.from({ length: tickCount }, (_, index) => {
+      const ratio = index / (tickCount - 1);
+      const value = high - (high - low) * ratio;
+
+      const y = layout.plotTop +
+        ratio * (layout.plotBottom - layout.plotTop);
+
+      return {
+        value,
+        y,
+        label: value.toLocaleString('es-AR', {
+          maximumFractionDigits: 1
+        })
+      };
+    });
+  }
+
+  get chartDateLabels(): Array<{ x: number; label: string }> {
+    const points = this.chartPoints;
+
+    if (!points.length) return [];
+
+    const maxLabels = this.isMobileChart ? 4 : 5;
+
+    if (points.length <= maxLabels) {
+      return points.map(point => ({
+        x: point.x,
+        label: point.label
+      }));
+    }
+
+    const indexes = Array.from(
+      { length: maxLabels },
+      (_, index) => Math.round(
+        index * (points.length - 1) / (maxLabels - 1)
+      )
+    );
+
+    return [...new Set(indexes)].map(index => ({
+      x: points[index].x,
+      label: points[index].label
+    }));
+  }
 
   get chartMin(): number | null {
     const values = this.chartPoints.map(point => point.value);
@@ -820,20 +820,20 @@ get chartDateLabels(): Array<{ x: number; label: string }> {
   }
 
   private readError(error: unknown, fallback: string): string {
-    if (error instanceof Error) {
-      if (error.message === 'unauthorized') {
-        return 'Tu sesión expiró. Volvé a iniciar sesión.';
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) return 'Tu sesión expiró. Volvé a iniciar sesión.';
+      if (error.status === 403) return 'Necesitás ser usuario Premium para hacer esto.';
+
+      // Extrae el mensaje real que manda Supabase/Express
+      if (error.error && error.error.error) {
+        return error.error.error;
       }
-      if (error.message) return error.message;
     }
 
-    if (typeof error === 'object' && error !== null && 'message' in error) {
-      const message = (error as { message?: unknown }).message;
-      if (typeof message === 'string' && message) return message;
-    }
-
+    if (error instanceof Error && error.message) return error.message;
     return fallback;
   }
+
   openGuide(): void {
     this.currentImageIndex = 0;
     this.showGuideImages = true;
@@ -842,20 +842,4 @@ get chartDateLabels(): Array<{ x: number; label: string }> {
   closeGuide(): void {
     this.showGuideImages = false;
   }
-
-  //Metodos para agregar mas imagenes al modal.
-  /*
-    nextImage(): void {
-      if (this.currentImageIndex < this.guideImages.length - 1) {
-        this.currentImageIndex++;
-      }
-    }
-  
-    prevImage(): void {
-      if (this.currentImageIndex > 0) {
-        this.currentImageIndex--;
-      }
-    }
-      */
-
 }
