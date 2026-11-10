@@ -60,9 +60,7 @@ export class SubscriptionService {
       .pipe(
         map((response) => {
           if (!response?.success || !response.data) {
-            throw new Error(
-              response?.message || 'No se pudo consultar tu suscripción.',
-            );
+            throw new Error(response?.message || 'No se pudo consultar tu suscripción.',);
           }
 
           const data = response.data;

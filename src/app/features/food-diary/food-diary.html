@@ -32,32 +32,45 @@
                 </div>
 
                 <!-- 4 BOTONES PRINCIPALES AFUERA -->
+                <!-- ACCESOS PRINCIPALES A ALIMENTOS Y RECETAS -->
                 <div class="recipe-create-area">
                     <p class="hint">
-                        Organizá tus registros, creá recetas o consultá tus hábitos más frecuentes.
+                        Organizá tus registros, creá recetas o consultá tus alimentos personalizados.
                     </p>
 
                     <div class="recipe-actions main-four-buttons">
+
+                        <!-- Crear receta -->
                         <button type="button" class="recipe-create-button" (click)="openRecipeModal()"
                             [disabled]="diary.loading()">
                             <span aria-hidden="true">＋</span>
                             Crear receta
                         </button>
 
+                        <!-- Consultar recetas -->
                         <button type="button" class="secondary-button recipe-secondary-button" (click)="openMyRecipes()"
                             [disabled]="diary.loading()">
                             Ver mis recetas
                         </button>
 
-                        <button type="button" class="recipe-create-button"
-                            (click)="openLabelModal()" [disabled]="diary.loading()">
-                            +Nuevo alimento
+                        <!-- Crear alimento personalizado -->
+                        <button type="button" class="recipe-create-button" (click)="openLabelModal()"
+                            [disabled]="diary.loading()">
+                            + Nuevo alimento
                         </button>
 
+                        <!-- Consultar alimentos personalizados -->
+                        <button type="button" class="secondary-button recipe-secondary-button"
+                            (click)="openMyCustomFoods()" [disabled]="diary.loading()">
+                            Ver mis etiquetas
+                        </button>
+
+                        <!-- Historial -->
                         <button type="button" class="secondary-button recipe-secondary-button"
                             (click)="openHistoryModal()" [disabled]="diary.loading()">
                             Ver tu historial
                         </button>
+
                     </div>
                 </div>
 
@@ -823,7 +836,7 @@
 
     <!-- MODAL: CARGAR ETIQUETA MANUAL -->
     @if (showLabelModal()) {
-    <div class="modal-backdrop" >
+    <div class="modal-backdrop">
         <section class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="label-modal-title"
             (click)="$event.stopPropagation()">
 

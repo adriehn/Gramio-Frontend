@@ -30,7 +30,7 @@ export class RecipeCreatorModal implements OnInit {
   readonly yieldMode = signal<'raw' | 'pct' | 'manual'>('raw');
   readonly evaporationPct = signal<number>(10);
   readonly manualYieldG = signal<number | null>(null);
-  
+
   // Estado para el modal de info
   readonly showYieldInfo = signal(false);
 
@@ -133,7 +133,7 @@ export class RecipeCreatorModal implements OnInit {
           this.lines.set(newLines);
 
           const rawWeight = newLines.reduce((sum: number, ing: any) => sum + Number(ing.quantity_g), 0);
-          
+
           if (data.final_weight_g && data.final_weight_g < rawWeight) {
             this.yieldMode.set('manual');
             this.manualYieldG.set(data.final_weight_g);
@@ -229,62 +229,33 @@ export class RecipeCreatorModal implements OnInit {
     }
 
     const factor = 100 / portion;
-    const round100g = (val: number | null) => Math.round((val || 0) * factor * 10) / 10;
+
+    const round100g = (value: number | null): number =>
+      Math.round((value || 0) * factor * 10) / 10;
 
     const macros: RecipeMacros = {
       kcal_100: round100g(this.manualKcal()),
       protein_100: round100g(this.manualProtein()),
       carbs_100: round100g(this.manualCarbs()),
       fat_100: round100g(this.manualFat()),
-      fiber_100: round100g(this.manualFiber())
+      fiber_100: round100g(this.manualFiber()),
     };
 
-    this.saving.set(true);
+    this.lines.update((lines) => [
+      ...lines,
+      {
+        key: this.nextLineKey++,
+        name,
+        source: 'manual',
+        quantity_g: portion,
+        macros,
+        manual_macros: macros,
+      },
+    ]);
+
+    this.resetManualIngredient();
     this.error.set(null);
-
-    const payload: CreateRecipePayload = {
-      name: name,
-      ingredients: [
-        {
-          source: 'manual',
-          quantity_g: 100,
-          manual_name: name,
-          manual_macros: macros
-        }
-      ],
-      final_weight_g: 100
-    };
-
-    this.diary.createRecipe(payload)
-      .pipe(finalize(() => this.saving.set(false)))
-      .subscribe({
-        next: (createdFood) => {
-          this.lines.update(lines => [
-            ...lines,
-            {
-              key: this.nextLineKey++,
-              name: createdFood.name,
-              source: 'database',
-              quantity_g: portion,
-              food_id: createdFood.id,
-              macros: {
-                kcal_100: createdFood.kcal_100,
-                protein_100: createdFood.protein_100,
-                carbs_100: createdFood.carbs_100,
-                fat_100: createdFood.fat_100,
-                fiber_100: createdFood.fiber_100
-              }
-            }
-          ]);
-
-          this.resetManualIngredient();
-          this.error.set(null);
-          this.setMode('database');
-        },
-        error: (err) => {
-          this.error.set(err?.message || 'No se pudo guardar el ingrediente personalizado.');
-        }
-      });
+    this.setMode('database');
   }
 
   updateQuantity(key: number, quantity: number): void {

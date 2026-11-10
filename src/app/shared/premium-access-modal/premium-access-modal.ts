@@ -30,6 +30,7 @@ export class PremiumAccessModal {
       measurements: 'Progreso corporal',
       additional_recipes: 'Recetas personalizadas',
       recipes: 'Recetas personalizadas',
+      custom_foods: 'Alimentos personalizados',
     };
 
     return titles[feature ?? ''] ?? 'Esta función';
@@ -51,6 +52,8 @@ export class PremiumAccessModal {
         'Con Gramio Premium podés crear todas las recetas personalizadas que necesites.',
       recipes:
         'Creá y administrá tus recetas personalizadas sin límites.',
+      custom_foods:
+        'Creá y administrá tus propios alimentos a partir de la información nutricional de sus etiquetas. Esta función está disponible con Gramio Premium.',
     };
 
     return descriptions[feature ?? ''] ??

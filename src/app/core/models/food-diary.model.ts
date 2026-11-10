@@ -19,6 +19,8 @@ export interface FoodItem {
     fiber_100: number;
     user_id?: string;
     is_custom?: boolean;
+    is_recipe?: boolean;
+    is_custom_food?: boolean;
 }
 
 export interface DiarySession {
@@ -62,4 +64,22 @@ export interface FoodHistoryItem {
     category?: string;
     timesEaten: number;
     totalGrams: number;
+}
+export interface RecipeCreationAccess {
+    canCreate: boolean;
+    requiresPremium: boolean;
+    hasPremiumAccess: boolean;
+    remainingFreeRecipes: number | null;
+    accessPlan: string;
+    trialAvailable: boolean;
+    trialActive: boolean;
+}
+
+export interface CustomFoodPayload {
+    name: string;
+    kcal_100: number;
+    protein_100: number;
+    carbs_100: number;
+    fat_100: number;
+    fiber_100: number;
 }

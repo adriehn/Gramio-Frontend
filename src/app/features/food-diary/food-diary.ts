@@ -9,6 +9,7 @@ import { ProfileService } from '../../core/services/profile.service';
 import { effect } from '@angular/core';
 import { FoodDiaryService } from '../../core/services/food-diary.service';
 import { DiaryEntry, FoodItem, MealGroup, MealType, FoodHistoryItem } from '../../core/models/food-diary.model';
+import { SubscriptionService } from '@core/services/subscription.service';
 @Component({
   selector: 'app-food-diary',
   standalone: true,
@@ -67,6 +68,10 @@ export class FoodDiary {
   readonly myRecipes = signal<FoodItem[]>([]);
   readonly loadingMyRecipes = signal(false);
   readonly showHelpModal = signal(false);
+  // Mis alimentos y etiquetas personalizadas.
+  readonly showMyCustomFoodsModal = signal(false);
+  readonly myCustomFoods = signal<FoodItem[]>([]);
+  readonly loadingMyCustomFoods = signal(false);
   //señales para el ranking
   readonly showLabelModal = signal(false);
   readonly showHistoryModal = signal(false);
@@ -82,8 +87,9 @@ export class FoodDiary {
   readonly manualFat = signal<number | null>(null);
   readonly manualFiber = signal<number | null>(null);
   readonly manualSaving = signal(false);
-
-
+  // --- Premium ---
+  private readonly subscription = inject(SubscriptionService);
+  readonly checkingRecipeAccess = signal(false);
 
   readonly filteredHistory = computed(() => {
     const filter = this.historyFilter();
@@ -98,14 +104,19 @@ export class FoodDiary {
 
   //Modal Etiqueta Manual
   openLabelModal(): void {
-    this.localError.set(null);
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
     this.manualName.set('');
-    this.manualQuantity.set(null);
-    this.manualKcal.set(null);
-    this.manualProtein.set(null);
-    this.manualCarbs.set(null);
-    this.manualFat.set(null);
-    this.manualFiber.set(null);
+    this.manualQuantity.set(100);
+    this.manualKcal.set(0);
+    this.manualProtein.set(0);
+    this.manualCarbs.set(0);
+    this.manualFat.set(0);
+    this.manualFiber.set(0);
+    this.localError.set(null);
     this.showLabelModal.set(true);
   }
 
@@ -125,45 +136,33 @@ export class FoodDiary {
     const portion = this.manualQuantity();
 
     if (!name) {
-      this.localError.set('Ingresá el nombre del producto.');
+      this.localError.set('Ingresá el nombre del alimento.');
       return;
     }
 
-    if (!portion || portion <= 0) {
+    if (portion === null || !Number.isFinite(portion) || portion <= 0) {
       this.localError.set('La porción debe ser mayor que cero.');
       return;
     }
 
+    const factor = 100 / portion;
+
+    const to100g = (value: number | null): number =>
+      Math.round((value ?? 0) * factor * 10) / 10;
+
+    const payload = {
+      name,
+      kcal_100: to100g(this.manualKcal()),
+      protein_100: to100g(this.manualProtein()),
+      carbs_100: to100g(this.manualCarbs()),
+      fat_100: to100g(this.manualFat()),
+      fiber_100: to100g(this.manualFiber()),
+    };
+
     this.manualSaving.set(true);
     this.localError.set(null);
 
-    // Calculamos el factor para llevarlo a 100g
-    const factor = 100 / portion;
-    const round100g = (val: number | null) => Math.round((val || 0) * factor * 10) / 10;
-
-    const macros = {
-      kcal_100: round100g(this.manualKcal()),
-      protein_100: round100g(this.manualProtein()),
-      carbs_100: round100g(this.manualCarbs()),
-      fat_100: round100g(this.manualFat()),
-      fiber_100: round100g(this.manualFiber())
-    };
-
-    // Reutilizamos el endpoint de recetas pero con un solo ingrediente manual (comportamiento idéntico al manual tab)
-    const payload: any = {
-      name: name,
-      ingredients: [
-        {
-          source: 'manual',
-          quantity_g: 100,
-          manual_name: name,
-          manual_macros: macros
-        }
-      ],
-      is_cooked: false
-    };
-
-    this.diary.createRecipe(payload)
+    this.diary.createCustomFood(payload)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.manualSaving.set(false))
@@ -171,16 +170,33 @@ export class FoodDiary {
       .subscribe({
         next: (createdFood) => {
           this.showLabelModal.set(false);
-          // Seleccionamos automáticamente el alimento creado para que el usuario pueda agregarlo a su grupo
+          this.localError.set(null);
           this.selectFood(createdFood);
         },
         error: (error: unknown) => {
+          console.error('Error creando alimento personalizado:', error);
+
+          if (
+            typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            error.code === 'PREMIUM_REQUIRED'
+          ) {
+            this.subscription.openPremiumModal('custom_foods');
+            return;
+          }
+
           this.localError.set(
-            this.getErrorMessage(error, 'No se pudo guardar la etiqueta manual.')
+            this.getErrorMessage(
+              error,
+              'No se pudo crear el alimento personalizado.'
+            )
           );
         }
       });
   }
+
+
   //Modal Ver Historial
   openHistoryModal(): void {
     this.localError.set(null);
@@ -931,10 +947,50 @@ export class FoodDiary {
 
     return fallback;
   }
+
   openRecipeModal(foodId: string | null = null): void {
+    if (this.checkingRecipeAccess()) return;
+
+    if (foodId) {
+      if (!this.subscription.hasPremiumAccess()) {
+        this.subscription.openPremiumModal('additional_recipes');
+        return;
+      }
+
+      this.editingRecipeId.set(foodId);
+      this.showRecipeModal.set(true);
+      return;
+    }
+
+    this.checkingRecipeAccess.set(true);
     this.localError.set(null);
-    this.editingRecipeId.set(foodId);
-    this.showRecipeModal.set(true);
+
+    this.diary.getRecipeCreationAccess()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.checkingRecipeAccess.set(false))
+      )
+      .subscribe({
+        next: (access) => {
+          if (!access.canCreate) {
+            this.subscription.openPremiumModal('additional_recipes');
+            return;
+          }
+
+          this.editingRecipeId.set(null);
+          this.showRecipeModal.set(true);
+        },
+        error: (error: unknown) => {
+          console.error('Error consultando el acceso a recetas:', error);
+
+          this.localError.set(
+            this.getErrorMessage(
+              error,
+              'No se pudo comprobar el acceso a recetas.'
+            )
+          );
+        }
+      });
   }
 
   // Modificá onRecipeCreated (sirve para ambos, crear y editar)
@@ -1029,4 +1085,42 @@ export class FoodDiary {
     return `${year}-${month}-${day}`;
   }
 
+
+  openMyCustomFoods(): void {
+    // Las etiquetas personalizadas son exclusivas de Premium.
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
+    if (this.loadingMyCustomFoods()) return;
+
+    this.loadingMyCustomFoods.set(true);
+    this.localError.set(null);
+
+    this.diary.getMyCustomFoods()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loadingMyCustomFoods.set(false))
+      )
+      .subscribe({
+        next: (foods) => {
+          this.myCustomFoods.set(foods);
+          this.showMyCustomFoodsModal.set(true);
+        },
+        error: (error: unknown) => {
+          console.error(
+            'Error obteniendo alimentos personalizados:',
+            error
+          );
+
+          this.localError.set(
+            this.getErrorMessage(
+              error,
+              'No se pudieron cargar tus etiquetas.'
+            )
+          );
+        }
+      });
+  }
 }

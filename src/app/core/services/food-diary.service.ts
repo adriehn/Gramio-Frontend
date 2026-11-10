@@ -4,7 +4,7 @@ import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { SupabaseService } from './supabase.service';
 import { environment } from '../../../environments/environment';
 import { CreateRecipePayload } from '../models/recipe.model';
-import { MealType, FoodItem, DiarySession, MealGroup, DiaryEntry, FoodHistoryItem } from '../models/food-diary.model';
+import { RecipeCreationAccess, CustomFoodPayload, MealType, FoodItem, DiarySession, MealGroup, DiaryEntry, FoodHistoryItem } from '../models/food-diary.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -132,7 +132,13 @@ export class FoodDiaryService {
 
         if (!session) {
             return throwError(
-                () => new Error('No hay una jornada activa.')
+                () => new Error('No hay una jornada activa. Actualizá el registro para iniciar una.')
+            );
+        }
+
+        if (session.status !== 'open') {
+            return throwError(
+                () => new Error('La jornada ya está cerrada. Actualizá el registro para iniciar una nueva.')
             );
         }
 
@@ -874,6 +880,161 @@ export class FoodDiaryService {
 
                 return Array.from(historyMap.values());
             })
+        );
+    }
+
+    //*************************************************************/
+    //Funciones para crear etiquetas de alimentos personalizados.
+    //*************************************************************/
+    private nutritionApiRequest<T>(
+        path: string,
+        method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
+        payload?: unknown,
+    ): Observable<T> {
+        return from(this.supabase.client.auth.getSession()).pipe(
+            switchMap(({ data, error: sessionError }) => {
+                if (sessionError) {
+                    return throwError(() => sessionError);
+                }
+
+                const token = data.session?.access_token;
+
+                if (!token) {
+                    return throwError(
+                        () => new Error('Tu sesión expiró. Iniciá sesión nuevamente.')
+                    );
+                }
+
+                return from(
+                    fetch(`${environment.apiUrl}/api/nutrition${path}`, {
+                        method,
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                        ...(payload !== undefined
+                            ? { body: JSON.stringify(payload) }
+                            : {}),
+                    }).then(async (response) => {
+                        const body = await response.json().catch(() => null);
+
+                        if (!response.ok || !body?.success) {
+                            const error = new Error(
+                                body?.message || 'No se pudo completar la operación.'
+                            );
+
+                            Object.assign(error, {
+                                status: response.status,
+                                code: body?.code,
+                                feature: body?.feature,
+                                data: body?.data,
+                            });
+
+                            throw error;
+                        }
+
+                        return (body.data ?? true) as T;
+                    })
+                );
+            })
+        );
+    }
+    getRecipeCreationAccess(): Observable<RecipeCreationAccess> {
+        return this.nutritionApiRequest<RecipeCreationAccess>(
+            '/recipes/creation-access'
+        );
+    }
+    createCustomFood(payload: CustomFoodPayload): Observable<FoodItem> {
+        return this.nutritionApiRequest<{
+            id: string;
+            food_id: string;
+            name: string;
+            kcal_100: number;
+            protein_100: number;
+            carbs_100: number;
+            fat_100: number;
+            fiber_100: number;
+        }>('/custom-foods', 'POST', payload).pipe(
+            map((food) => ({
+                id: food.food_id || food.id,
+                name: food.name,
+                kcal_100: Number(food.kcal_100),
+                protein_100: Number(food.protein_100),
+                carbs_100: Number(food.carbs_100),
+                fat_100: Number(food.fat_100),
+                fiber_100: Number(food.fiber_100),
+                category: 'other',
+                is_custom: true,
+            } as FoodItem))
+        );
+    }
+    getCustomFood(foodId: string): Observable<FoodItem> {
+        return this.nutritionApiRequest<any>(
+            `/custom-foods/${encodeURIComponent(foodId)}`
+        ).pipe(
+            map((food) => ({
+                id: food.id,
+                name: food.name,
+                kcal_100: Number(food.kcal_100),
+                protein_100: Number(food.protein_100),
+                carbs_100: Number(food.carbs_100),
+                fat_100: Number(food.fat_100),
+                fiber_100: Number(food.fiber_100),
+                category: food.category,
+                is_custom: true,
+            } as FoodItem))
+        );
+    }
+
+    getMyCustomFoods(): Observable<FoodItem[]> {
+        return this.nutritionApiRequest<any[]>(
+            '/custom-foods'
+        ).pipe(
+            map((foods) =>
+                (foods ?? []).map((food) => ({
+                    id: food.food_id || food.id,
+                    name: food.name,
+                    brand: food.brand ?? null,
+                    category: food.category ?? 'other',
+                    kcal_100: Number(food.kcal_100),
+                    protein_100: Number(food.protein_100),
+                    carbs_100: Number(food.carbs_100),
+                    fat_100: Number(food.fat_100),
+                    fiber_100: Number(food.fiber_100),
+                    user_id: food.user_id,
+                    is_custom: true,
+                    is_custom_food: true,
+                } as FoodItem))
+            )
+        );
+    }
+
+    updateCustomFood(
+        foodId: string,
+        payload: CustomFoodPayload
+    ): Observable<FoodItem> {
+        return this.nutritionApiRequest<any>(
+            `/custom-foods/${encodeURIComponent(foodId)}`,
+            'PUT',
+            payload
+        ).pipe(
+            map((food) => ({
+                id: food.food_id || food.id,
+                name: food.name,
+                kcal_100: Number(food.kcal_100),
+                protein_100: Number(food.protein_100),
+                carbs_100: Number(food.carbs_100),
+                fat_100: Number(food.fat_100),
+                fiber_100: Number(food.fiber_100),
+                category: 'other',
+                is_custom: true,
+            } as FoodItem))
+        );
+    }
+    deleteCustomFood(foodId: string): Observable<boolean> {
+        return this.nutritionApiRequest<boolean>(
+            `/custom-foods/${encodeURIComponent(foodId)}`,
+            'DELETE'
         );
     }
 }
