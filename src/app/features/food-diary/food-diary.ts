@@ -1330,6 +1330,13 @@ export class FoodDiary {
 
 
   openMyCustomFoods(): void {
+
+    console.log('[GRAMIO] Estado de suscripción:', {
+      subscriptionState: this.subscription.subscriptionState(),
+      hasPremiumAccess: this.subscription.hasPremiumAccess(),
+      subscriptionLoading: this.subscription.subscriptionLoading()
+    });
+
     // Verificar que la suscripción esté cargada.
     if (!this.ensureSubscriptionLoaded(
       () => this.openMyCustomFoods()
