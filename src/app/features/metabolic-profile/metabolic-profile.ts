@@ -9,6 +9,7 @@ import { ProfileService } from '../../core/services/profile.service';
 import { MetabolicInput, Sex, BmrFormula, GoalType, FatMode, FiberMode, CalculatedTarget, ProteinMode } from '../../core/models/nutrition.model';
 import { EDUCATION_CONTENT, EducationTopic } from './metabolic-profile-education';
 import { AuthService } from '@core/services/auth.service';
+import { SupabaseService } from '../../core/services/supabase.service';
 @Component({
   selector: 'app-metabolic-profile',
   standalone: true,
@@ -21,6 +22,8 @@ export class MetabolicProfile implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly nutritionApi = inject(NutritionApiService);
   private readonly authService = inject(AuthService);
+  private readonly supabase = inject(SupabaseService).client;
+  readonly isGoogleAuth = signal<boolean>(false);
   @ViewChild('modalDialog')
   private modalDialog?: ElementRef<HTMLElement>;
 
@@ -127,6 +130,12 @@ export class MetabolicProfile implements OnInit {
 
 
   ngOnInit(): void {
+    // Averiguamos si el usuario entró con Google
+    this.supabase.auth.getUser().then(({ data }) => {
+      if (data?.user?.app_metadata?.provider === 'google') {
+        this.isGoogleAuth.set(true);
+      }
+    });
     forkJoin({
       profile: this.profileService.loadUserProfile(),
       target: this.profileService.loadActiveTarget()
@@ -175,27 +184,40 @@ export class MetabolicProfile implements OnInit {
 
     const currentEmail = this.authService.userProfile()?.email;
     let requiresEmailConfirmation = false;
+    let emailErrorMsg = '';
 
+    // 1. Intentamos actualizar el email primero (solo si lo modificó)
     if (this.editEmail() !== currentEmail) {
       const emailSuccess = await this.authService.updateEmail(this.editEmail());
 
       if (!emailSuccess) {
-        // Capturamos el error y detenemos la ejecución para que el usuario lo vea
-        const errorMsg = this.authService.currentError()?.userMessage || 'No se pudo actualizar el email. Por favor, intentá de nuevo más tarde.';
-        this.personalDataError.set(errorMsg);
-        return;
+        // Guardamos el error pero NO hacemos "return", para permitir que el nombre sí se guarde
+        emailErrorMsg = this.authService.currentError()?.userMessage || 'No se pudo procesar el cambio de email.';
+      } else {
+        requiresEmailConfirmation = true;
       }
-      requiresEmailConfirmation = true;
     }
 
+    // 2. Actualizamos SIEMPRE el Nombre y la Fecha de Nacimiento en la tabla perfiles
     this.profileService.updatePersonalData(this.editName(), this.editBirthDate())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(success => {
-        if (success) {
+
+        if (!success) {
+          this.personalDataError.set('Ocurrió un error al guardar tu nombre y fecha.');
+          return;
+        }
+
+        // 3. Evaluamos cómo terminó todo
+        if (emailErrorMsg) {
+          // El nombre se guardó, pero el email falló. Mostramos error y NO cerramos el modal.
+          this.personalDataError.set(`Nombre guardado, pero: ${emailErrorMsg}`);
+        } else {
+          // Todo fue un éxito
           this.isPersonalDataModalOpen.set(false);
 
           const msg = requiresEmailConfirmation
-            ? 'Datos actualizados. Revisá tu nueva casilla para confirmar el cambio de email.'
+            ? 'Datos guardados. Revisá tu nueva casilla para confirmar el cambio de email.'
             : 'Tus datos personales se actualizaron correctamente.';
 
           this.personalDataMessage.set(msg);
@@ -203,12 +225,9 @@ export class MetabolicProfile implements OnInit {
           timer(5000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
             this.personalDataMessage.set('');
           });
-        } else {
-          this.personalDataError.set('Ocurrió un error al guardar tus datos.');
         }
       });
   }
-
   private applyActiveTarget(): void {
     const current = this.activeTarget() as any; // Cast temporal a any si el tipado global aún no se actualizó
     if (!current) return;

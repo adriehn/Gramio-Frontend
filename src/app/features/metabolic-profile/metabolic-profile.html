@@ -551,7 +551,7 @@
 
 }<!-- Modal editar datos personales -->
 @if (isPersonalDataModalOpen()) {
-<div class="modal-backdrop" (click)="isPersonalDataModalOpen.set(false)">
+<div class="modal-backdrop" >
   <section class="education-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <div>
@@ -567,12 +567,25 @@
     <div class="modal-body fields-grid">
       <div class="field field-full">
         <label for="editName">Nombre y apellido</label>
-        <input id="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
+        <input id="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)"
+           />
       </div>
 
       <div class="field field-full">
         <label for="editEmail">Email</label>
-        <input id="editEmail" type="email" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)" />
+        <input id="editEmail" type="email" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)"
+          [disabled]="isGoogleAuth()" />
+
+        @if (isGoogleAuth()) {
+        <div class="notice"
+          style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; line-height: 1.5;">
+          <span aria-hidden="true" style="font-size: 14px; opacity: 0.8;"></span>
+          <div>
+            <strong style="display: block; color: #5c5335; margin-bottom: 2px;">Cuenta gestionada por Google</strong>
+            Por seguridad, el correo asociado a tu cuenta de Google no puede modificarse desde Gramio.
+          </div>
+        </div>
+        }
       </div>
 
       <div class="field field-full">
