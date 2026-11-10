@@ -1,7 +1,7 @@
 
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, defer, from, of } from 'rxjs';
-import {catchError,finalize,map,switchMap} from 'rxjs';
+import { catchError, finalize, map, switchMap } from 'rxjs';
 import { SupabaseService } from './supabase.service';
 import { MetabolicTargetRecord } from '../models/target.model';
 import { normalizeAppError } from '../utils/error-handler.util';
@@ -12,6 +12,7 @@ export interface UserProfile {
   sex: Sex;
   heightCm: number;
   birthDate: string;
+  displayName: string;
 }
 
 @Injectable({
@@ -43,7 +44,7 @@ export class ProfileService {
         return from(
           this.supabase
             .from('profiles')
-            .select('sex, height_cm, birth_date')
+            .select('sex, height_cm, birth_date, display_name')
             .eq('id', user.id)
             .maybeSingle()
         ).pipe(
@@ -59,7 +60,8 @@ export class ProfileService {
             return {
               sex: data.sex as Sex,
               heightCm: Number(data.height_cm),
-              birthDate: data.birth_date
+              birthDate: data.birth_date,
+              displayName: data.display_name
             };
           })
         );
