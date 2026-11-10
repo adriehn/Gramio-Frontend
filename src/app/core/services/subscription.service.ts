@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, tap , finalize  } from 'rxjs';
+import { map, Observable, tap, finalize } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -146,5 +146,12 @@ export class SubscriptionService {
       finalize(() => this.subscriptionLoading.set(false)),
     );
   }
-
+  /**
+   * Restablece el estado de suscripción a su valor inicial.
+   */
+  resetSubscriptionState(): void {
+    this.subscriptionState.set(null);
+    this.hasPremiumAccess.set(false);
+    this.subscriptionLoading.set(false);
+  }
 }

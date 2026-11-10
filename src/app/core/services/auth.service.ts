@@ -12,7 +12,8 @@ import { SupabaseService } from './supabase.service';
 import { AuthCredentials, UserProfile } from '../models/auth.model';
 import { AppError } from '../models/app-error.model';
 import { normalizeAppError } from '../utils/error-handler.util';
-
+import { Subscription } from 'rxjs';
+import { SubscriptionService } from './subscription.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -38,7 +39,10 @@ export class AuthService implements OnDestroy {
 
   readonly isAuthenticated = computed(() => this.session() !== null);
   readonly userEmail = computed(() => this.userProfile()?.email ?? '');
-
+  //suscription
+  private readonly subscriptionService = inject(SubscriptionService);
+  private subscriptionRequest: Subscription | null = null;
+  private subscriptionUserId: string | null = null;
   constructor() {
     void this.initSession();
   }
@@ -85,8 +89,15 @@ export class AuthService implements OnDestroy {
 
     const user = session?.user;
 
+    // No hay sesión: limpiar el perfil y el estado de suscripción.
     if (!user) {
       this.userProfile.set(null);
+
+      this.subscriptionRequest?.unsubscribe();
+      this.subscriptionRequest = null;
+      this.subscriptionUserId = null;
+
+      this.subscriptionService.resetSubscriptionState();
       return;
     }
 
@@ -94,6 +105,39 @@ export class AuthService implements OnDestroy {
       id: user.id,
       email: user.email ?? '',
       displayName: user.user_metadata?.['display_name']
+    });
+
+    // No volver a consultar la suscripción en cada renovación del token.
+    if (this.subscriptionUserId === user.id) {
+      return;
+    }
+
+    // Si cambió la cuenta, cancelar la consulta anterior y limpiar su estado.
+    this.subscriptionRequest?.unsubscribe();
+    this.subscriptionRequest = null;
+
+    this.subscriptionService.resetSubscriptionState();
+    this.subscriptionUserId = user.id;
+
+    const userId = user.id;
+
+    // Ejecutar después de que termine el callback de Supabase Auth.
+    queueMicrotask(() => {
+      // Evitar consultar si el usuario cerró sesión o cambió de cuenta.
+      if (this.session()?.user.id !== userId) {
+        return;
+      }
+
+      this.subscriptionRequest = this.subscriptionService
+        .refreshSubscription()
+        .subscribe({
+          error: (error: unknown) => {
+            console.error(
+              'Error sincronizando la suscripción:',
+              error
+            );
+          }
+        });
     });
   }
 
@@ -342,6 +386,10 @@ export class AuthService implements OnDestroy {
   ngOnDestroy(): void {
     this.authSubscription?.unsubscribe();
     this.authSubscription = null;
+
+    this.subscriptionRequest?.unsubscribe();
+    this.subscriptionRequest = null;
+
     this.clearResendCooldown();
   }
 }

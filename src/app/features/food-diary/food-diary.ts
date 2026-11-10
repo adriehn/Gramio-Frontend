@@ -8,8 +8,14 @@ import { RecipeCreatorModal } from './recipe-creator-modal/recipe-creator-modal'
 import { ProfileService } from '../../core/services/profile.service';
 import { effect } from '@angular/core';
 import { FoodDiaryService } from '../../core/services/food-diary.service';
-import { DiaryEntry, FoodItem, MealGroup, MealType, FoodHistoryItem } from '../../core/models/food-diary.model';
-import { SubscriptionService } from '@core/services/subscription.service';
+import {
+  DiaryEntry,
+  FoodItem,
+  MealGroup,
+  MealType,
+  FoodHistoryItem,
+  CustomFoodPayload
+} from '../../core/models/food-diary.model'; import { SubscriptionService } from '@core/services/subscription.service';
 @Component({
   selector: 'app-food-diary',
   standalone: true,
@@ -72,6 +78,18 @@ export class FoodDiary {
   readonly showMyCustomFoodsModal = signal(false);
   readonly myCustomFoods = signal<FoodItem[]>([]);
   readonly loadingMyCustomFoods = signal(false);
+  // Edición y eliminación de etiquetas personalizadas.
+  readonly editingCustomFood = signal<FoodItem | null>(null);
+  readonly deletingCustomFood = signal<FoodItem | null>(null);
+
+  readonly customFoodActionBusy = signal(false);
+
+  readonly editCustomFoodName = signal('');
+  readonly editCustomFoodKcal = signal<number | null>(null);
+  readonly editCustomFoodProtein = signal<number | null>(null);
+  readonly editCustomFoodCarbs = signal<number | null>(null);
+  readonly editCustomFoodFat = signal<number | null>(null);
+  readonly editCustomFoodFiber = signal<number | null>(null);
   //señales para el ranking
   readonly showLabelModal = signal(false);
   readonly showHistoryModal = signal(false);
@@ -90,6 +108,10 @@ export class FoodDiary {
   // --- Premium ---
   private readonly subscription = inject(SubscriptionService);
   readonly checkingRecipeAccess = signal(false);
+
+  // Caché de etiquetas personalizadas.
+  private customFoodsCacheUpdatedAt = 0;
+  private readonly customFoodsCacheTtlMs = 60_000;
 
   readonly filteredHistory = computed(() => {
     const filter = this.historyFilter();
@@ -950,6 +972,11 @@ export class FoodDiary {
 
   openRecipeModal(foodId: string | null = null): void {
     if (this.checkingRecipeAccess()) return;
+    if (!this.ensureSubscriptionLoaded(
+      () => this.openRecipeModal(foodId)
+    )) {
+      return;
+    }
 
     if (foodId) {
       if (!this.subscription.hasPremiumAccess()) {
@@ -987,6 +1014,222 @@ export class FoodDiary {
             this.getErrorMessage(
               error,
               'No se pudo comprobar el acceso a recetas.'
+            )
+          );
+        }
+      });
+  }
+  closeMyCustomFoodsModal(): void {
+    this.showMyCustomFoodsModal.set(false);
+  }
+
+  // =========================================================
+  // EDITAR ETIQUETAS PERSONALIZADAS
+  // =========================================================
+
+  beginEditCustomFood(food: FoodItem): void {
+    if (this.customFoodActionBusy()) return;
+
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
+    this.localError.set(null);
+    this.deletingCustomFood.set(null);
+    this.editingCustomFood.set(food);
+
+    this.editCustomFoodName.set(food.name);
+    this.editCustomFoodKcal.set(food.kcal_100);
+    this.editCustomFoodProtein.set(food.protein_100);
+    this.editCustomFoodCarbs.set(food.carbs_100);
+    this.editCustomFoodFat.set(food.fat_100);
+    this.editCustomFoodFiber.set(food.fiber_100);
+  }
+
+  cancelEditCustomFood(): void {
+    if (this.customFoodActionBusy()) return;
+
+    this.editingCustomFood.set(null);
+    this.localError.set(null);
+  }
+
+  saveCustomFoodChanges(): void {
+    const food = this.editingCustomFood();
+
+    if (!food || this.customFoodActionBusy()) return;
+
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
+    const name = this.editCustomFoodName().trim();
+
+    const values = [
+      this.editCustomFoodKcal(),
+      this.editCustomFoodProtein(),
+      this.editCustomFoodCarbs(),
+      this.editCustomFoodFat(),
+      this.editCustomFoodFiber()
+    ];
+
+    if (!name) {
+      this.localError.set('Ingresá el nombre de la etiqueta.');
+      return;
+    }
+
+    if (
+      values.some(
+        value =>
+          value === null ||
+          !Number.isFinite(value) ||
+          value < 0
+      )
+    ) {
+      this.localError.set(
+        'Completá todos los valores nutricionales con números iguales o mayores a cero.'
+      );
+      return;
+    }
+
+    const payload: CustomFoodPayload = {
+      name,
+      kcal_100: this.editCustomFoodKcal()!,
+      protein_100: this.editCustomFoodProtein()!,
+      carbs_100: this.editCustomFoodCarbs()!,
+      fat_100: this.editCustomFoodFat()!,
+      fiber_100: this.editCustomFoodFiber()!
+    };
+
+    this.customFoodActionBusy.set(true);
+    this.localError.set(null);
+
+    this.diary.updateCustomFood(food.id, payload)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.customFoodActionBusy.set(false))
+      )
+      .subscribe({
+        next: updatedFood => {
+          this.myCustomFoods.update(foods =>
+            foods.map(item =>
+              item.id === food.id
+                ? {
+                  ...item,
+                  ...updatedFood,
+                  id: food.id,
+                  brand: food.brand,
+                  category: food.category,
+                  user_id: food.user_id,
+                  is_custom: true,
+                  is_custom_food: true
+                }
+                : item
+            )
+          );
+          this.customFoodsCacheUpdatedAt = Date.now();
+          // Si el alimento también estaba seleccionado, actualizarlo.
+          if (this.selectedFood()?.id === food.id) {
+            this.selectedFood.update(current =>
+              current
+                ? {
+                  ...current,
+                  ...updatedFood,
+                  id: food.id,
+                  is_custom: true,
+                  is_custom_food: true
+                }
+                : null
+            );
+          }
+
+          this.editingCustomFood.set(null);
+          this.localError.set(null);
+        },
+        error: (error: unknown) => {
+          console.error('Error actualizando etiqueta personalizada:', error);
+
+          this.localError.set(
+            this.getErrorMessage(
+              error,
+              'No se pudo actualizar la etiqueta personalizada.'
+            )
+          );
+        }
+      });
+  }
+
+
+  // =========================================================
+  // ELIMINAR ETIQUETAS PERSONALIZADAS
+  // =========================================================
+
+  requestDeleteCustomFood(food: FoodItem): void {
+    if (this.customFoodActionBusy()) return;
+
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
+    this.localError.set(null);
+    this.editingCustomFood.set(null);
+    this.deletingCustomFood.set(food);
+  }
+
+  cancelDeleteCustomFood(): void {
+    if (this.customFoodActionBusy()) return;
+
+    this.deletingCustomFood.set(null);
+    this.localError.set(null);
+  }
+
+  confirmDeleteCustomFood(): void {
+    const food = this.deletingCustomFood();
+
+    if (!food || this.customFoodActionBusy()) return;
+
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('custom_foods');
+      return;
+    }
+
+    this.customFoodActionBusy.set(true);
+    this.localError.set(null);
+
+    this.diary.deleteCustomFood(food.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.customFoodActionBusy.set(false))
+      )
+      .subscribe({
+        next: () => {
+          this.myCustomFoods.update(foods =>
+            foods.filter(item => item.id !== food.id)
+          );
+
+          // Evitar conservar una selección de un alimento archivado.
+          if (this.selectedFood()?.id === food.id) {
+            this.selectedFood.set(null);
+            this.grams.set(100);
+          }
+
+          this.searchResults.update(foods =>
+            foods.filter(item => item.id !== food.id)
+          );
+          this.customFoodsCacheUpdatedAt = Date.now();
+          this.deletingCustomFood.set(null);
+          this.editingCustomFood.set(null);
+          this.localError.set(null);
+        },
+        error: (error: unknown) => {
+          console.error('Error eliminando etiqueta personalizada:', error);
+
+          this.localError.set(
+            this.getErrorMessage(
+              error,
+              'No se pudo eliminar la etiqueta personalizada.'
             )
           );
         }
@@ -1087,27 +1330,57 @@ export class FoodDiary {
 
 
   openMyCustomFoods(): void {
+    // Verificar que la suscripción esté cargada.
+    if (!this.ensureSubscriptionLoaded(
+      () => this.openMyCustomFoods()
+    )) {
+      return;
+    }
+
     // Las etiquetas personalizadas son exclusivas de Premium.
     if (!this.subscription.hasPremiumAccess()) {
       this.subscription.openPremiumModal('custom_foods');
       return;
     }
 
-    if (this.loadingMyCustomFoods()) return;
-
-    this.loadingMyCustomFoods.set(true);
+    // Abrir el modal inmediatamente.
+    this.showMyCustomFoodsModal.set(true);
     this.localError.set(null);
+
+    // Si ya hay una petición en curso, no duplicarla.
+    if (this.loadingMyCustomFoods()) {
+      return;
+    }
+
+    // Comprobar si tenemos datos recientes en caché.
+    const cacheIsValid =
+      this.customFoodsCacheUpdatedAt > 0 &&
+      Date.now() - this.customFoodsCacheUpdatedAt <
+      this.customFoodsCacheTtlMs;
+
+    // Si la caché está vigente, no necesitamos consultar al backend.
+    if (cacheIsValid) {
+      return;
+    }
+
+    // Consultar etiquetas al backend.
+    this.loadingMyCustomFoods.set(true);
 
     this.diary.getMyCustomFoods()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.loadingMyCustomFoods.set(false))
+        finalize(() => {
+          this.loadingMyCustomFoods.set(false);
+        })
       )
       .subscribe({
         next: (foods) => {
           this.myCustomFoods.set(foods);
-          this.showMyCustomFoodsModal.set(true);
+
+          // Guardar momento de actualización de la caché.
+          this.customFoodsCacheUpdatedAt = Date.now();
         },
+
         error: (error: unknown) => {
           console.error(
             'Error obteniendo alimentos personalizados:',
@@ -1123,4 +1396,39 @@ export class FoodDiary {
         }
       });
   }
+  // Evita falsos bloqueos de la interfaz mientras se espera la respuesta del backend sobre el estado de suscripción.
+  private ensureSubscriptionLoaded(onReady: () => void): boolean {
+    // Ya tenemos una respuesta del backend.
+    if (this.subscription.subscriptionState() !== null) {
+      return true;
+    }
+
+    // Ya hay una consulta en curso. No asumir que es una cuenta Free.
+    if (this.subscription.subscriptionLoading()) {
+      this.localError.set(
+        'Estamos verificando tu suscripción. Volvé a intentarlo en unos segundos.'
+      );
+      return false;
+    }
+
+    // No hay estado cargado ni consulta en curso: intentar nuevamente.
+    this.subscription.refreshSubscription()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => onReady(),
+        error: (error: unknown) => {
+          console.error('Error verificando la suscripción:', error);
+
+          this.localError.set(
+            this.getErrorMessage(
+              error,
+              'No se pudo verificar tu suscripción. Intentá nuevamente.'
+            )
+          );
+        }
+      });
+
+    return false;
+  }
+
 }

@@ -1346,6 +1346,583 @@ input:disabled {
     margin-bottom: 12px;
 }
 
+
+/* =========================================
+Modales de Etiquetas
+========================================= */
+/* =========================================
+   MODAL DE ETIQUETAS PERSONALIZADAS
+   ========================================= */
+
+.custom-foods-modal-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgb(29 57 38 / 58%);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.diary-modal.custom-foods-modal {
+    width: min(100%, 620px);
+    max-height: min(85dvh, 720px);
+    padding: 25px;
+    border: 1px solid #dce8d8;
+    border-radius: 19px;
+    background: #fffefa;
+    color: #263b2d;
+    box-shadow: 0 24px 70px rgb(30 55 35 / 22%);
+}
+
+.custom-foods-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.custom-foods-modal-header h2 {
+    margin: 5px 0 7px;
+    color: #28583b;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+}
+
+.custom-foods-modal-header p {
+    margin: 0;
+    color: #78867a;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.custom-foods-close {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #78867a;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.custom-foods-close:hover {
+    background: #edf3e9;
+    color: #2b4e35;
+}
+
+.custom-foods-list {
+    display: grid;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+    padding: 2px 3px;
+}
+
+.custom-food-card {
+    padding: 17px;
+    border: 1px solid #e2eade;
+    border-radius: 13px;
+    background: #fff;
+    transition:
+        border-color 180ms ease,
+        background 180ms ease;
+}
+
+.custom-food-card:hover {
+    border-color: #cbdcc6;
+    background: #fcfefb;
+}
+
+.custom-food-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.custom-food-card-heading h3 {
+    margin: 0;
+    color: #2b4e35;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.custom-food-card-heading>span {
+    flex-shrink: 0;
+    color: #32764b;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.custom-food-subtitle {
+    margin: 6px 0 0;
+    color: #879387;
+    font-size: 10px;
+}
+
+.custom-food-macros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1ea;
+}
+
+.custom-food-macros>div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.custom-food-macros strong {
+    color: #344d39;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.custom-food-macros span {
+    color: #879387;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.custom-foods-loading,
+.custom-foods-empty {
+    padding: 35px 15px;
+    border: 1px dashed #dce5dc;
+    border-radius: 12px;
+    background: #f8faf6;
+    color: #78867a;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.custom-foods-loading p,
+.custom-foods-empty p {
+    margin: 0;
+}
+
+.custom-foods-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e7ede4;
+}
+
+.custom-foods-modal-footer .secondary-button {
+    width: auto;
+    min-width: 110px;
+    margin: 0;
+}
+
+/* =========================================================
+   ACCIONES DE ETIQUETAS PERSONALIZADAS
+========================================================= */
+
+.custom-foods-modal-backdrop {
+    align-items: center;
+    justify-content: center;
+}
+
+.diary-modal.custom-foods-modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: min(85dvh, 720px);
+}
+
+.custom-foods-modal-header {
+    flex-shrink: 0;
+}
+
+.custom-foods-list {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    gap: 12px;
+    padding: 2px 4px 8px;
+    scrollbar-width: thin;
+}
+
+.custom-foods-modal-footer {
+    flex-shrink: 0;
+}
+
+.custom-food-title {
+    min-width: 0;
+}
+
+.custom-food-title h3 {
+    overflow-wrap: anywhere;
+}
+
+.custom-food-kcal {
+    flex-shrink: 0;
+}
+
+/* Botones de cada etiqueta */
+
+.custom-food-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #edf1ea;
+}
+
+.custom-food-edit-button,
+.custom-food-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.custom-food-edit-button {
+    color: #32764b;
+    background: #edf5e9;
+    border: 1px solid #d8e8d2;
+}
+
+.custom-food-edit-button:hover {
+    background: #e1efdc;
+    border-color: #bdd7b5;
+}
+
+.custom-food-delete-button {
+    color: #a64a43;
+    background: #fff3f1;
+    border: 1px solid #f0d9d5;
+}
+
+.custom-food-delete-button:hover {
+    background: #fce7e4;
+    border-color: #e8c1bb;
+}
+
+.custom-food-edit-button:disabled,
+.custom-food-delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Confirmación de eliminación */
+
+.custom-food-delete-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 13px;
+    padding: 13px;
+    border: 1px solid #f0d9d5;
+    border-radius: 11px;
+    background: #fff8f6;
+}
+
+.custom-food-delete-confirm p {
+    margin: 0;
+    color: #77413c;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.custom-food-delete-confirm>span {
+    color: #92716c;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.custom-food-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.custom-food-confirm-actions .secondary-button {
+    width: auto;
+    min-width: 90px;
+    margin: 0;
+}
+
+.custom-food-confirm-delete {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #a94e46;
+    border-radius: 8px;
+    color: white;
+    background: #b9574e;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.custom-food-confirm-delete:hover {
+    background: #a94a42;
+}
+
+.custom-food-confirm-delete:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Formulario de edición */
+
+.custom-food-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.custom-food-edit-heading h3 {
+    margin: 5px 0 0;
+    color: #28583b;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.custom-food-edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #536653;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.custom-food-edit-form input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #dce6d8;
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: #263b2d;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.custom-food-edit-form input:focus {
+    border-color: #83ad7d;
+    box-shadow: 0 0 0 3px rgb(131 173 125 / 13%);
+}
+
+.custom-food-edit-caption {
+    margin: 0;
+    color: #879387;
+    font-size: 10px;
+}
+
+.custom-food-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.custom-food-edit-fields label:first-child {
+    grid-column: 1 / -1;
+}
+
+.custom-food-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding-top: 13px;
+    border-top: 1px solid #edf1ea;
+}
+
+.custom-food-edit-actions .secondary-button,
+.custom-food-edit-actions .primary-button {
+    width: auto;
+    min-width: 110px;
+    margin: 0;
+}
+
+.custom-food-error {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+    padding: 11px 13px;
+    border: 1px solid #f0d1cc;
+    border-radius: 9px;
+    color: #a34b43;
+    background: #fff4f2;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 600px) {
+    .custom-foods-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .diary-modal.custom-foods-modal {
+        width: 100%;
+        max-height: 90dvh;
+        margin-top: auto;
+        padding: 23px 17px max(20px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+    }
+
+    .custom-food-edit-fields {
+        gap: 10px;
+    }
+
+    .custom-food-edit-actions {
+        flex-direction: column-reverse;
+    }
+
+    .custom-food-edit-actions .secondary-button,
+    .custom-food-edit-actions .primary-button {
+        width: 100%;
+    }
+}
+
+/* Acciones junto al nombre */
+
+.custom-food-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.custom-food-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.custom-food-heading-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+}
+
+.custom-food-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.custom-food-icon-button.edit {
+    color: #32764b;
+    background: #edf5e9;
+    border: 1px solid #d8e8d2;
+}
+
+.custom-food-icon-button.edit:hover {
+    background: #e1efdc;
+}
+
+.custom-food-icon-button.delete {
+    color: #a64a43;
+    background: #fff3f1;
+    border: 1px solid #f0d9d5;
+}
+
+.custom-food-icon-button.delete:hover {
+    background: #fce7e4;
+}
+
+.custom-food-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.custom-food-kcal-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.custom-food-kcal-unit {
+    color: #879387;
+    font-size: 10px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .custom-foods-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .diary-modal.custom-foods-modal {
+        width: 100%;
+        max-height: 90dvh;
+        margin-top: auto;
+        padding: 23px 17px max(20px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+    }
+
+    .custom-foods-modal-header h2 {
+        font-size: 18px;
+    }
+
+    .custom-food-macros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .custom-food-card {
+        padding: 14px;
+    }
+
+    .custom-foods-modal-footer .secondary-button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .custom-foods-modal {
+        padding: 18px;
+    }
+
+    .custom-food-macros {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (min-width: 768px) {
     .main-four-buttons {
         grid-template-columns: repeat(4, minmax(0, 1fr));

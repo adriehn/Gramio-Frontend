@@ -1046,4 +1046,299 @@
         </section>
     </div>
     }
+
+    <!-- MODAL: MIS ETIQUETAS PERSONALIZADAS -->
+    <!-- =====================================================
+     MODAL: MIS ETIQUETAS PERSONALIZADAS
+===================================================== -->
+
+    @if (showMyCustomFoodsModal()) {
+    <div class="modal-backdrop custom-foods-modal-backdrop" (click)="closeMyCustomFoodsModal()">
+        <section class="diary-modal custom-foods-modal" role="dialog" aria-modal="true"
+            aria-labelledby="custom-foods-title" (click)="$event.stopPropagation()">
+
+            <!-- ENCABEZADO -->
+            <header class="custom-foods-modal-header">
+                <div>
+                    <span class="section-kicker">
+                        MIS ALIMENTOS
+                    </span>
+
+                    <h2 id="custom-foods-title">
+                        Mis etiquetas personalizadas
+                    </h2>
+
+                    <p>
+                        Consultá, editá o eliminá tus etiquetas nutricionales.
+                    </p>
+                </div>
+
+                <button type="button" class="delete-entry-close" aria-label="Cerrar"
+                    (click)="closeMyCustomFoodsModal()">
+                    ×
+                </button>
+            </header>
+
+            <!-- ERROR -->
+            @if (localError()) {
+            <div class="custom-food-error" role="alert">
+                {{ localError() }}
+            </div>
+            }
+
+            <!-- CARGANDO -->
+            @if (loadingMyCustomFoods()) {
+
+            <div class="custom-foods-loading">
+                <p>Cargando tus etiquetas personalizadas...</p>
+            </div>
+
+            } @else if (myCustomFoods().length > 0) {
+
+            <!-- LISTADO -->
+            <div class="custom-foods-list">
+
+                @for (food of myCustomFoods(); track food.id) {
+
+                <article class="custom-food-card">
+
+                    <!-- =================================
+                                 VISTA NORMAL
+                            ================================== -->
+
+                    @if (editingCustomFood()?.id !== food.id) {
+
+                    <!-- NOMBRE Y ACCIONES -->
+                    <div class="custom-food-card-heading">
+
+                        <div class="custom-food-title">
+                            <h3>{{ food.name }}</h3>
+
+                            <p class="custom-food-subtitle">
+                                Información nutricional
+                            </p>
+                        </div>
+
+                        <div class="custom-food-heading-actions">
+
+                            <button type="button" class="custom-food-icon-button edit" aria-label="Editar etiqueta"
+                                title="Editar" (click)="beginEditCustomFood(food)" [disabled]="customFoodActionBusy()">
+                                ✎ </button>
+
+                            <button type="button" class="custom-food-icon-button delete" aria-label="Eliminar etiqueta"
+                                title="Eliminar" (click)="requestDeleteCustomFood(food)"
+                                [disabled]="customFoodActionBusy()">
+🗑                            </button>
+
+                        </div>
+                    </div>
+
+                    <!-- CALORÍAS -->
+                    <div class="custom-food-kcal-row">
+                        <strong class="custom-food-kcal">
+                            {{ food.kcal_100 }} kcal
+                        </strong>
+
+                        <span class="custom-food-kcal-unit">
+                            por cada 100 g
+                        </span>
+                    </div>
+
+                    <!-- MACRONUTRIENTES -->
+                    <div class="custom-food-macros">
+
+                        <div>
+                            <strong>
+                                {{ food.protein_100 }} g
+                            </strong>
+                            <span>Proteínas</span>
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ food.carbs_100 }} g
+                            </strong>
+                            <span>Carbohidratos</span>
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ food.fat_100 }} g
+                            </strong>
+                            <span>Grasas</span>
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ food.fiber_100 }} g
+                            </strong>
+                            <span>Fibra</span>
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIRMACIÓN DE ELIMINACIÓN -->
+                    @if (deletingCustomFood()?.id === food.id) {
+
+                    <div class="custom-food-delete-confirm">
+
+                        <p>
+                            ¿Querés eliminar
+                            <strong>{{ food.name }}</strong>?
+                        </p>
+
+                        <span>
+                            Dejará de aparecer entre tus
+                            etiquetas disponibles. Los registros
+                            anteriores del diario se conservarán.
+                        </span>
+
+                        <div class="custom-food-confirm-actions">
+
+                            <button type="button" class="secondary-button" (click)="cancelDeleteCustomFood()"
+                                [disabled]="customFoodActionBusy()">
+                                Cancelar
+                            </button>
+
+                            <button type="button" class="custom-food-confirm-delete" (click)="confirmDeleteCustomFood()"
+                                [disabled]="customFoodActionBusy()">
+                                @if (customFoodActionBusy()) {
+                                Eliminando...
+                                } @else {
+                                Sí, eliminar
+                                }
+                            </button>
+
+                        </div>
+                    </div>
+                    }
+
+                    } @else {
+
+                    <!-- =================================
+                                     FORMULARIO DE EDICIÓN
+                                ================================== -->
+
+                    <form class="custom-food-edit-form" (ngSubmit)="saveCustomFoodChanges()">
+
+                        <div class="custom-food-edit-heading">
+                            <div>
+                                <span class="section-kicker">
+                                    EDITAR ETIQUETA
+                                </span>
+
+                                <h3>Modificar alimento</h3>
+                            </div>
+                        </div>
+
+                        <!-- NOMBRE -->
+                        <label>
+                            Nombre del alimento
+
+                            <input type="text" [ngModel]="editCustomFoodName()"
+                                (ngModelChange)="editCustomFoodName.set($event)" name="editCustomFoodName"
+                                maxlength="100" required />
+                        </label>
+
+                        <p class="custom-food-edit-caption">
+                            Valores nutricionales por cada 100 gramos.
+                        </p>
+
+                        <!-- VALORES NUTRICIONALES -->
+                        <div class="custom-food-edit-fields">
+
+                            <label>
+                                Calorías (kcal)
+
+                                <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodKcal()"
+                                    (ngModelChange)="editCustomFoodKcal.set(toNullableNumber($event))"
+                                    name="editCustomFoodKcal" required />
+                            </label>
+
+                            <label>
+                                Proteínas (g)
+
+                                <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodProtein()"
+                                    (ngModelChange)="editCustomFoodProtein.set(toNullableNumber($event))"
+                                    name="editCustomFoodProtein" required />
+                            </label>
+
+                            <label>
+                                Carbohidratos (g)
+
+                                <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodCarbs()"
+                                    (ngModelChange)="editCustomFoodCarbs.set(toNullableNumber($event))"
+                                    name="editCustomFoodCarbs" required />
+                            </label>
+
+                            <label>
+                                Grasas (g)
+
+                                <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodFat()"
+                                    (ngModelChange)="editCustomFoodFat.set(toNullableNumber($event))"
+                                    name="editCustomFoodFat" required />
+                            </label>
+
+                            <label>
+                                Fibra (g)
+
+                                <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodFiber()"
+                                    (ngModelChange)="editCustomFoodFiber.set(toNullableNumber($event))"
+                                    name="editCustomFoodFiber" required />
+                            </label>
+
+                        </div>
+
+                        <!-- ACCIONES DE EDICIÓN -->
+                        <div class="custom-food-edit-actions">
+
+                            <button type="button" class="secondary-button" (click)="cancelEditCustomFood()"
+                                [disabled]="customFoodActionBusy()">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" class="primary-button" [disabled]="customFoodActionBusy()">
+                                @if (customFoodActionBusy()) {
+                                Guardando...
+                                } @else {
+                                Guardar cambios
+                                }
+                            </button>
+
+                        </div>
+
+                    </form>
+                    }
+
+                </article>
+                }
+
+            </div>
+
+            } @else {
+
+            <!-- SIN ETIQUETAS -->
+            <div class="custom-foods-empty">
+                <p>
+                    Todavía no creaste etiquetas personalizadas.
+                </p>
+
+                <p>
+                    Cuando crees una, aparecerá en este listado.
+                </p>
+            </div>
+
+            }
+
+            <!-- PIE DEL MODAL -->
+            <footer class="custom-foods-modal-footer">
+                <button type="button" class="secondary-button" (click)="closeMyCustomFoodsModal()"
+                    [disabled]="customFoodActionBusy()">
+                    Cerrar
+                </button>
+            </footer>
+
+        </section>
+    </div>
+    }
 </div>
