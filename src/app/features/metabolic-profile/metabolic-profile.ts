@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { EMPTY, catchError, debounceTime, filter, of, switchMap, tap, timer, finalize } from 'rxjs';
+import { EMPTY, catchError, debounceTime, filter, of, switchMap, tap, timer, finalize, retry } from 'rxjs';
 import { ProfileService } from '../../core/services/profile.service';
 import { MetabolicInput, Sex, BmrFormula, GoalType, FatMode, FiberMode, CalculatedTarget, ProteinMode } from '../../core/models/nutrition.model';
 import { EDUCATION_CONTENT, EducationTopic } from './metabolic-profile-education';
@@ -96,6 +96,7 @@ export class MetabolicProfile implements OnInit {
       debounceTime(400),
       filter(input => this.isValidInput(input)),
       switchMap(input => this.nutritionApi.calculateTarget(input).pipe(
+        retry({ count: 3, delay: 1000 }),
         catchError(() => of(null))
       ))
     ),

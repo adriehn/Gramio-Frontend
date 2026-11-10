@@ -1166,7 +1166,7 @@ input:disabled {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 8px;
 }
 
 .recipe-create-button {
@@ -1346,6 +1346,9 @@ input:disabled {
     margin-bottom: 12px;
 }
 
+.main-four-buttons button:last-child {
+    grid-column: 1 / -1;
+}
 
 /* =========================================
 Modales de Etiquetas
@@ -1810,6 +1813,24 @@ Modales de Etiquetas
     }
 }
 
+@media (max-width: 600px) {
+    .history-modal-container {
+    width: 100% !important;
+        margin: auto 0 0 0 !important; 
+        min-height: 75dvh; 
+        display: flex;
+        flex-direction: column;
+    }
+    .history-modal-container .scrollable-history-list {
+        flex: 1;
+        max-height: none !important; /* Pisamos los styles inline del HTML */
+    }
+}
+@media (min-width: 601px) {
+    .history-modal-container {
+        margin: auto !important; 
+    }
+}
 /* Acciones junto al nombre */
 
 .custom-food-card-heading {
@@ -1880,38 +1901,6 @@ Modales de Etiquetas
     font-size: 10px;
 }
 
-/* Responsive */
-@media (max-width: 600px) {
-    .custom-foods-modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
-    }
-
-    .diary-modal.custom-foods-modal {
-        width: 100%;
-        max-height: 90dvh;
-        margin-top: auto;
-        padding: 23px 17px max(20px, env(safe-area-inset-bottom));
-        border-radius: 20px 20px 0 0;
-    }
-
-    .custom-foods-modal-header h2 {
-        font-size: 18px;
-    }
-
-    .custom-food-macros {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .custom-food-card {
-        padding: 14px;
-    }
-
-    .custom-foods-modal-footer .secondary-button {
-        width: 100%;
-    }
-}
 
 @media (max-width: 480px) {
     .custom-foods-modal {
@@ -1925,12 +1914,22 @@ Modales de Etiquetas
 
 @media (min-width: 768px) {
     .main-four-buttons {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
 
 .history-modal-container {
     width: min(100%, 500px) !important;
+}
+
+.main-four-buttons button {
+    /* Achicamos apenitas los márgenes y la letra para que los 5 entren en una sola línea sin que el texto salte de renglón */
+    padding: 10px 4px;
+    font-size: 11px;
+}
+
+.main-four-buttons button:last-child {
+    grid-column: auto;
 }
 
 .history-filters button.active {

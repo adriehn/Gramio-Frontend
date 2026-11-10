@@ -241,22 +241,43 @@ export class FoodDiary {
   }
 
   // Señal computada que cruza el consumo con el objetivo
+  // Señal computada que cruza el consumo con el objetivo
   readonly macroProgress = computed(() => {
     const totals = this.diary.dailyTotals();
     const target = this.profileService.activeTarget();
 
-    if (!target) return null; // Si no hay objetivo configurado, devolvemos null
+    if (!target) return null;
 
     // Función auxiliar para sacar el porcentaje sin pasarse del 100% en la barra visual
     const calcPct = (current: number, max: number) =>
       max > 0 ? Math.min(Math.round((current / max) * 100), 100) : 0;
 
     return {
-      kcal: { current: totals.kcal, max: target.target_kcal, pct: calcPct(totals.kcal, target.target_kcal) },
-      protein: { current: totals.protein, max: target.protein_g, pct: calcPct(totals.protein, target.protein_g) },
-      carbs: { current: totals.carbs, max: target.carbs_g, pct: calcPct(totals.carbs, target.carbs_g) },
-      fat: { current: totals.fat, max: target.fat_g, pct: calcPct(totals.fat, target.fat_g) },
-      fiber: { current: totals.fiber, max: target.fiber_g, pct: calcPct(totals.fiber, target.fiber_g) }
+      kcal: {
+        current: Math.round(totals.kcal),
+        max: Math.round(target.target_kcal),
+        pct: calcPct(totals.kcal, target.target_kcal)
+      },
+      protein: {
+        current: Math.round(totals.protein),
+        max: Math.round(target.protein_g),
+        pct: calcPct(totals.protein, target.protein_g)
+      },
+      carbs: {
+        current: Math.round(totals.carbs),
+        max: Math.round(target.carbs_g),
+        pct: calcPct(totals.carbs, target.carbs_g)
+      },
+      fat: {
+        current: Math.round(totals.fat),
+        max: Math.round(target.fat_g),
+        pct: calcPct(totals.fat, target.fat_g)
+      },
+      fiber: {
+        current: Math.round(totals.fiber),
+        max: Math.round(target.fiber_g),
+        pct: calcPct(totals.fiber, target.fiber_g)
+      }
     };
   });
 

@@ -788,11 +788,11 @@
     </div>
     }
 
-    <!-- MODAL: VER MIS RECETAS -->
+ <!-- MODAL: VER MIS RECETAS -->
     @if (showMyRecipesModal()) {
     <div class="modal-backdrop" (click)="showMyRecipesModal.set(false)">
-        <section class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="my-recipes-title"
-            (click)="$event.stopPropagation()" style="padding: 24px;">
+        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true" aria-labelledby="my-recipes-title"
+            (click)="$event.stopPropagation()">
 
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                 <h2 id="my-recipes-title"
@@ -812,8 +812,8 @@
                 Todavía no creaste ninguna receta propia.
             </div>
             } @else {
-            <div class="search-results"
-                style="max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: none; padding: 0 4px 0 0; background: transparent;">
+            <div class="scrollable-history-list"
+                style="max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
                 @for (recipe of myRecipes(); track recipe.id) {
                 <button type="button" class="food-result" (click)="selectMyRecipe(recipe)"
                     style="border: 1px solid #dcebd7; border-radius: 12px; padding: 14px 16px; background: #fff; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(44, 76, 49, 0.02);">
@@ -836,8 +836,8 @@
 
     <!-- MODAL: CARGAR ETIQUETA MANUAL -->
     @if (showLabelModal()) {
-    <div class="modal-backdrop">
-        <section class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="label-modal-title"
+   <div class="modal-backdrop">
+        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true" aria-labelledby="label-modal-title"
             (click)="$event.stopPropagation()">
 
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
