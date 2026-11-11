@@ -78,6 +78,7 @@ export class SubscriptionService {
             status,
             subscription,
             planDetails: data.planDetails ?? null,
+            trial: data.trial 
           };
         }), tap((state) => {
           this.subscriptionState.set(state);

@@ -10,7 +10,8 @@
       </div>
       <div class="heading-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none">
-          <path d="M24 5.5c-1.4 8.1-5.5 12.2-13.5 13.6 8 1.4 12.1 5.5 13.5 13.4 1.4-7.9 5.5-12 13.5-13.4C29.5 17.7 25.4 13.6 24 5.5Z" />
+          <path
+            d="M24 5.5c-1.4 8.1-5.5 12.2-13.5 13.6 8 1.4 12.1 5.5 13.5 13.4 1.4-7.9 5.5-12 13.5-13.4C29.5 17.7 25.4 13.6 24 5.5Z" />
           <path d="M11 31c-.7 4-2.7 6-6.5 6.7 3.8.7 5.8 2.7 6.5 6.3.7-3.6 2.7-5.6 6.5-6.3-3.8-.7-5.8-2.7-6.5-6.7Z" />
           <path d="M38 29c-.5 2.8-1.9 4.2-4.5 4.7 2.6.5 4 1.9 4.5 4.3.5-2.4 1.9-3.8 4.5-4.3-2.6-.5-4-1.9-4.5-4.7Z" />
         </svg>
@@ -18,115 +19,134 @@
     </header>
 
     @if (pageError()) {
-      <div class="feedback feedback-error" role="alert">
-        <span class="feedback-icon" aria-hidden="true">!</span>
-        <span>{{ pageError() }}</span>
-        <button type="button" class="feedback-close" aria-label="Cerrar aviso" (click)="pageError.set(null)">×</button>
-      </div>
+    <div class="feedback feedback-error" role="alert">
+      <span class="feedback-icon" aria-hidden="true">!</span>
+      <span>{{ pageError() }}</span>
+      <button type="button" class="feedback-close" aria-label="Cerrar aviso" (click)="pageError.set(null)">×</button>
+    </div>
     }
 
     @if (pageNotice()) {
-      <div class="feedback feedback-success" role="status">
-        <span class="feedback-icon" aria-hidden="true">✓</span>
-        <span>{{ pageNotice() }}</span>
-        <button type="button" class="feedback-close" aria-label="Cerrar aviso" (click)="pageNotice.set(null)">×</button>
-      </div>
+    <div class="feedback feedback-success" role="status">
+      <span class="feedback-icon" aria-hidden="true">✓</span>
+      <span>{{ pageNotice() }}</span>
+      <button type="button" class="feedback-close" aria-label="Cerrar aviso" (click)="pageNotice.set(null)">×</button>
+    </div>
     }
 
     @if (auth.isAuthenticated() && isAccountLoading()) {
-      <section class="account-skeleton" aria-label="Cargando suscripción">
-        <span></span>
-        <span></span>
-        <span></span>
-      </section>
+    <section class="account-skeleton" aria-label="Cargando suscripción">
+      <span></span>
+      <span></span>
+      <span></span>
+    </section>
     }
 
     @if (accountStateForView(); as state) {
       @if (state.status === 'authorized') {
-        <section class="subscription-status status-active">
-          <div class="status-symbol" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="m5 12.5 4.2 4.2L19 7" />
-            </svg>
-          </div>
-          <div class="status-copy">
-            <span class="status-kicker">TU SUSCRIPCIÓN ACTUAL</span>
-            <h2>{{ currentPlanName() }} <span class="status-pill pill-active">Activa</span></h2>
-            <p>
-              Tu renovación está activa.
-              @if (state.subscription?.next_payment_date) {
-                Próximo cobro: <strong>{{ formatDate(state.subscription?.next_payment_date) }}</strong>.
-              }
-            </p>
-          </div>
-          <button type="button" class="button button-outline status-action" (click)="requestCancellation()">
-            Cancelar renovación
-          </button>
-        </section>
+      <section class="subscription-status status-active">
+        <div class="status-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m5 12.5 4.2 4.2L19 7" />
+          </svg>
+        </div>
+        <div class="status-copy">
+          <span class="status-kicker">TU SUSCRIPCIÓN ACTUAL</span>
+          <h2>{{ currentPlanName() }} <span class="status-pill pill-active">Activa</span></h2>
+          <p>
+            Tu renovación está activa.
+            @if (state.subscription?.next_payment_date) {
+            Próximo cobro: <strong>{{ formatDate(state.subscription?.next_payment_date) }}</strong>.
+            }
+          </p>
+        </div>
+        <button type="button" class="button button-outline status-action" (click)="requestCancellation()">
+          Cancelar renovación
+        </button>
+      </section>
       } @else if (state.status === 'pending') {
-        <section class="subscription-status status-pending">
-          <div class="status-symbol" aria-hidden="true">…</div>
-          <div class="status-copy">
-            <span class="status-kicker">OPERACIÓN EN CURSO</span>
-            <h2>Tenés un pago pendiente <span class="status-pill pill-pending">Pendiente</span></h2>
-            <p>Completá la autorización en Mercado Pago para activar tu suscripción.</p>
-          </div>
-          @if (state.subscription?.checkout_url) {
-            <button type="button" class="button button-primary status-action" (click)="continuePendingCheckout()">
-              Continuar pago
-              <span aria-hidden="true">↗</span>
-            </button>
-          }
-        </section>
+      <section class="subscription-status status-pending">
+        <div class="status-symbol" aria-hidden="true">…</div>
+        <div class="status-copy">
+          <span class="status-kicker">OPERACIÓN EN CURSO</span>
+          <h2>Tenés un pago pendiente <span class="status-pill pill-pending">Pendiente</span></h2>
+          <p>Completá la autorización en Mercado Pago para activar tu suscripción.</p>
+        </div>
+        @if (state.subscription?.checkout_url) {
+        <button type="button" class="button button-primary status-action" (click)="continuePendingCheckout()">
+          Continuar pago
+          <span aria-hidden="true">↗</span>
+        </button>
+        }
+      </section>
       } @else if (hasCancelledPaidPeriod()) {
-        <section class="subscription-status status-retained">
-          <div class="status-symbol" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="m5 12.5 4.2 4.2L19 7" />
-            </svg>
-          </div>
-          <div class="status-copy">
-            <span class="status-kicker">TU PERÍODO SIGUE VIGENTE</span>
-            <h2>{{ currentPlanName() }} <span class="status-pill pill-retained">Renovación cancelada</span></h2>
-            <p>
-              No se realizarán nuevos cobros. Conservás el acceso Premium hasta
-              <strong>{{ formatDate(state.accessUntil || state.subscription?.access_until) }}</strong>.
-            </p>
-          </div>
-        </section>
+      <section class="subscription-status status-retained">
+        <div class="status-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="m5 12.5 4.2 4.2L19 7" />
+          </svg>
+        </div>
+        <div class="status-copy">
+          <span class="status-kicker">TU PERÍODO SIGUE VIGENTE</span>
+          <h2>{{ currentPlanName() }} <span class="status-pill pill-retained">Renovación cancelada</span></h2>
+          <p>
+            No se realizarán nuevos cobros. Conservás el acceso Premium hasta
+            <strong>{{ formatDate(state.accessUntil || state.subscription?.access_until) }}</strong>.
+          </p>
+        </div>
+      </section>
       } @else if (state.status === 'cancelled' || state.status === 'canceled') {
-        <section class="subscription-status status-free">
-          <div class="status-symbol" aria-hidden="true">↗</div>
-          <div class="status-copy">
-            <span class="status-kicker">ESTADO DE TU CUENTA</span>
-            <h2>Tu suscripción está cancelada</h2>
-            <p>Tu período Premium finalizó. Podés elegir un plan nuevamente cuando quieras.</p>
-          </div>
-        </section>
+      <section class="subscription-status status-free">
+        <div class="status-symbol" aria-hidden="true">↗</div>
+        <div class="status-copy">
+          <span class="status-kicker">ESTADO DE TU CUENTA</span>
+          <h2>Tu suscripción está cancelada</h2>
+          <p>Tu período Premium finalizó. Podés elegir un plan nuevamente cuando quieras.</p>
+        </div>
+      </section>
+      } @else if (state.status === 'trial') {
+      <section class="subscription-status status-trial">
+        <div class="status-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </div>
+        <div class="status-copy">
+          <span class="status-kicker">TU PRUEBA GRATUITA</span>
+          <h2>Gramio Premium <span class="status-pill pill-trial">Prueba activa</span></h2>
+          <p>
+            Estás disfrutando todas las funciones exclusivas. Te quedan
+            <strong>{{ trialDaysRemaining() }} días</strong> de prueba.
+          </p>
+        </div>
+      </section>
       }
 
       @if (showCancelConfirmation()) {
-        <section class="cancel-confirmation" role="alertdialog" aria-labelledby="cancel-title" aria-describedby="cancel-description">
-          <div class="confirmation-icon" aria-hidden="true">?</div>
-          <div class="confirmation-copy">
-            <h3 id="cancel-title">¿Querés cancelar la renovación?</h3>
-            <p id="cancel-description">
-              Se detendrán los próximos cobros. Si ya pagaste el período actual, vas a conservar Premium hasta su fecha de finalización.
-            </p>
-          </div>
-          <div class="confirmation-actions">
-            <button type="button" class="button button-ghost" (click)="dismissCancellation()" [disabled]="isCancelling()">
-              Volver
-            </button>
-            <button type="button" class="button button-danger" (click)="confirmCancellation()" [disabled]="isCancelling()">
-              @if (isCancelling()) {
-                Cancelando…
-              } @else {
-                Confirmar cancelación
-              }
-            </button>
-          </div>
-        </section>
+      <section class="cancel-confirmation" role="alertdialog" aria-labelledby="cancel-title"
+        aria-describedby="cancel-description">
+        <div class="confirmation-icon" aria-hidden="true">?</div>
+        <div class="confirmation-copy">
+          <h3 id="cancel-title">¿Querés cancelar la renovación?</h3>
+          <p id="cancel-description">
+            Se detendrán los próximos cobros. Si ya pagaste el período actual, vas a conservar Premium hasta su fecha de
+            finalización.
+          </p>
+        </div>
+        <div class="confirmation-actions">
+          <button type="button" class="button button-ghost" (click)="dismissCancellation()" [disabled]="isCancelling()">
+            Volver
+          </button>
+          <button type="button" class="button button-danger" (click)="confirmCancellation()" [disabled]="isCancelling()">
+            @if (isCancelling()) {
+            Cancelando…
+            } @else {
+            Confirmar cancelación
+            }
+          </button>
+        </div>
+      </section>
       }
     }
 
@@ -138,118 +158,128 @@
           <p>Los precios y períodos se muestran según la configuración vigente de Gramio.</p>
         </div>
         @if (auth.isAuthenticated() && !isAccountLoading() && subscriptionState()) {
-          <span class="account-plan-label">
-            <span class="account-plan-dot"></span>
-            Tu cuenta: {{ currentPlanName() }}
-          </span>
+        <span class="account-plan-label">
+          <span class="account-plan-dot"></span>
+          Tu cuenta: {{ currentPlanName() }}
+        </span>
         }
       </div>
 
+      @if (isTrialAvailable() && !hasPremiumAccess()) {
+      <div class="trial-banner">
+        <div class="trial-banner-content">
+          <h3>Probá Gramio Premium Gratis</h3>
+          <p>Desbloqueá todas las funciones exclusivas por 7 días, sin ingresar tarjeta de crédito.</p>
+        </div>
+        <button type="button" class="button button-primary" (click)="startFreeTrial()" [disabled]="isStartingTrial()">
+          @if (isStartingTrial()) {
+          Activando...
+          } @else {
+          Comenzar mis 7 días gratis
+          }
+        </button>
+      </div>
+      }
+
       @if (isPlansLoading()) {
-        <div class="plans-grid" aria-label="Cargando planes">
-          @for (placeholder of [1, 2, 3]; track placeholder) {
-            <article class="plan-skeleton">
-              <span></span><span></span><span></span><span></span>
-            </article>
-          }
-        </div>
+      <div class="plans-grid" aria-label="Cargando planes">
+        @for (placeholder of [1, 2, 3]; track placeholder) {
+        <article class="plan-skeleton">
+          <span></span><span></span><span></span><span></span>
+        </article>
+        }
+      </div>
       } @else if (plans().length === 0) {
-        <div class="empty-state">
-          <h3>No pudimos cargar los planes</h3>
-          <p>Revisá tu conexión e intentá nuevamente.</p>
-          <button type="button" class="button button-outline" (click)="loadPlans()">Reintentar</button>
-        </div>
+      <div class="empty-state">
+        <h3>No pudimos cargar los planes</h3>
+        <p>Revisá tu conexión e intentá nuevamente.</p>
+        <button type="button" class="button button-outline" (click)="loadPlans()">Reintentar</button>
+      </div>
       } @else {
-        <div class="plans-grid">
-          @for (plan of plans(); track plan.id) {
-            <article
-              class="plan-card"
-              [class.plan-card-current]="isCurrentPlan(plan) && auth.isAuthenticated()"
-            >
-              @if (isCurrentPlan(plan) && auth.isAuthenticated()) {
-                <span class="plan-card-ribbon">TU PLAN</span>
-              }
-
-              <div class="plan-card-top">
-                <div class="plan-icon" [class.plan-icon-premium]="plan.price_ars > 0" aria-hidden="true">
-                  @if (plan.price_ars > 0) {
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <path d="m12 3 2.6 5.3L20 11l-5.4 2.7L12 19l-2.6-5.3L4 11l5.4-2.7L12 3Z" />
-                      <path d="m19 16 .9 1.8 1.8.9-1.8.9L19 21.4l-.9-1.8-1.8-.9 1.8-.9L19 16Z" />
-                    </svg>
-                  } @else {
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="8.5" />
-                      <path d="M8.5 12h7" />
-                    </svg>
-                  }
-                </div>
-                <span class="plan-cycle">{{ plan.price_ars > 0 ? formatBillingPeriod(plan) : 'Siempre disponible' }}</span>
-              </div>
-
-              <h3>{{ plan.name }}</h3>
-              <p class="plan-description">
-                {{ plan.description || (plan.price_ars > 0 ? 'Una opción para acompañar tu experiencia en Gramio.' : 'Empezá a organizar tu nutrición con Gramio.') }}
-              </p>
-
-              <div class="plan-price">
-                <strong>{{ formatPrice(plan.price_ars) }}</strong>
-                @if (plan.price_ars > 0) {
-                  <span>{{ formatBillingPeriod(plan) }}</span>
-                }
-              </div>
-
-              <div class="plan-divider"></div>
-
-              <div class="plan-card-footer">
-                @if (plan.price_ars <= 0) {
-                  <button type="button" class="button button-plan button-plan-muted" disabled>
-                    @if (auth.isAuthenticated() && isCurrentPlan(plan)) { Plan actual } @else { Plan gratuito }
-                  </button>
-                } @else if (isPendingPlan(plan)) {
-                  <button type="button" class="button button-plan button-primary" (click)="continuePendingCheckout()">
-                    Continuar pago <span aria-hidden="true">↗</span>
-                  </button>
-                  <span class="plan-footnote">Tu checkout está pendiente de autorización.</span>
-                } @else if (auth.isAuthenticated() && hasPremiumAccess()) {
-                  <button type="button" class="button button-plan button-plan-muted" disabled>
-                    @if (isCurrentPlan(plan)) { Plan actual } @else { Premium vigente }
-                  </button>
-                } @else if (auth.isAuthenticated() && isPending()) {
-                  <button type="button" class="button button-plan button-plan-muted" disabled>
-                    Tenés un pago pendiente
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="button button-plan button-primary"
-                    [disabled]="checkoutPlanId() !== null"
-                    (click)="startCheckout(plan)"
-                  >
-                    @if (checkoutPlanId() === plan.id) {
-                      Preparando checkout…
-                    } @else if (!auth.isAuthenticated()) {
-                      Elegir plan
-                    } @else {
-                      Contratar plan
-                    }
-                    @if (checkoutPlanId() !== plan.id) { <span aria-hidden="true">→</span> }
-                  </button>
-                  @if (!auth.isAuthenticated()) {
-                    <span class="plan-footnote">Vas a iniciar sesión antes de contratar.</span>
-                  }
-                }
-              </div>
-            </article>
+      <div class="plans-grid">
+        @for (plan of plans(); track plan.id) {
+        <article class="plan-card" [class.plan-card-current]="isCurrentPlan(plan) && auth.isAuthenticated()">
+          @if (isCurrentPlan(plan) && auth.isAuthenticated()) {
+          <span class="plan-card-ribbon">TU PLAN</span>
           }
-        </div>
+
+          <div class="plan-card-top">
+            <div class="plan-icon" [class.plan-icon-premium]="plan.price_ars > 0" aria-hidden="true">
+              @if (plan.price_ars > 0) {
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m12 3 2.6 5.3L20 11l-5.4 2.7L12 19l-2.6-5.3L4 11l5.4-2.7L12 3Z" />
+                <path d="m19 16 .9 1.8 1.8.9-1.8.9L19 21.4l-.9-1.8-1.8-.9 1.8-.9L19 16Z" />
+              </svg>
+              } @else {
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M8.5 12h7" />
+              </svg>
+              }
+            </div>
+            <span class="plan-cycle">{{ plan.price_ars > 0 ? formatBillingPeriod(plan) : 'Siempre disponible' }}</span>
+          </div>
+
+          <h3>{{ plan.name }}</h3>
+          <p class="plan-description">
+            {{ plan.description || (plan.price_ars > 0 ? 'Una opción para acompañar tu experiencia en Gramio.' : 'Empezá a organizar tu nutrición con Gramio.') }}
+          </p>
+
+          <div class="plan-price">
+            <strong>{{ formatPrice(plan.price_ars) }}</strong>
+            @if (plan.price_ars > 0) {
+            <span>{{ formatBillingPeriod(plan) }}</span>
+            }
+          </div>
+
+          <div class="plan-divider"></div>
+
+          <div class="plan-card-footer">
+            @if (plan.price_ars <= 0) { 
+              <button type="button" class="button button-plan button-plan-muted" disabled>
+                @if (auth.isAuthenticated() && isCurrentPlan(plan)) { Plan actual } @else { Plan gratuito }
+              </button>
+            } @else if (isPendingPlan(plan)) {
+              <button type="button" class="button button-plan button-primary" (click)="continuePendingCheckout()">
+                Continuar pago <span aria-hidden="true">↗</span>
+              </button>
+              <span class="plan-footnote">Tu checkout está pendiente de autorización.</span>
+            } @else if (auth.isAuthenticated() && hasPremiumAccess()) {
+              <button type="button" class="button button-plan button-plan-muted" disabled>
+                @if (isCurrentPlan(plan)) { Plan actual } @else { Premium vigente }
+              </button>
+            } @else if (auth.isAuthenticated() && isPending()) {
+              <button type="button" class="button button-plan button-plan-muted" disabled>
+                Tenés un pago pendiente
+              </button>
+            } @else {
+              <button type="button" class="button button-plan button-primary" [disabled]="checkoutPlanId() !== null"
+                (click)="startCheckout(plan)">
+                @if (checkoutPlanId() === plan.id) {
+                Preparando checkout…
+                } @else if (!auth.isAuthenticated()) {
+                Elegir plan
+                } @else {
+                Contratar plan
+                }
+                @if (checkoutPlanId() !== plan.id) { <span aria-hidden="true">→</span> }
+              </button>
+              @if (!auth.isAuthenticated()) {
+              <span class="plan-footnote">Vas a iniciar sesión antes de contratar.</span>
+              }
+            }
+          </div>
+        </article>
+        }
+      </div>
       }
     </section>
 
     <footer class="billing-note">
       <span class="billing-note-icon" aria-hidden="true">i</span>
       <p>
-        Los pagos se procesan de forma segura en Mercado Pago. La suscripción se activa cuando se confirma la autorización. Podés cancelar la renovación desde esta misma pantalla.
+        Los pagos se procesan de forma segura en Mercado Pago. La suscripción se activa cuando se confirma la
+        autorización. Podés cancelar la renovación desde esta misma pantalla.
       </p>
     </footer>
   </div>
