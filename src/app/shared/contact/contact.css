@@ -1,8 +1,9 @@
+/* Heredamos la base y la paleta de Home.css */
 :host {
   display: block;
   min-height: calc(100vh - 76px);
   color: #263b2d;
-  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
   background:
     radial-gradient(ellipse at 8% 4%, rgba(180, 220, 177, 0.2), transparent 32%),
     #f4f7f0;
@@ -14,58 +15,204 @@
   box-sizing: border-box;
 }
 
-.contact-page {
-  width: min(100%, 760px);
+.wrap {
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 46px 24px 70px;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-.contact-header {
-  margin-bottom: 28px;
+.display {
+  font-weight: 800;
+  line-height: 1.15; 
+  letter-spacing: -1px;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+.faq-page {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.faq-header {
+  margin-bottom: clamp(2rem, 5vw, 4rem);
 }
 
 .eyebrow {
-  color: #57976b;
-  font-size: 10px;
+  display: block;
+  margin-bottom: 8px;
+  color: #32764b;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
 
-.contact-header h1 {
-  margin: 10px 0 12px;
+.faq-header h1 {
+  margin: 0 0 16px;
   color: #24583c;
-  font-size: clamp(32px, 5vw, 43px);
-  font-weight: 850;
+  font-size: clamp(2.5rem, 5vw, 4rem);
   letter-spacing: -1.5px;
-  line-height: 1.15;
 }
 
-.contact-header p {
-  max-width: 560px;
+.faq-header p {
+  max-width: 600px;
   margin: 0;
-  color: #78867a;
+  color: #536655;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   LAYOUT A DOS COLUMNAS
+   ===================================================== */
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* =====================================================
+   COLUMNA IZQUIERDA (PREGUNTAS)
+   ===================================================== */
+.faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.faq-tabs button {
+  padding: 10px 18px;
+  border: 1px solid #dce5dc;
+  border-radius: 30px;
+  background: transparent;
+  color: #455747;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.faq-tabs button:hover {
+  background: #e9f0e8;
+  border-color: #c0d1c0;
+}
+
+.faq-tabs button.is-active {
+  background: #32764b;
+  border-color: #32764b;
+  color: #fff;
+}
+
+.faq-item {
+  margin-bottom: 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.faq-item[open] {
+  border-color: #32764b;
+  box-shadow: 0 4px 15px rgba(50, 118, 75, 0.08);
+}
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  color: #24432e;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none; /* Oculta la flecha nativa */
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question::after {
+  content: '+';
+  font-size: 20px;
+  font-weight: 400;
+  color: #32764b;
+  transition: transform 0.2s ease;
+}
+
+.faq-item[open] .faq-question::after {
+  content: '−';
+  transform: translateY(-2px);
+}
+
+.faq-answer {
+  padding: 0 20px 20px;
+  color: #536655;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.65;
+}
+
+.faq-answer p {
+  margin: 0 0 12px;
+}
+
+.faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+.faq-answer ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.faq-answer li {
+  margin-bottom: 8px;
+}
+
+/* =====================================================
+   COLUMNA DERECHA (FORMULARIO)
+   ===================================================== */
+.faq-contact {
+  position: sticky;
+  top: 24px;
 }
 
 .contact-card {
-  padding: 28px;
+  padding: 32px;
   border: 1px solid #e2eade;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
+  box-shadow: 0 8px 30px rgba(44, 76, 49, 0.05);
+}
+
+.contact-card h2 {
+  margin: 0 0 8px;
+  color: #24583c;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.contact-card > p {
+  margin: 0 0 24px;
+  color: #78867a;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .contact-card form {
   display: flex;
   flex-direction: column;
-  gap: 19px;
+  gap: 16px;
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .form-field label {
@@ -78,40 +225,24 @@
 .form-field select,
 .form-field textarea {
   width: 100%;
-  min-width: 0;
   padding: 12px 14px;
   border: 1px solid #dce5dc;
   border-radius: 10px;
-  outline: none;
-  background: #f9fbf8;
+  background: #fcfcfc;
   color: #2e4535;
   font: inherit;
   font-size: 13px;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background 160ms ease;
-}
-
-.form-field input,
-.form-field select {
-  min-height: 44px;
+  transition: all 0.2s ease;
 }
 
 .form-field textarea {
-  min-height: 120px;
   resize: vertical;
-  line-height: 1.6;
-}
-
-.form-field input::placeholder,
-.form-field textarea::placeholder {
-  color: #a0aaa0;
 }
 
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
+  outline: none;
   border-color: #57976b;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(87, 151, 107, 0.12);
@@ -120,116 +251,101 @@
 .field-error {
   color: #b34c43;
   font-size: 11px;
-  line-height: 1.4;
 }
 
-.submit-button {
+/* ESTILOS BOTÓN TIPO HOME */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
-  gap: 12px;
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #32764b;
-  border-radius: 10px;
-  background: #32764b;
-  color: #fff;
-  font: inherit;
+  padding: 0 1.6rem;
+  border: 2px solid #263b2d;
+  border-radius: 6px;
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
-}
-
-.submit-button:hover {
-  background: #28643e;
-}
-
-.submit-button:active {
-  transform: translateY(1px);
-}
-
-.submit-button:focus-visible,
-.back-link:focus-visible {
-  outline: 3px solid rgba(68, 133, 85, 0.3);
-  outline-offset: 3px;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 22px;
-  color: #52745a;
-  font-size: 12px;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.back-link:hover {
-  color: #24583c;
+.btn-primary {
+  background: #32764b;
+  border-color: #32764b;
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #24583c;
+  border-color: #24583c;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-light {
+  background: transparent;
+  border-color: #dce5dc;
+  color: #32764b;
+}
+
+.btn-light:hover {
+  background: #f0f5ef;
 }
 
 .success-message {
-  padding: 12px 4px;
   text-align: center;
+  padding: 20px 0;
 }
 
 .success-icon {
   display: inline-grid;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border-radius: 50%;
   background: #e8f3e6;
   color: #32764b;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 800;
+  margin-bottom: 12px;
 }
 
-.success-message h2 {
-  margin: 14px 0 8px;
+.success-message h3 {
+  margin: 0 0 8px;
   color: #24583c;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .success-message p {
-  max-width: 420px;
-  margin: 0 auto;
   color: #78867a;
   font-size: 13px;
-  line-height: 1.7;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 900px) {
+  .faq-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .faq-contact {
+    position: static;
+  }
 }
 
 @media (max-width: 600px) {
-  .contact-page {
-    padding: 30px 16px 54px;
+  .faq-tabs button {
+    flex: 1;
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 12px;
   }
-
-  .contact-header {
-    margin-bottom: 22px;
-  }
-
+  
   .contact-card {
-    padding: 20px 16px;
-    border-radius: 15px;
-  }
-
-  .contact-card form {
-    gap: 16px;
-  }
-
-  .submit-button {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .form-field input,
-  .form-field select,
-  .form-field textarea,
-  .submit-button {
-    transition: none;
+    padding: 24px 20px;
   }
 }
