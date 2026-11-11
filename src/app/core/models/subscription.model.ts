@@ -6,6 +6,7 @@ export type SubscriptionStatus =
   | 'canceled'
   | 'paused'
   | 'failed'
+  | 'trial'
   | string;
 
 export interface SubscriptionPlan {
@@ -46,6 +47,13 @@ export interface UserSubscriptionState {
   status: SubscriptionStatus;
   subscription: SubscriptionRecord | null;
   planDetails: SubscriptionPlan | null;
+  trial?: {
+    used: boolean;
+    available: boolean;
+    active: boolean;
+    startedAt: string | null;
+    expiresAt: string | null;
+  };
 }
 
 export interface CreateCheckoutResponse {

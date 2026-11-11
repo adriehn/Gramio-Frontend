@@ -146,7 +146,8 @@ export class MetabolicProfile implements OnInit {
         this.sex.set(profile.sex);
         this.heightCm.set(profile.heightCm);
         this.editBirthDate.set(profile.birthDate);
-        this.editName.set(profile.displayName || this.authService.userProfile()?.displayName || ''); this.editEmail.set(this.authService.userProfile()?.email || '');
+        this.editName.set(profile.displayName || this.authService.userProfile()?.displayName || '');
+         this.editEmail.set(this.authService.userProfile()?.email || '');
         const birthDate = new Date(`${profile.birthDate}T00:00:00`);
 
         if (Number.isNaN(birthDate.getTime())) return;

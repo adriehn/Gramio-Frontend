@@ -44,11 +44,49 @@ export class SubscriptionsComponent implements OnInit {
 
   readonly pageError = signal<string | null>(null);
   readonly pageNotice = signal<string | null>(null);
+  readonly isStartingTrial = signal(false);
+
+  // Señales para usuarios de prueba gratis
+  readonly isTrialAvailable = computed(() => {
+    return this.subscriptionState()?.trial?.available ?? false;
+  });
+
+  readonly isTrialActive = computed(() => {
+    return this.subscriptionState()?.trial?.active ?? false;
+  });
+
+  readonly trialDaysRemaining = computed(() => {
+    const state = this.subscriptionState();
+    if (!state?.trial?.active || !state.trial.expiresAt) return 0;
+
+    const diff = new Date(state.trial.expiresAt).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  });
 
   readonly accountStateForView = computed(() =>
     this.auth.isAuthenticated() ? this.subscriptionState() : null,
   );
+  startFreeTrial(): void {
+    if (this.isStartingTrial() || !this.auth.isAuthenticated()) return;
 
+    this.isStartingTrial.set(true);
+    this.pageError.set(null);
+
+    this.subscriptionService.startFreeTrial().pipe(
+      finalize(() => this.isStartingTrial.set(false)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: (state) => {
+        this.subscriptionState.set(state);
+        this.pageNotice.set('¡Tu prueba gratuita de 7 días ya está activa! Empezá a disfrutar de Gramio Premium.');
+      },
+      error: (error: unknown) => {
+        this.pageError.set(
+          this.getErrorMessage(error, 'No se pudo activar la prueba gratuita. Intentá de nuevo.')
+        );
+      }
+    });
+  }
   readonly hasPremiumAccess = computed(
     () => this.subscriptionState()?.hasPremiumAccess ?? false,
   );

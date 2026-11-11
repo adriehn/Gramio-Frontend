@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, tap, finalize } from 'rxjs';
+import { map, Observable, tap, finalize, switchMap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -86,6 +86,19 @@ export class SubscriptionService {
       );
   }
 
+
+  /** Inicia la prueba gratuita de 7 días. */
+  startFreeTrial(): Observable<UserSubscriptionState> {
+    return this.http
+      .post<SubscriptionApiResponse<any>>(
+        `${this.baseUrl}/trial/start`,
+        {}
+      )
+      .pipe(
+        // Si tiene éxito, recargamos el estado completo automáticamente
+        switchMap(() => this.refreshSubscription())
+      );
+  }
   /** Crea una suscripción pendiente y devuelve la URL de Mercado Pago. */
   createCheckout(planId: string): Observable<CreateCheckoutResponse> {
     return this.http
