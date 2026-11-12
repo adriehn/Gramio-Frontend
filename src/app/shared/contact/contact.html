@@ -11,118 +11,238 @@
   <div class="faq-layout wrap">
     <!-- COLUMNA IZQUIERDA: MENÚ Y PREGUNTAS -->
     <div class="faq-content">
-      
+
       <!-- Menú de categorías (Tabs) -->
       <nav class="faq-tabs" aria-label="Categorías de ayuda">
-        <button 
-          type="button" 
-          [class.is-active]="activeCategory() === 'metabolismo'"
+        <button type="button" [class.is-active]="activeCategory() === 'metabolismo'"
           (click)="activeCategory.set('metabolismo')">
           Conceptos metabólicos
         </button>
-        <button 
-          type="button" 
-          [class.is-active]="activeCategory() === 'funciones'"
+        <button type="button" [class.is-active]="activeCategory() === 'funciones'"
           (click)="activeCategory.set('funciones')">
           Uso de la aplicación
         </button>
-        <button 
-          type="button" 
-          [class.is-active]="activeCategory() === 'filosofia'"
+        <button type="button" [class.is-active]="activeCategory() === 'filosofia'"
           (click)="activeCategory.set('filosofia')">
           Filosofía y Suscripción
+        </button>
+        <button type="button" [class.is-active]="activeCategory() === 'entrenamiento'"
+          (click)="activeCategory.set('entrenamiento')">
+          Nutrición y Entrenamiento
         </button>
       </nav>
 
       <!-- Contenedor de Acordeones -->
       <div class="faq-accordion">
-        
+
         <!-- CATEGORÍA: METABOLISMO -->
         @if (activeCategory() === 'metabolismo') {
-          <details class="faq-item" name="faq-group" open>
-            <summary class="faq-question">¿Qué es el Perfil Metabólico y para qué sirven las fórmulas?</summary>
-            <div class="faq-answer">
-              <p>Tu Perfil Metabólico es una estimación de cuánta energía gasta tu cuerpo por día. Gramio utiliza tres fórmulas validadas científicamente para darte un punto de partida:</p>
-              <ul>
-                <li><strong>Mifflin-St Jeor:</strong> La más precisa para la población general actual.</li>
-                <li><strong>Harris-Benedict:</strong> La fórmula clásica, ideal si tenés un metabolismo acelerado.</li>
-                <li><strong>Katch-McArdle:</strong> La más exacta si conocés tu porcentaje de grasa corporal real, ya que se basa exclusivamente en tu masa magra (músculo).</li>
-              </ul>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group" open>
+          <summary class="faq-question">¿Qué es el Perfil Metabólico y para qué sirven las fórmulas?</summary>
+          <div class="faq-answer">
+            <p>Tu Perfil Metabólico es una estimación de cuánta energía gasta tu cuerpo por día. Gramio utiliza tres
+              fórmulas validadas científicamente para darte un punto de partida:</p>
+            <ul>
+              <li><strong>Mifflin-St Jeor:</strong> La más precisa para la población general actual.</li>
+              <li><strong>Harris-Benedict:</strong> La fórmula clásica, ideal si tenés un metabolismo acelerado.</li>
+              <li><strong>Katch-McArdle:</strong> La más exacta si conocés tu porcentaje de grasa corporal real, ya que
+                se basa exclusivamente en tu masa magra (músculo).</li>
+            </ul>
+          </div>
+        </details>
 
-          <details class="faq-item" name="faq-group">
-            <summary class="faq-question">¿Cómo se calculan los macronutrientes (Proteínas, Carbos y Grasas)?</summary>
-            <div class="faq-answer">
-              <p>Una vez que Gramio calcula tus calorías totales según tu objetivo (mantener, perder o ganar peso), los macros se dividen así:</p>
-              <ul>
-                <li><strong>Proteínas (4 kcal por gramo):</strong> Se calculan según tu peso corporal para proteger tu masa muscular.</li>
-                <li><strong>Grasas (9 kcal por gramo):</strong> Se asignan para mantener tus hormonas saludables.</li>
-                <li><strong>Carbohidratos (4 kcal por gramo):</strong> Se calculan con las calorías <em>restantes</em> después de restar las proteínas y grasas, usándose como tu combustible principal.</li>
-              </ul>
-            </div>
-          </details>
-          
-          <details class="faq-item" name="faq-group">
-            <summary class="faq-question">¿Cómo funciona el TDEE Observado y qué respaldo científico tiene?</summary>
-            <div class="faq-answer">
-              <p>El TDEE (Gasto Energético Diario Total) Observado es la métrica más valiosa de Gramio. Las calculadoras genéricas solo <em>adivinan</em> tu gasto, pero la ciencia de la termodinámica dicta que:</p>
-              <p style="text-align: center; font-style: italic; margin: 10px 0;">Calorías Consumidas - Cambio de Peso = Calorías Gastadas</p>
-              <p>Gramio cruza la energía que ingresaste en tu diario con la fluctuación de tu tendencia de peso en los últimos 28 días. 1 kg de tejido adiposo equivale a unas 7.700 kcal. Observando la diferencia real a lo largo del tiempo, la aplicación descubre tu metabolismo exacto sin importar qué diga una fórmula.</p>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Cómo se calculan los macronutrientes (Proteínas, Carbos y Grasas)?</summary>
+          <div class="faq-answer">
+            <p>Una vez que Gramio calcula tus calorías totales según tu objetivo (mantener, perder o ganar peso), los
+              macros se dividen así:</p>
+            <ul>
+              <li><strong>Proteínas (4 kcal por gramo):</strong> Se calculan según tu peso corporal para proteger tu
+                masa muscular.</li>
+              <li><strong>Grasas (9 kcal por gramo):</strong> Se asignan para mantener tus hormonas saludables.</li>
+              <li><strong>Carbohidratos (4 kcal por gramo):</strong> Se calculan con las calorías <em>restantes</em>
+                después de restar las proteínas y grasas, usándose como tu combustible principal.</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- FIBRA Y CARBOHIDRATOS -->
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Qué es la Fibra y por qué está separada de los Carbohidratos?</summary>
+          <div class="faq-answer">
+            <p>Químicamente, la fibra <em>es</em> un carbohidrato, pero la medimos por separado porque es tu
+              <strong>variable de calidad nutricional</strong>.
+            </p>
+            <p>Existen carbohidratos "vacíos" (como el azúcar refinada, que aporta energía rápida pero no sacia) y
+              carbohidratos complejos llenos de fibra (como la papa, la avena o las legumbres, que regulan la digestión
+              y te mantienen satisfecho).</p>
+            <p>Ambos tipos de carbohidratos tienen su contexto válido (por ejemplo, el azúcar rápido es útil durante un
+              entrenamiento intenso), pero rastrear tu fibra diaria asegura que la mayor parte de tu energía provenga de
+              fuentes nutritivas.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Cómo funciona el TDEE Observado y qué respaldo científico tiene?</summary>
+          <div class="faq-answer">
+            <p>El TDEE (Gasto Energético Diario Total) Observado es la métrica más valiosa de Gramio. Las calculadoras
+              genéricas solo <em>adivinan</em> tu gasto, pero la ciencia de la termodinámica dicta que:</p>
+            <p style="text-align: center; font-style: italic; margin: 10px 0;">Calorías Consumidas - Cambio de Peso =
+              Calorías Gastadas</p>
+            <p>Gramio cruza la energía que ingresaste en tu diario con la fluctuación de tu tendencia de peso en los
+              últimos 28 días. 1 kg de tejido adiposo equivale a unas 7.700 kcal. Observando la diferencia real a lo
+              largo del tiempo, la aplicación descubre tu metabolismo exacto sin importar qué diga una fórmula.</p>
+          </div>
+        </details>
         }
 
         <!-- CATEGORÍA: FUNCIONES Y APP -->
         @if (activeCategory() === 'funciones') {
-          <details class="faq-item" name="faq-group" open>
-            <summary class="faq-question">¿Cuál es la diferencia entre "Crear receta" y "Nuevo alimento"?</summary>
-            <div class="faq-answer">
-              <ul>
-                <li><strong>Nuevo alimento (Etiqueta):</strong> Lo usás cuando tenés un paquete en la mano (ej: fideos). Ingresás los datos tal cual figuran en el envase, y Gramio se encarga de hacer la regla de tres simple para guardar sus valores estandarizados por cada 100 gramos.</li>
-                <li><strong>Crear receta:</strong> Lo usás cuando vas a cocinar. Mezclás varios ingredientes de la base de datos (ej: pollo, cebolla, aceite). Gramio suma todos los nutrientes de esos ingredientes sueltos y crea un único alimento nuevo.</li>
-              </ul>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group" open>
+          <summary class="faq-question">¿Cuál es la diferencia entre "Crear receta" y "Nuevo alimento"?</summary>
+          <div class="faq-answer">
+            <ul>
+              <li><strong>Nuevo alimento (Etiqueta):</strong> Lo usás cuando tenés un paquete en la mano (ej: fideos).
+                Ingresás los datos tal cual figuran en el envase, y Gramio se encarga de hacer la regla de tres simple
+                para guardar sus valores estandarizados por cada 100 gramos.</li>
+              <li><strong>Crear receta:</strong> Lo usás cuando vas a cocinar. Mezclás varios ingredientes de la base de
+                datos (ej: pollo, cebolla, aceite). Gramio suma todos los nutrientes de esos ingredientes sueltos y crea
+                un único alimento nuevo.</li>
+            </ul>
+          </div>
+        </details>
 
-          <details class="faq-item" name="faq-group">
-            <summary class="faq-question">Creé una receta y rinde 364 gramos. ¿Cómo la registro correctamente?</summary>
-            <div class="faq-answer">
-              <p>Gramio siempre convierte tus recetas para que su valor figure <strong>por cada 100 gramos</strong> (es el estándar global). Sin embargo, si sabés que te vas a comer la preparación entera (ej: una tarta individual), te conviene nombrarla así: <em>"Tarta de Zapallo (entera, 364g)"</em>.</p>
-              <p>De esta manera, cuando la busques en tu diario nutricional, el nombre te va a recordar cuánto pesaba en total, y simplemente ingresás "364" en los gramos consumidos para cargarte la unidad completa.</p>
-            </div>
-          </details>
-          
-          <details class="faq-item" name="faq-group">
-            <summary class="faq-question">¿Por qué Gramio sugiere pesarse y qué pasa con las obsesiones?</summary>
-            <div class="faq-answer">
-              <p>Pesarse a diario es estrictamente una herramienta de recolección de datos, porque el peso fluctúa violentamente por retención de líquidos o sodio. Gramio promedia esos picos ruidosos para mostrarte una <strong>tendencia real</strong>.</p>
-              <p><strong>Disclaimer de salud mental:</strong> Si subirte a la balanza te genera ansiedad, frustración o condiciona tu estado de ánimo, <strong>NO te peses a diario</strong>. El bienestar psicológico siempre va primero. Para estos casos, Gramio te permite desactivar el panel diario y usar una carga semanal o mensual.</p>
-              <p><em>Gramio es una herramienta técnica; siempre recomendamos que tu planificación esté acompañada por un profesional de la nutrición.</em></p>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">Creé una receta y rinde 364 gramos. ¿Cómo la registro correctamente?</summary>
+          <div class="faq-answer">
+            <p>Gramio siempre convierte tus recetas para que su valor figure <strong>por cada 100 gramos</strong> (es el
+              estándar global). Sin embargo, si sabés que te vas a consumir la preparación entera (ej: una tarta
+              individual), te conviene nombrarla así: <em>"Tarta de Zapallo (entera, 364g)"</em>.</p>
+            <p>De esta manera, cuando la busques en tu diario nutricional, el nombre te va a recordar cuánto pesaba en
+              total, y simplemente ingresás "364" en los gramos consumidos para cargarte la unidad completa.</p>
+          </div>
+        </details>
+
+        <!-- HISTORIAL SEMANAL Y ACTUALIZACIÓN DE OBJETIVOS -->
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Cómo funciona el Historial Semanal si mis objetivos cambian?</summary>
+          <div class="faq-answer">
+            <p>El historial semanal te permite consultar todos tus macros y calorías consolidados semana por semana,
+              pero tiene una ventaja clave: <strong>respeta tu historia</strong>.</p>
+            <p>Si cuando empezaste a usar Gramio pesabas 90kg, tenías un objetivo calórico X. Si al mes bajaste a 85kg y
+              actualizás tu perfil, tu nuevo objetivo va a cambiar. El historial semanal es lo suficientemente
+              inteligente para comparar tu registro diario enfrentándolo <em>únicamente a tu objetivo de ese momento
+                exacto</em>, para que no se distorsionen tus gráficos del pasado.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Por qué Gramio sugiere pesarse y qué pasa con las obsesiones?</summary>
+          <div class="faq-answer">
+            <p>Pesarse a diario es estrictamente una herramienta de recolección de datos, porque el peso fluctúa
+              violentamente por retención de líquidos o sodio. Gramio promedia esos picos ruidosos para mostrarte una
+              <strong>tendencia real</strong>.
+            </p>
+            <p><strong>Disclaimer de salud mental:</strong> Si subirte a la balanza te genera ansiedad, frustración o
+              condiciona tu estado de ánimo, <strong>NO te peses a diario</strong>. El bienestar psicológico siempre va
+              primero.</p>
+            <p><em>Gramio es una herramienta técnica; siempre recomendaremos que tu planificación esté acompañada por un
+                profesional de la nutrición.</em></p>
+          </div>
+        </details>
         }
 
         <!-- CATEGORÍA: FILOSOFÍA Y PRIVACIDAD -->
         @if (activeCategory() === 'filosofia') {
-          <details class="faq-item" name="faq-group" open>
-            <summary class="faq-question">¿Por qué existe Gramio Premium y a dónde va mi dinero?</summary>
-            <div class="faq-answer">
-              <p>Gramio es desarrollado y mantenido de forma completamente independiente. La suscripción Premium es literalmente lo que mantiene los servidores encendidos y la base de datos funcionando.</p>
-              <p>El objetivo siempre fue democratizar herramientas analíticas avanzadas que suelen encontrarse en apps carísimas, manteniéndolas simples, en tu idioma, y a un precio súper accesible para Latinoamérica. Tu suscripción apoya directamente a un emprendedor independiente.</p>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group" open>
+          <summary class="faq-question">¿Por qué existe Gramio Premium y a dónde va mi dinero?</summary>
+          <div class="faq-answer">
+            <p>Gramio es desarrollado y mantenido de forma completamente independiente. La suscripción Premium es
+              literalmente lo que mantiene los servidores encendidos y la base de datos funcionando.</p>
+            <p>El objetivo siempre fue y será democratizar herramientas analíticas avanzadas que suelen encontrarse en
+              apps carísimas, manteniéndolas simples, en tu idioma, y a un precio súper accesible para Latinoamérica. Tu
+              suscripción apoya directamente a un emprendedor independiente.</p>
+          </div>
+        </details>
 
-          <details class="faq-item" name="faq-group">
-            <summary class="faq-question">Seguridad de datos: ¿Qué hace Gramio con mi cuenta de Google?</summary>
-            <div class="faq-answer">
-              <p><strong>Absolutamente nada.</strong> Cuando elegís "Continuar con Google", la autenticación ocurre directamente en los servidores de Google (nunca vemos tu contraseña). Ellos solo nos devuelven un código confirmando que sos el dueño de ese correo.</p>
-              <p>Tus registros diarios, tu peso y tus recetas están alojados de forma segura y privada, y jamás serán vendidos ni compartidos con terceros.</p>
-            </div>
-          </details>
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">Seguridad de datos: ¿Qué hace Gramio con mi cuenta de Google?</summary>
+          <div class="faq-answer">
+            <p><strong>Absolutamente nada.</strong> Cuando elegís "Continuar con Google", la autenticación ocurre
+              directamente en los servidores de Google (nunca vemos tu contraseña). Ellos solo nos devuelven un código
+              confirmando que sos el dueño de ese correo.</p>
+            <p>Tus registros diarios, tu peso y tus recetas están alojados de forma segura y privada, y jamás serán
+              vendidos ni compartidos con terceros.</p>
+          </div>
+        </details>
+        }
+        <!-- CATEGORÍA: NUTRICIÓN Y ENTRENAMIENTO -->
+        @if (activeCategory() === 'entrenamiento') {
+        <details class="faq-item" name="faq-group" open>
+          <summary class="faq-question">¿Es obligatorio tomar proteína en polvo (Whey Protein)?</summary>
+          <div class="faq-answer">
+            <p>La proteína en polvo no es un suplemento mágico ni un requisito obligatorio para progresar, es
+              simplemente comida en polvo (suero de leche deshidratado). Su mayor ventaja es la
+              <strong>conveniencia</strong>.</p>
+            <p>Cuando tu rutina de fuerza te exige niveles altos de proteína diaria para reparar el tejido muscular, a
+              veces resulta pesado llegar al objetivo comiendo únicamente alimentos sólidos. La Whey Protein te ayuda a
+              alcanzar esos números de forma rápida, digerible y práctica. Sin embargo, si lográs cubrir tus gramos
+              diarios con carnes, huevos, legumbres o lácteos, los resultados físicos serán exactamente los mismos.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Cómo se toma la creatina y por qué la hidratación es clave?</summary>
+          <div class="faq-answer">
+            <p>La creatina monohidratada es el suplemento con mayor y mejor respaldo científico en el mundo del fitness
+              para aumentar la fuerza y el rendimiento. Actúa por acumulación celular, por lo que <strong>no hace falta
+                hacer "fases de carga"</strong> ni tomarla en un horario específico; se calcula 1 gramo por cada 10kg de peso corporal</p>
+            <p>A nivel fisiológico, la creatina arrastra agua hacia el interior del músculo para mantenerlo hidratado y
+              optimizar su contracción. Por esto, es vital mantener una ingesta adecuada de agua a lo largo del día. Una
+              buena hidratación garantiza que el suplemento funcione correctamente y evita cualquier sensación de
+              calambre o fatiga durante el esfuerzo.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">Entrené pesado y hoy peso más. ¿Subí de grasa?</summary>
+          <div class="faq-answer">
+            <p>Absolutamente no. El entrenamiento intenso de fuerza genera micro-roturas fibrilares en los músculos.
+              Como respuesta natural, el cuerpo inicia un proceso de reparación que incluye inflamación y retención de
+              líquidos en los grupos musculares trabajados.</p>
+            <p>Ese aumento repentino en la balanza al día siguiente es simplemente <strong>agua y glucógeno
+                muscular</strong> reparando el tejido, no grasa. Esta es exactamente la razón por la que Gramio promedia
+              tus pesajes: un número aislado te puede engañar, pero la tendencia semanal te muestra la verdad.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Tengo que registrar el aceite con el que cocino?</summary>
+          <div class="faq-answer">
+            <p>Sí, omitir los aceites de cocción es el error de registro más común. Todos los aceites (incluso el de
+              oliva, que es muy saludable) tienen una altísima densidad calórica. Una sola cucharada sopera aporta
+              alrededor de 120 kcal y 14 gramos de grasa pura.</p>
+            <p>Si tu objetivo es un déficit calórico, registrar el aceite te permite tener un control real de tu
+              energía. Priorizar métodos de cocción al vapor, hervido, microondas o usar una freidora de aire (Airfryer)
+              son excelentes estrategias para evitar agregar cientos de calorías residuales que las frituras
+              tradicionales dejan en el plato.</p>
+          </div>
+        </details>
+
+        <details class="faq-item" name="faq-group">
+          <summary class="faq-question">¿Qué pasa si un día me paso de mis calorías?</summary>
+          <div class="faq-answer">
+            <p>La termodinámica funciona por acumulación a mediano y largo plazo. Un día de exceso no arruina semanas de
+              progreso, al igual que un día perfecto no genera resultados mágicos inmediatos.</p>
+            <p>Si un día superás tus calorías por un evento social o simplemente porque tenías más hambre, <strong>no
+                intentes compensar comiendo de menos al día siguiente</strong> ni haciendo horas extra de cardio. Retomá
+              tu registro habitual con normalidad. La consistencia siempre le gana a la perfección matemática.</p>
+          </div>
+        </details>
         }
       </div>
     </div>
+
 
     <!-- COLUMNA DERECHA: FORMULARIO -->
     <aside class="faq-contact">
@@ -131,59 +251,61 @@
         <p>Escribinos directamente al soporte técnico.</p>
 
         @if (submitted()) {
-          <div class="success-message" role="status">
-            <span class="success-icon" aria-hidden="true">✓</span>
-            <h3>Mensaje enviado</h3>
-            <p>Gracias por comunicarte. Te responderemos pronto a tu correo.</p>
-            <button class="btn btn-light" style="margin-top: 15px;" (click)="submitted.set(false)">Enviar otro mensaje</button>
-          </div>
+        <div class="success-message" role="status">
+          <span class="success-icon" aria-hidden="true">✓</span>
+          <h3>Mensaje enviado</h3>
+          <p>Gracias por comunicarte. Te responderemos pronto a tu correo.</p>
+          <button class="btn btn-light" style="margin-top: 15px;" (click)="submitted.set(false)">Enviar otro
+            mensaje</button>
+        </div>
         } @else {
-          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
-            
-            <div class="form-field">
-              <label for="contact-name">Nombre</label>
-              <input id="contact-name" type="text" formControlName="name" placeholder="Tu nombre" />
-              @if (contactForm.controls.name.touched && contactForm.controls.name.invalid) {
-                <small class="field-error">Ingresá tu nombre.</small>
-              }
-            </div>
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
 
-            <div class="form-field">
-              <label for="contact-email">Correo electrónico</label>
-              <input id="contact-email" type="email" formControlName="email" placeholder="vos@ejemplo.com" />
-              @if (contactForm.controls.email.touched && contactForm.controls.email.invalid) {
-                <small class="field-error">Ingresá un correo válido.</small>
-              }
-            </div>
-
-            <div class="form-field">
-              <label for="contact-subject">Asunto</label>
-              <select id="contact-subject" formControlName="subject">
-                <option value="Soporte Técnico">Soporte Técnico</option>
-                <option value="Facturación / Suscripción">Facturación y Suscripción</option>
-                <option value="Sugerencia / Mejora">Sugerencia de Mejora</option>
-                <option value="Consulta General">Consulta General</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="contact-message">Mensaje</label>
-              <textarea id="contact-message" formControlName="message" rows="4" placeholder="Contanos en detalle..."></textarea>
-              @if (contactForm.controls.message.touched && contactForm.controls.message.invalid) {
-                <small class="field-error">Por favor escribí tu mensaje (máximo 2000 caracteres).</small>
-              }
-            </div>
-
-            <!-- Muestra mensaje de error si falla la conexión -->
-            @if (submitError()) {
-              <small class="field-error" style="text-align: center;">{{ submitError() }}</small>
+          <div class="form-field">
+            <label for="contact-name">Nombre</label>
+            <input id="contact-name" type="text" formControlName="name" placeholder="Tu nombre" />
+            @if (contactForm.controls.name.touched && contactForm.controls.name.invalid) {
+            <small class="field-error">Ingresá tu nombre.</small>
             }
+          </div>
 
-            <button class="btn btn-primary submit-button" type="submit" [disabled]="isSubmitting()">
-              {{ isSubmitting() ? 'Enviando...' : 'Enviar mensaje' }}
-              <span aria-hidden="true" *ngIf="!isSubmitting()">→</span>
-            </button>
-          </form>
+          <div class="form-field">
+            <label for="contact-email">Correo electrónico</label>
+            <input id="contact-email" type="email" formControlName="email" placeholder="vos@ejemplo.com" />
+            @if (contactForm.controls.email.touched && contactForm.controls.email.invalid) {
+            <small class="field-error">Ingresá un correo válido.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="contact-subject">Asunto</label>
+            <select id="contact-subject" formControlName="subject">
+              <option value="Soporte Técnico">Soporte Técnico</option>
+              <option value="Facturación / Suscripción">Facturación y Suscripción</option>
+              <option value="Sugerencia / Mejora">Sugerencia de Mejora</option>
+              <option value="Consulta General">Consulta General</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-message">Mensaje</label>
+            <textarea id="contact-message" formControlName="message" rows="4"
+              placeholder="Contanos en detalle..."></textarea>
+            @if (contactForm.controls.message.touched && contactForm.controls.message.invalid) {
+            <small class="field-error">Por favor escribí tu mensaje (máximo 2000 caracteres).</small>
+            }
+          </div>
+
+          <!-- Muestra mensaje de error si falla la conexión -->
+          @if (submitError()) {
+          <small class="field-error" style="text-align: center;">{{ submitError() }}</small>
+          }
+
+          <button class="btn btn-primary submit-button" type="submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Enviando...' : 'Enviar mensaje' }}
+            <span aria-hidden="true" *ngIf="!isSubmitting()">→</span>
+          </button>
+        </form>
         }
       </div>
     </aside>

@@ -38,7 +38,6 @@ export class FoodDiaryService {
         )
     );
 
-    // Buscar alimentos disponibles para registrar o editar.
     // Buscar alimentos ignorando tildes y mayúsculas/minúsculas.
     searchFoods(term: string): Observable<FoodItem[]> {
         const query = term.trim();

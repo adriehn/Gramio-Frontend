@@ -14,7 +14,7 @@ import { environment } from '../../../environments/environment';
   styleUrl: './contact.css',
 })
 export class ContactComponent {
-  activeCategory = signal<'metabolismo' | 'funciones' | 'filosofia'>('metabolismo');
+  activeCategory = signal<'metabolismo' | 'funciones' | 'filosofia' | 'entrenamiento'>('metabolismo');
   
   submitted = signal(false);
   isSubmitting = signal(false);

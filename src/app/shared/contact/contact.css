@@ -1,4 +1,4 @@
-/* Heredamos la base y la paleta de Home.css */
+/* Heredamos la paleta de colores y variables del Home */
 :host {
   display: block;
   min-height: calc(100vh - 76px);
@@ -15,6 +15,7 @@
   box-sizing: border-box;
 }
 
+/* Contenedor principal similar al del Home */
 .wrap {
   width: 100%;
   max-width: 1200px;
@@ -46,6 +47,7 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 
 .faq-header h1 {
@@ -113,6 +115,7 @@
   border-radius: 12px;
   background: #fff;
   overflow: hidden;
+  transition: box-shadow 0.2s ease;
 }
 
 .faq-item[open] {
@@ -289,6 +292,7 @@
   background: transparent;
   border-color: #dce5dc;
   color: #32764b;
+  margin-top: 15px;
 }
 
 .btn-light:hover {
