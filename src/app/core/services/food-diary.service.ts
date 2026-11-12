@@ -846,7 +846,6 @@ export class FoodDiaryService {
                     throw new Error('No se pudo verificar tu sesión para cargar el historial.');
                 }
 
-                // Consultamos todos los logs del usuario
                 return from(
                     this.supabase.client
                         .from('daily_logs')
@@ -861,20 +860,30 @@ export class FoodDiaryService {
 
                 if (!data || data.length === 0) return [];
 
-                // Agrupamos en memoria
                 const historyMap = new Map<string, FoodHistoryItem>();
 
                 data.forEach(log => {
                     const itemName = log.name.trim();
-                    const existing = historyMap.get(itemName);
+                    const foodId = log.food_id ?? null;
+
+                    // Alimentos guardados: agrupamos por food_id.
+                    // Registros manuales: agrupamos por nombre.
+                    const key = foodId
+                        ? `food:${foodId}`
+                        : `manual:${itemName.toLowerCase()}`;
+
+                    const existing = historyMap.get(key);
 
                     if (existing) {
                         existing.timesEaten += 1;
                         existing.totalGrams += Number(log.quantity_g);
                     } else {
-                        historyMap.set(itemName, {
+                        historyMap.set(key, {
+                            foodId,
                             name: itemName,
-                            category: log.food_id ? 'Alimento guardado' : 'Registro manual',
+                            category: foodId
+                                ? 'Alimento guardado'
+                                : 'Registro manual',
                             timesEaten: 1,
                             totalGrams: Number(log.quantity_g)
                         });
@@ -1038,6 +1047,15 @@ export class FoodDiaryService {
         return this.nutritionApiRequest<boolean>(
             `/custom-foods/${encodeURIComponent(foodId)}`,
             'DELETE'
+        );
+    }
+
+    // Consultar a Gemini pasándole los macros faltantes y favoritos
+    getAIRecommendation(payload: any): Observable<string> {
+        return this.nutritionApiRequest<string>(
+            '/ai-recommendation',
+            'POST',
+            payload
         );
     }
 }

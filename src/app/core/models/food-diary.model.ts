@@ -60,6 +60,8 @@ export interface DiaryEntry {
 }
 
 export interface FoodHistoryItem {
+    foodId: string | null;
+
     name: string;
     category?: string;
     timesEaten: number;

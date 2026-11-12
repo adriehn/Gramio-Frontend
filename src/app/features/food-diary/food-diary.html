@@ -458,7 +458,53 @@
             <div class="summary-footnote">
                 Los nutrientes se estiman a partir de la información del alimento y la cantidad consumida.
             </div>
+            <!-- ==============================================
+                 NUEVO: ASISTENTE INTELIGENTE GEMINI
+                 ============================================== -->
+            <div class="ai-assistant-container">
 
+                <button type="button" class="ai-assistant-button" (click)="askAI()"
+                    [disabled]="isAILoading() || !macroProgress()">
+
+                    @if (isAILoading()) {
+                    <span class="ai-spinner" aria-hidden="true">↻</span> Analizando historial...
+                    } @else {
+                    <!-- SVG Minimalista de Cubiertos -->
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 4px;">
+              <path d="M6 13.87A4 4 0 0 1 7.41 6a5.1 5.1 0 0 1 9.18 0A4 4 0 0 1 18 13.87V21H6Z"></path>
+              <line x1="6" y1="17" x2="18" y2="17"></line>
+            </svg>
+                    ¿Qué como para completar el día?
+                    }
+                </button>
+
+                <!-- Error de IA -->
+                @if (aiError()) {
+                <small class="field-error" style="display: block; margin-top: 8px; text-align: center;">
+                    {{ aiError() }}
+                </small>
+                }
+
+                <!-- Respuesta de Gemini -->
+                @if (aiRecommendation(); as rec) {
+                <div class="ai-response">
+                    <h4 class="ai-response-title">
+                        <!-- SVG de Campana de Chef Minimalista -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="#32764b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            style="margin-right: 2px;">
+                            <path d="M2 20h20"></path>
+                            <path d="M5 20v-2a7 7 0 0 1 14 0v2"></path>
+                            <path d="M12 4v4"></path>
+                            <path d="M10 4h4"></path>
+                        </svg>
+                        Sugerencia de Gramio IA
+                    </h4>
+                    <div class="ai-response-text">{{ rec }}</div>
+                </div>
+                }
+            </div>
+            <!-- ============================================== -->
             @if (diary.session()) {
             <button type="button" class="primary-button close-day-button" (click)="finishDay()"
                 [disabled]="diary.loading() || groupActionBusy() || closingDay()">
@@ -788,11 +834,11 @@
     </div>
     }
 
- <!-- MODAL: VER MIS RECETAS -->
+    <!-- MODAL: VER MIS RECETAS -->
     @if (showMyRecipesModal()) {
     <div class="modal-backdrop" (click)="showMyRecipesModal.set(false)">
-        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true" aria-labelledby="my-recipes-title"
-            (click)="$event.stopPropagation()">
+        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true"
+            aria-labelledby="my-recipes-title" (click)="$event.stopPropagation()">
 
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                 <h2 id="my-recipes-title"
@@ -836,9 +882,9 @@
 
     <!-- MODAL: CARGAR ETIQUETA MANUAL -->
     @if (showLabelModal()) {
-   <div class="modal-backdrop">
-        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true" aria-labelledby="label-modal-title"
-            (click)="$event.stopPropagation()">
+    <div class="modal-backdrop">
+        <section class="diary-modal history-modal-container" role="dialog" aria-modal="true"
+            aria-labelledby="label-modal-title" (click)="$event.stopPropagation()">
 
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                 <div>

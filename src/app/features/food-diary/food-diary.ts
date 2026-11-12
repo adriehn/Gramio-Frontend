@@ -107,7 +107,10 @@ export class FoodDiary {
   // --- Premium ---
   private readonly subscription = inject(SubscriptionService);
   readonly checkingRecipeAccess = signal(false);
-
+  // Gemini
+  readonly aiRecommendation = signal<string | null>(null);
+  readonly isAILoading = signal(false);
+  readonly aiError = signal<string | null>(null);
 
 
   readonly filteredHistory = computed(() => {
@@ -1484,6 +1487,41 @@ export class FoodDiary {
       });
 
     return false;
+  }
+
+  // Consulta a Gemini
+  askAI(): void {
+    const progress = this.macroProgress();
+    if (!progress || this.isAILoading()) return;
+
+    // Calculamos qué le falta (si se pasó de largo, queda en 0)
+    const missing = {
+      missingKcal: Math.max(0, progress.kcal.max - progress.kcal.current),
+      missingProtein: Math.max(0, progress.protein.max - progress.protein.current),
+      missingCarbs: Math.max(0, progress.carbs.max - progress.carbs.current),
+      missingFat: Math.max(0, progress.fat.max - progress.fat.current),
+    };
+
+    this.isAILoading.set(true);
+    this.aiError.set(null);
+    this.aiRecommendation.set(null);
+
+    // Acá llamamos al historial, y luego a la IA
+    this.diary.getFoodHistory().pipe(
+      switchMap(history => {
+        const topFoods = history
+          .sort((a, b) => b.timesEaten - a.timesEaten)
+          .slice(0, 10);
+
+        const payload = { ...missing, favoriteFoods: topFoods };
+        return this.diary.getAIRecommendation(payload);
+      }),
+      catchError(() => this.diary.getAIRecommendation(missing)),
+      finalize(() => this.isAILoading.set(false))
+    ).subscribe({
+      next: (recommendation) => this.aiRecommendation.set(recommendation),
+      error: () => this.aiError.set('La inteligencia artificial está descansando. Intentá de nuevo en un ratito.')
+    });
   }
 
 }

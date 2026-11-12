@@ -2272,3 +2272,100 @@ Modales de Etiquetas
         animation: none;
     }
 }
+
+/* =========================================
+   ASISTENTE INTELIGENTE (GEMINI AI)
+========================================= */
+
+.ai-assistant-container {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px dashed #dce5dc;
+}
+
+.ai-assistant-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 15px;
+    border: 1px solid #c9e1cc;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0f7ec, #e8f3e6);
+    color: #28583b;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(50, 118, 75, 0.04);
+}
+
+.ai-assistant-button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #e8f3e6, #dcebd7);
+    border-color: #b8d4bc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(50, 118, 75, 0.08);
+}
+
+.ai-assistant-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.ai-assistant-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: #f8faf6;
+    border-color: #e5ede3;
+    color: #879387;
+    box-shadow: none;
+}
+
+.ai-spinner {
+    display: inline-block;
+    animation: ai-spin 1s linear infinite;
+}
+
+@keyframes ai-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.ai-response {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid #32764b;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(50, 118, 75, 0.06);
+    animation: fade-in-up 0.3s ease-out forwards;
+}
+
+.ai-response-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    color: #24583c;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ai-response-text {
+    color: #455747;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap; /* Clave para que los saltos de línea de la IA se vean bien */
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
