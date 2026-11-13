@@ -215,6 +215,13 @@
   outline-offset: 3px;
 }
 
+.login-button svg,
+.register-button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 /* Pantallas medianas */
 @media (max-width: 1280px) and (min-width: 951px) {
   .gramio-navbar {
@@ -260,6 +267,29 @@
 
 /* Celulares y tablets angostas */
 @media (max-width: 1040px) {
+
+  /* Acciones de acceso: solo iconos en mobile */
+  .navbar-actions .login-button,
+  .navbar-actions .register-button {
+    width: 39px;
+    min-width: 39px;
+    height: 39px;
+    min-height: 39px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  .navbar-actions .login-button .button-label,
+  .navbar-actions .register-button .button-label {
+    display: none;
+  }
+
+  .navbar-actions .login-button svg,
+  .navbar-actions .register-button svg {
+    width: 19px;
+    height: 19px;
+  }
+
   .gramio-navbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -432,6 +462,14 @@
   .gramio-navbar {
     padding-right: 10px;
     padding-left: 10px;
+  }
+
+  .navbar-actions .login-button,
+  .navbar-actions .register-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .brand-icon {
