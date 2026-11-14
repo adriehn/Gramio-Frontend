@@ -4,8 +4,19 @@ import { ChangeDetectorRef, Component, OnInit, inject, HostListener } from '@ang
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { BodyMeasurement, BodyMeasurementMetric, BodyMeasurementWrite, MeasurementMetricOption, ChartPoint, ChartTick } from '../../core/models/body-measurement.model';
-import { BodyMeasurementService } from '../../core/services/body-measurement.service';
+import {
+  BodyMeasurement,
+  BodyMeasurementMetric,
+  BodyMeasurementWrite,
+  MeasurementMetricOption,
+  ChartPoint,
+  ChartTick,
+  InBodyStudy,
+  InBodyStudyWrite,
+  AntroStudy,
+  AntroStudyWrite,
+  PieSlice
+} from '../../core/models/body-measurement.model'; import { BodyMeasurementService } from '../../core/services/body-measurement.service';
 
 type MeasurementForm = FormGroup<{
   measured_on: FormControl<string>;
@@ -105,7 +116,7 @@ export class BodyMeasurements implements OnInit {
   guideImages = [
     '/medicion_corporal.jpg',
   ];
-  
+
   /** El mes se representa siempre con el día 1. */
   selectedMonth = this.firstDayOfMonth(new Date());
 
@@ -147,6 +158,7 @@ export class BodyMeasurements implements OnInit {
 
   ngOnInit(): void {
     this.loadMeasurements();
+    this.loadStudies();
   }
 
   loadMeasurements(): void {
@@ -841,5 +853,346 @@ export class BodyMeasurements implements OnInit {
 
   closeGuide(): void {
     this.showGuideImages = false;
+  }
+  // ─── InBody 120 y Antropometría ISAK II ─────────────────────
+
+  compareTab: 'measurements' | 'inbody' | 'antro' = 'measurements';
+
+  inbodyStudies: InBodyStudy[] = [];
+  antroStudies: AntroStudy[] = [];
+
+  showInBodyModal = false;
+  showAntroModal = false;
+  savingStudy = false;
+
+  compareInBodyFromId = '';
+  compareInBodyToId = '';
+
+  compareAntroFromId = '';
+  compareAntroToId = '';
+
+  readonly inbodyForm = new FormGroup({
+    measured_on: new FormControl(this.today(), { nonNullable: true, validators: [Validators.required] }),
+    weight_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(20), Validators.max(350)]),
+    tbw_liters: new FormControl<number | null>(null, [Validators.required, Validators.min(10), Validators.max(150)]),
+    protein_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(2), Validators.max(60)]),
+    minerals_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
+    body_fat_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(200)]),
+    smm_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(120)]),
+    body_fat_pct: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(75)]),
+    bmi: new FormControl<number | null>(null, [Validators.min(10), Validators.max(70)]),
+    inbody_score: new FormControl<number | null>(null, [Validators.min(1), Validators.max(120)]),
+    bmr_kcal: new FormControl<number | null>(null, [Validators.min(500), Validators.max(6000)]),
+    whr: new FormControl<number | null>(null, [Validators.min(0.3), Validators.max(2.5)]),
+    visceral_fat_level: new FormControl<number | null>(null, [Validators.min(1), Validators.max(30)]),
+    notes: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] })
+  });
+
+  readonly antroForm = new FormGroup({
+    measured_on: new FormControl(this.today(), { nonNullable: true, validators: [Validators.required] }),
+    adipose_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(180)]),
+    muscle_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(150)]),
+    residual_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(50)]),
+    bone_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(30)]),
+    skin_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
+    notes: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] })
+  });
+
+  loadStudies(): void {
+    this.service.getInBodyStudies().subscribe({
+      next: rows => {
+        this.inbodyStudies = [...rows].sort((a, b) => b.measured_on.localeCompare(a.measured_on));
+        this.compareInBodyToId = this.inbodyStudies[0]?.id ?? '';
+        this.compareInBodyFromId = this.inbodyStudies[this.inbodyStudies.length - 1]?.id ?? '';
+        this.cdr.markForCheck();
+      },
+      error: () => { }
+    });
+
+    this.service.getAntroStudies().subscribe({
+      next: rows => {
+        this.antroStudies = [...rows].sort((a, b) => b.measured_on.localeCompare(a.measured_on));
+        this.compareAntroToId = this.antroStudies[0]?.id ?? '';
+        this.compareAntroFromId = this.antroStudies[this.antroStudies.length - 1]?.id ?? '';
+        this.cdr.markForCheck();
+      },
+      error: () => { }
+    });
+  }
+
+  openInBodyModal(): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.inbodyForm.reset({
+      measured_on: this.today(),
+      weight_kg: null,
+      tbw_liters: null,
+      protein_kg: null,
+      minerals_kg: null,
+      body_fat_kg: null,
+      smm_kg: null,
+      body_fat_pct: null,
+      bmi: null,
+      inbody_score: null,
+      bmr_kcal: null,
+      whr: null,
+      visceral_fat_level: null,
+      notes: ''
+    });
+    this.showInBodyModal = true;
+  }
+
+  closeInBodyModal(): void {
+    this.showInBodyModal = false;
+  }
+
+  openAntroModal(): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.antroForm.reset({
+      measured_on: this.today(),
+      adipose_kg: null,
+      muscle_kg: null,
+      residual_kg: null,
+      bone_kg: null,
+      skin_kg: null,
+      notes: ''
+    });
+    this.showAntroModal = true;
+  }
+
+  closeAntroModal(): void {
+    this.showAntroModal = false;
+  }
+
+  get antroPreviewTotalKg(): number {
+    const raw = this.antroForm.getRawValue();
+    return (
+      (Number(raw.adipose_kg) || 0) +
+      (Number(raw.muscle_kg) || 0) +
+      (Number(raw.residual_kg) || 0) +
+      (Number(raw.bone_kg) || 0) +
+      (Number(raw.skin_kg) || 0)
+    );
+  }
+
+  saveInBodyStudy(): void {
+    if (this.inbodyForm.invalid) {
+      this.inbodyForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.inbodyForm.getRawValue();
+    const payload: InBodyStudyWrite = {
+      measured_on: raw.measured_on,
+      weight_kg: Number(raw.weight_kg),
+      tbw_liters: Number(raw.tbw_liters),
+      protein_kg: Number(raw.protein_kg),
+      minerals_kg: Number(raw.minerals_kg),
+      body_fat_kg: Number(raw.body_fat_kg),
+      smm_kg: Number(raw.smm_kg),
+      body_fat_pct: Number(raw.body_fat_pct),
+      bmi: raw.bmi !== null ? Number(raw.bmi) : null,
+      inbody_score: raw.inbody_score !== null ? Number(raw.inbody_score) : null,
+      bmr_kcal: raw.bmr_kcal !== null ? Number(raw.bmr_kcal) : null,
+      whr: raw.whr !== null ? Number(raw.whr) : null,
+      visceral_fat_level: raw.visceral_fat_level !== null ? Number(raw.visceral_fat_level) : null,
+      notes: raw.notes.trim() || null
+    };
+
+    this.savingStudy = true;
+    this.service.createInBodyStudy(payload)
+      .pipe(finalize(() => {
+        this.savingStudy = false;
+        this.cdr.markForCheck();
+      }))
+      .subscribe({
+        next: saved => {
+          this.inbodyStudies = [saved, ...this.inbodyStudies.filter(s => s.id !== saved.id)]
+            .sort((a, b) => b.measured_on.localeCompare(a.measured_on));
+          this.compareInBodyToId = this.inbodyStudies[0]?.id ?? '';
+          this.compareInBodyFromId = this.inbodyStudies[this.inbodyStudies.length - 1]?.id ?? '';
+          this.showInBodyModal = false;
+          this.compareTab = 'inbody';
+          this.successMessage = 'Estudio InBody guardado correctamente.';
+        },
+        error: err => {
+          this.errorMessage = this.readError(err, 'No se pudo guardar el estudio InBody.');
+        }
+      });
+  }
+
+  saveAntroStudy(): void {
+    if (this.antroForm.invalid) {
+      this.antroForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.antroForm.getRawValue();
+    const total = this.antroPreviewTotalKg;
+    const payload: AntroStudyWrite = {
+      measured_on: raw.measured_on,
+      adipose_kg: Number(raw.adipose_kg),
+      muscle_kg: Number(raw.muscle_kg),
+      residual_kg: Number(raw.residual_kg),
+      bone_kg: Number(raw.bone_kg),
+      skin_kg: Number(raw.skin_kg),
+      total_mass_kg: Number(total.toFixed(3)),
+      notes: raw.notes.trim() || null
+    };
+
+    this.savingStudy = true;
+    this.service.createAntroStudy(payload)
+      .pipe(finalize(() => {
+        this.savingStudy = false;
+        this.cdr.markForCheck();
+      }))
+      .subscribe({
+        next: saved => {
+          this.antroStudies = [saved, ...this.antroStudies.filter(s => s.id !== saved.id)]
+            .sort((a, b) => b.measured_on.localeCompare(a.measured_on));
+          this.compareAntroToId = this.antroStudies[0]?.id ?? '';
+          this.compareAntroFromId = this.antroStudies[this.antroStudies.length - 1]?.id ?? '';
+          this.showAntroModal = false;
+          this.compareTab = 'antro';
+          this.successMessage = 'Antropometría ISAK II guardada correctamente.';
+        },
+        error: err => {
+          this.errorMessage = this.readError(err, 'No se pudo guardar la antropometría.');
+        }
+      });
+  }
+
+  get inbodyFrom(): InBodyStudy | null {
+    return this.inbodyStudies.find(s => s.id === this.compareInBodyFromId) ?? null;
+  }
+
+  get inbodyTo(): InBodyStudy | null {
+    return this.inbodyStudies.find(s => s.id === this.compareInBodyToId) ?? null;
+  }
+
+  get antroFrom(): AntroStudy | null {
+    return this.antroStudies.find(s => s.id === this.compareAntroFromId) ?? null;
+  }
+
+  get antroTo(): AntroStudy | null {
+    return this.antroStudies.find(s => s.id === this.compareAntroToId) ?? null;
+  }
+
+  // Genera las porciones del gráfico de torta para InBody (4 componentes que suman el peso)
+  buildInBodyPie(study: InBodyStudy | null): PieSlice[] {
+    if (!study) return [];
+    const total = (study.tbw_liters + study.protein_kg + study.minerals_kg + study.body_fat_kg) || 1;
+    const raw = [
+      { key: 'tbw', label: 'Agua Corporal Total', kg: study.tbw_liters, color: '#3b82f6' },
+      { key: 'protein', label: 'Proteínas', kg: study.protein_kg, color: '#287249' },
+      { key: 'fat', label: 'Masa Grasa Corporal', kg: study.body_fat_kg, color: '#d97706' },
+      { key: 'minerals', label: 'Minerales', kg: study.minerals_kg, color: '#64748b' }
+    ];
+    return raw.map(item => ({
+      ...item,
+      pct: (item.kg / total) * 100
+    }));
+  }
+
+  // Genera las porciones del gráfico de torta para Antropometría ISAK II (5 masas)
+  buildAntroPie(study: AntroStudy | null): PieSlice[] {
+    if (!study) return [];
+    const total = (study.adipose_kg + study.muscle_kg + study.residual_kg + study.bone_kg + study.skin_kg) || 1;
+    const raw = [
+      { key: 'muscle', label: 'Masa Muscular', kg: study.muscle_kg, color: '#882958' },
+      { key: 'adipose', label: 'Masa Adiposa', kg: study.adipose_kg, color: '#8488f5' },
+      { key: 'bone', label: 'Masa Ósea', kg: study.bone_kg, color: '#67d8d8' },
+      { key: 'residual', label: 'Masa Residual', kg: study.residual_kg, color: '#e6df8a' },
+      { key: 'skin', label: 'Masa de la Piel', kg: study.skin_kg, color: '#601868' }
+    ];
+    return raw.map(item => ({
+      ...item,
+      pct: (item.kg / total) * 100
+    }));
+  }
+
+  // Genera el conic-gradient CSS para renderizar el gráfico de torta limpio y nítido
+  pieGradient(slices: PieSlice[]): string {
+    if (!slices.length) return '#e7ede4';
+    let acc = 0;
+    const stops = slices.map(s => {
+      const start = acc;
+      acc += s.pct;
+      return `${s.color} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
+    });
+    return `conic-gradient(${stops.join(', ')})`;
+  }
+
+  get inbodyComparisonRows(): Array<{
+    label: string;
+    unit: string;
+    decimals: number;
+    invertColor?: boolean;
+    from: number | null;
+    to: number | null;
+    diff: number | null;
+  }> {
+    if (!this.inbodyFrom || !this.inbodyTo) return [];
+    const f = this.inbodyFrom;
+    const t = this.inbodyTo;
+    const rows = [
+      { label: 'Peso Corporal', unit: 'kg', decimals: 1, invertColor: true, from: f.weight_kg, to: t.weight_kg },
+      { label: 'Masa Músculo Esquelético (MME)', unit: 'kg', decimals: 1, invertColor: false, from: f.smm_kg, to: t.smm_kg },
+      { label: 'Masa Grasa Corporal', unit: 'kg', decimals: 1, invertColor: true, from: f.body_fat_kg, to: t.body_fat_kg },
+      { label: 'Porcentaje Grasa Corporal (PGC)', unit: '%', decimals: 1, invertColor: true, from: f.body_fat_pct, to: t.body_fat_pct },
+      { label: 'Agua Corporal Total', unit: 'L', decimals: 1, invertColor: false, from: f.tbw_liters, to: t.tbw_liters },
+      { label: 'Proteínas', unit: 'kg', decimals: 1, invertColor: false, from: f.protein_kg, to: t.protein_kg },
+      { label: 'Minerales', unit: 'kg', decimals: 2, invertColor: false, from: f.minerals_kg, to: t.minerals_kg },
+      { label: 'IMC', unit: 'kg/m²', decimals: 1, invertColor: true, from: f.bmi, to: t.bmi },
+      { label: 'Puntuación InBody', unit: 'pts', decimals: 0, invertColor: false, from: f.inbody_score, to: t.inbody_score },
+      { label: 'Tasa Metabólica Basal (TMB)', unit: 'kcal', decimals: 0, invertColor: false, from: f.bmr_kcal, to: t.bmr_kcal },
+      { label: 'Relación Cintura-Cadera', unit: '', decimals: 2, invertColor: true, from: f.whr, to: t.whr },
+      { label: 'Nivel de Grasa Visceral', unit: 'niv.', decimals: 0, invertColor: true, from: f.visceral_fat_level, to: t.visceral_fat_level }
+    ];
+    return rows.map(r => ({
+      ...r,
+      diff: r.from !== null && r.to !== null ? r.to - r.from : null
+    }));
+  }
+
+  get antroComparisonRows(): Array<{
+    label: string;
+    fromKg: number;
+    fromPct: number;
+    toKg: number;
+    toPct: number;
+    diffKg: number;
+    diffPct: number;
+    invertColor?: boolean;
+  }> {
+    if (!this.antroFrom || !this.antroTo) return [];
+    const f = this.antroFrom;
+    const t = this.antroTo;
+    const fTotal = (f.adipose_kg + f.muscle_kg + f.residual_kg + f.bone_kg + f.skin_kg) || 1;
+    const tTotal = (t.adipose_kg + t.muscle_kg + t.residual_kg + t.bone_kg + t.skin_kg) || 1;
+
+    const buildRow = (label: string, fKg: number, tKg: number, invertColor = false) => {
+      const fromPct = (fKg / fTotal) * 100;
+      const toPct = (tKg / tTotal) * 100;
+      return {
+        label,
+        fromKg: fKg,
+        fromPct,
+        toKg: tKg,
+        toPct,
+        diffKg: tKg - fKg,
+        diffPct: toPct - fromPct,
+        invertColor
+      };
+    };
+
+    return [
+      buildRow('Masa Adiposa', f.adipose_kg, t.adipose_kg, true),
+      buildRow('Masa Muscular', f.muscle_kg, t.muscle_kg, false),
+      buildRow('Masa Residual', f.residual_kg, t.residual_kg, false),
+      buildRow('Masa Ósea', f.bone_kg, t.bone_kg, false),
+      buildRow('Masa de la Piel', f.skin_kg, t.skin_kg, false)
+    ];
   }
 }
