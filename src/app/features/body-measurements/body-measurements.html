@@ -36,153 +36,150 @@
   }
 
   @if (formVisible) {
-  <section class="panel form-panel" aria-labelledby="measurement-form-title">
-    <div class="panel-heading">
-      <div>
-        <span class="eyebrow">REGISTRO CORPORAL</span>
-        <h2 id="measurement-form-title">
-          {{ editingId ? 'Editar medición' : 'Nueva medición' }}
-        </h2>
-        <p>
-          Completá solo los datos que mediste. Los campos vacíos no se guardan como cero.
-        </p>
-      </div>
+  <div class="measurement-backdrop">
+    <section
+      class="measurement-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="measurement-form-title">
 
-      <button type="button" class="icon-button" aria-label="Cerrar formulario" (click)="cancelForm()">×</button>
-    </div>
-
-    <button type="button" class="education-help-button" (click)="openGuide()">
-      <span aria-hidden="true">ⓘ</span>
-      ¿Cómo tomar las medidas?
-    </button>
-
-    <form [formGroup]="form" (ngSubmit)="saveMeasurement()" novalidate>
-      <div class="form-section">
-        <h3>Datos generales</h3>
-
-        <div class="form-grid">
-          <label class="field">
-            <span>Fecha de medición <b>*</b></span>
-            <input type="date" formControlName="measured_on" required />
-
-            @if (form.controls.measured_on.touched && form.controls.measured_on.invalid) {
-            <small class="field-error">La fecha es obligatoria.</small>
-            }
-          </label>
-
-          <label class="field">
-            <span>Peso corporal <small>kg</small></span>
-            <input type="number" formControlName="weight_kg" min="20" max="400" step="0.1" placeholder="Ej. 84,5" />
-
-            @if (form.controls.weight_kg.touched && form.controls.weight_kg.invalid) {
-            <small class="field-error">Ingresá un peso entre 20 y 400 kg.</small>
-            }
-          </label>
-
-          <label class="field">
-            <span>Grasa corporal <small>%</small></span>
-            <input type="number" formControlName="body_fat_pct" min="1" max="75" step="0.1" placeholder="Opcional" />
-
-            @if (form.controls.body_fat_pct.touched && form.controls.body_fat_pct.invalid) {
-            <small class="field-error">Ingresá un porcentaje entre 1 y 75.</small>
-            }
-          </label>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">REGISTRO CORPORAL</span>
+          <h2 id="measurement-form-title">
+            {{ editingId ? 'Editar medición' : 'Nueva medición' }}
+          </h2>
+          <p>
+            Completá solo los datos que mediste. Los campos vacíos no se guardan como cero.
+          </p>
         </div>
-      </div>
 
-      <div class="form-section">
-        <h3>Medidas corporales <span>cm</span></h3>
-
-        <div class="form-grid">
-          <label class="field">
-            <span class="field-label-with-help">
-              Cuello
-            </span>
-            <input type="number" formControlName="neck_cm" min="10" max="100" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Hombros
-
-            </span>
-            <input type="number" formControlName="shoulders_cm" min="20" max="200" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Pecho
-            </span>
-            <input type="number" formControlName="chest_cm" min="20" max="200" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Brazo relajado
-            </span>
-            <input type="number" formControlName="arm_relaxed_cm" min="10" max="100" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Brazo flexionado
-            </span>
-            <input type="number" formControlName="arm_flexed_cm" min="10" max="100" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Cintura
-            </span>
-            <input type="number" formControlName="waist_cm" min="20" max="200" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Cadera
-            </span>
-            <input type="number" formControlName="hip_cm" min="20" max="200" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Muslo
-            </span>
-            <input type="number" formControlName="thigh_cm" min="20" max="120" step="0.1" placeholder="—" />
-          </label>
-
-          <label class="field">
-            <span class="field-label-with-help">
-              Pantorrilla
-            </span>
-            <input type="number" formControlName="calf_cm" min="10" max="80" step="0.1" placeholder="—" />
-          </label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <label class="field">
-          <span>Notas <small>opcional</small></span>
-          <textarea formControlName="notes" rows="3" maxlength="1000"
-            placeholder="Ej. medición en ayunas, cambios en entrenamiento, cómo te sentiste…"></textarea>
-        </label>
-      </div>
-
-      <div class="form-actions">
-        <button type="button" class="button button-secondary" (click)="cancelForm()">
-          Cancelar
-        </button>
-
-        <button type="submit" class="button button-primary" [disabled]="saving">
-          @if (saving) {
-          Guardando…
-          } @else {
-          {{ editingId ? 'Guardar cambios' : 'Guardar medición' }}
-          }
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar formulario"
+          (click)="cancelForm()">
+          ×
         </button>
       </div>
-    </form>
-  </section>
+
+      <button type="button" class="education-help-button" (click)="openGuide()">
+        <span aria-hidden="true">ⓘ</span>
+        ¿Cómo tomar las medidas?
+      </button>
+
+      <form [formGroup]="form" (ngSubmit)="saveMeasurement()" novalidate>
+        <div class="form-section">
+          <h3>Datos generales</h3>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Fecha de medición <b>*</b></span>
+              <input type="date" formControlName="measured_on" required />
+
+              @if (form.controls.measured_on.touched && form.controls.measured_on.invalid) {
+                <small class="field-error">La fecha es obligatoria.</small>
+              }
+            </label>
+
+            <label class="field">
+              <span>Peso corporal <small>kg</small></span>
+              <input type="number" formControlName="weight_kg" min="20" max="400" step="0.1" placeholder="Ej. 84,5" />
+
+              @if (form.controls.weight_kg.touched && form.controls.weight_kg.invalid) {
+                <small class="field-error">Ingresá un peso entre 20 y 400 kg.</small>
+              }
+            </label>
+
+            <label class="field">
+              <span>Grasa corporal <small>%</small></span>
+              <input type="number" formControlName="body_fat_pct" min="1" max="75" step="0.1" placeholder="Opcional" />
+
+              @if (form.controls.body_fat_pct.touched && form.controls.body_fat_pct.invalid) {
+                <small class="field-error">Ingresá un porcentaje entre 1 y 75.</small>
+              }
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Medidas corporales <span>cm</span></h3>
+
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label-with-help">Cuello</span>
+              <input type="number" formControlName="neck_cm" min="10" max="100" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Hombros</span>
+              <input type="number" formControlName="shoulders_cm" min="20" max="200" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Pecho</span>
+              <input type="number" formControlName="chest_cm" min="20" max="200" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Brazo relajado</span>
+              <input type="number" formControlName="arm_relaxed_cm" min="10" max="100" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Brazo flexionado</span>
+              <input type="number" formControlName="arm_flexed_cm" min="10" max="100" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Cintura</span>
+              <input type="number" formControlName="waist_cm" min="20" max="200" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Cadera</span>
+              <input type="number" formControlName="hip_cm" min="20" max="200" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Muslo</span>
+              <input type="number" formControlName="thigh_cm" min="20" max="120" step="0.1" placeholder="—" />
+            </label>
+
+            <label class="field">
+              <span class="field-label-with-help">Pantorrilla</span>
+              <input type="number" formControlName="calf_cm" min="10" max="80" step="0.1" placeholder="—" />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section notes-section">
+          <button type="button" class="notes-button" (click)="openNotesModal('measurement')">
+            <span class="notes-button-icon" aria-hidden="true">📝</span>
+            <span class="notes-button-content">
+              <strong>{{ form.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
+              <small>{{ form.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones de la medición' }}</small>
+            </span>
+            <span class="notes-button-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="button button-secondary" (click)="cancelForm()">
+            Cancelar
+          </button>
+
+          <button type="submit" class="button button-primary" [disabled]="saving">
+            @if (saving) {
+              Guardando…
+            } @else {
+              {{ editingId ? 'Guardar cambios' : 'Guardar medición' }}
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
   }
 
   <section class="panel chart-panel">
@@ -567,6 +564,22 @@
         </tbody>
       </table>
     </div>
+    @if (inbodyFrom.notes || inbodyTo.notes) {
+    <div class="study-notes-grid">
+      @if (inbodyFrom.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(inbodyFrom.measured_on) }}):</strong>
+        <p>{{ inbodyFrom.notes }}</p>
+      </div>
+      }
+      @if (inbodyTo.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(inbodyTo.measured_on) }}):</strong>
+        <p>{{ inbodyTo.notes }}</p>
+      </div>
+      }
+    </div>
+    }
     }
     } @else {
     <div class="empty-state compact-empty">
@@ -692,9 +705,29 @@
               </span>
             </td>
           </tr>
+          
         </tbody>
+        
       </table>
+      
     </div>
+       @if (antroFrom.notes || antroTo.notes) {
+            <div class="study-notes-grid">
+              @if (antroFrom.notes) {
+                <div class="study-note-card">
+                  <strong>Notas ({{ formatShortDate(antroFrom.measured_on) }}):</strong>
+                  <p>{{ antroFrom.notes }}</p>
+                </div>
+              }
+              @if (antroTo.notes) {
+                <div class="study-note-card">
+                  <strong>Notas ({{ formatShortDate(antroTo.measured_on) }}):</strong>
+                  <p>{{ antroTo.notes }}</p>
+                </div>
+              }
+            </div>
+          }
+
     }
     } @else {
     <div class="empty-state compact-empty">
@@ -749,8 +782,7 @@
 </div>
 
 }@if (showInBodyModal) {
-<div class="education-backdrop" (click)="closeInBodyModal()">
-  <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="inbody-modal-title"
+<div class="education-backdrop">  <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="inbody-modal-title"
     (click)="$event.stopPropagation()">
     <header class="education-header">
       <div>
@@ -837,6 +869,17 @@
         </div>
       </div>
 
+      <div class="form-section notes-section">
+        <button type="button" class="notes-button" (click)="openNotesModal('inbody')">
+          <span class="notes-button-icon" aria-hidden="true">📝</span>
+          <span class="notes-button-content">
+            <strong>{{ inbodyForm.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
+            <small>{{ inbodyForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del estudio' }}</small>
+          </span>
+          <span class="notes-button-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+
       <div class="form-actions">
         <button type="button" class="button button-secondary" (click)="closeInBodyModal()">Cancelar</button>
         <button type="submit" class="button button-primary" [disabled]="savingStudy">
@@ -849,8 +892,8 @@
 }
 
 @if (showAntroModal) {
-<div class="education-backdrop" (click)="closeAntroModal()">
-  <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="antro-modal-title"
+<div class="education-backdrop">
+    <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="antro-modal-title"
     (click)="$event.stopPropagation()">
     <header class="education-header">
       <div>
@@ -900,6 +943,16 @@
           <span>Masa Total Calculada (100%):</span>
           <strong>{{ formatValue(antroPreviewTotalKg, 'kg', 3) }}</strong>
         </div>
+        <div class="notes-section">
+          <button type="button" class="notes-button" (click)="openNotesModal('antro')">
+            <span class="notes-button-icon" aria-hidden="true">📝</span>
+            <span class="notes-button-content">
+              <strong>{{ antroForm.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
+              <small>{{ antroForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del estudio' }}</small>
+            </span>
+            <span class="notes-button-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
       </div>
 
       <div class="form-actions">
@@ -912,3 +965,53 @@
   </section>
 </div>
 }
+
+@if (showNotesModal) {
+<div class="notes-backdrop">
+  <section
+    class="notes-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="notes-modal-title">
+
+    <header class="notes-modal-header">
+      <div>
+        <span class="eyebrow">REGISTRO CORPORAL</span>
+        <h2 id="notes-modal-title">Notas del registro</h2>
+        <p>Agregá una observación que quieras conservar junto con esta medición.</p>
+      </div>
+
+      <button
+        type="button"
+        class="education-close"
+        aria-label="Cerrar notas"
+        (click)="closeNotesModal()">
+        ×
+      </button>
+    </header>
+
+    <div class="notes-modal-body">
+      <label class="field">
+        <span>Observaciones <small>opcional</small></span>
+        <textarea
+          [value]="notesDraft"
+          (input)="notesDraft = $any($event.target).value"
+          [attr.maxlength]="notesMaxLength"
+          rows="8"
+          placeholder="Ej. medición en ayunas, después del entrenamiento, cambios en hidratación, método utilizado, etc."></textarea>
+        <small class="notes-counter">{{ notesDraft.length }}/{{ notesMaxLength }}</small>
+      </label>
+    </div>
+
+    <footer class="notes-modal-actions">
+      <button type="button" class="button button-secondary" (click)="closeNotesModal()">
+        Cancelar
+      </button>
+      <button type="button" class="button button-primary" (click)="saveNotesDraft()">
+        Guardar notas
+      </button>
+    </footer>
+  </section>
+</div>
+}
+

@@ -1,22 +1,30 @@
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ChangeDetectorRef, Component, OnInit, inject, HostListener } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  OnInit,
+  inject
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
+
+import {
+  AntroStudy,
+  AntroStudyWrite,
   BodyMeasurement,
   BodyMeasurementMetric,
   BodyMeasurementWrite,
-  MeasurementMetricOption,
   ChartPoint,
   ChartTick,
   InBodyStudy,
   InBodyStudyWrite,
-  AntroStudy,
-  AntroStudyWrite,
+  MeasurementMetricOption,
   PieSlice
-} from '../../core/models/body-measurement.model'; import { BodyMeasurementService } from '../../core/services/body-measurement.service';
+} from '../../core/models/body-measurement.model';
+import { BodyMeasurementService } from '../../core/services/body-measurement.service';
 
 type MeasurementForm = FormGroup<{
   measured_on: FormControl<string>;
@@ -33,6 +41,8 @@ type MeasurementForm = FormGroup<{
   calf_cm: FormControl<number | null>;
   notes: FormControl<string>;
 }>;
+
+type NotesTarget = 'measurement' | 'inbody' | 'antro';
 
 @Component({
   selector: 'app-body-measurements',
@@ -61,8 +71,13 @@ export class BodyMeasurements implements OnInit {
   showDeleteConfirmId: string | null = null;
   hoveredChartDate: string | null = null;
   selectedChartDate: string | null = null;
-  isMobileChart =
-    typeof window !== 'undefined' && window.innerWidth <= 600;
+  isMobileChart = typeof window !== 'undefined' && window.innerWidth <= 600;
+
+  // Modal reutilizable de notas para los tres tipos de registro.
+  showNotesModal = false;
+  notesDraft = '';
+  notesTarget: NotesTarget = 'measurement';
+  notesMaxLength = 1000;
 
   @HostListener('window:resize')
   onWindowResize(): void {
@@ -110,12 +125,10 @@ export class BodyMeasurements implements OnInit {
     };
   }
 
-  // Modal de Medicion
+  // Modal de guía de medición.
   showGuideImages = false;
   currentImageIndex = 0;
-  guideImages = [
-    '/medicion_corporal.jpg',
-  ];
+  guideImages = ['/medicion_corporal.jpg'];
 
   /** El mes se representa siempre con el día 1. */
   selectedMonth = this.firstDayOfMonth(new Date());
@@ -156,6 +169,60 @@ export class BodyMeasurements implements OnInit {
     })
   });
 
+  // Estudios InBody y Antropometría ISAK II.
+  compareTab: 'measurements' | 'inbody' | 'antro' = 'measurements';
+
+  inbodyStudies: InBodyStudy[] = [];
+  antroStudies: AntroStudy[] = [];
+
+  showInBodyModal = false;
+  showAntroModal = false;
+  savingStudy = false;
+
+  compareInBodyFromId = '';
+  compareInBodyToId = '';
+  compareAntroFromId = '';
+  compareAntroToId = '';
+
+  readonly inbodyForm = new FormGroup({
+    measured_on: new FormControl(this.today(), {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    weight_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(20), Validators.max(350)]),
+    tbw_liters: new FormControl<number | null>(null, [Validators.required, Validators.min(10), Validators.max(150)]),
+    protein_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(2), Validators.max(60)]),
+    minerals_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
+    body_fat_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(200)]),
+    smm_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(120)]),
+    body_fat_pct: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(75)]),
+    bmi: new FormControl<number | null>(null, [Validators.min(10), Validators.max(70)]),
+    inbody_score: new FormControl<number | null>(null, [Validators.min(1), Validators.max(120)]),
+    bmr_kcal: new FormControl<number | null>(null, [Validators.min(500), Validators.max(6000)]),
+    whr: new FormControl<number | null>(null, [Validators.min(0.3), Validators.max(2.5)]),
+    visceral_fat_level: new FormControl<number | null>(null, [Validators.min(1), Validators.max(30)]),
+    notes: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(500)]
+    })
+  });
+
+  readonly antroForm = new FormGroup({
+    measured_on: new FormControl(this.today(), {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    adipose_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(180)]),
+    muscle_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(150)]),
+    residual_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(50)]),
+    bone_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(30)]),
+    skin_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
+    notes: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(500)]
+    })
+  });
+
   ngOnInit(): void {
     this.loadMeasurements();
     this.loadStudies();
@@ -181,15 +248,13 @@ export class BodyMeasurements implements OnInit {
         },
         error: (error: unknown) => {
           console.error('ERROR DE LA API MEASUREMENTS:', error);
-          this.errorMessage = this.readError(
-            error,
-            'No se pudieron cargar las mediciones.'
-          );
+          this.errorMessage = this.readError(error, 'No se pudieron cargar las mediciones.');
         }
       });
   }
 
   openNewForm(): void {
+    this.closeNotesModal();
     this.editingId = null;
     this.successMessage = '';
     this.errorMessage = '';
@@ -220,11 +285,9 @@ export class BodyMeasurements implements OnInit {
     tooltipHeight: number;
   }) | null {
     const activeDate = this.hoveredChartDate ?? this.selectedChartDate;
-
     if (!activeDate) return null;
 
     const point = this.chartPoints.find(item => item.date === activeDate);
-
     if (!point) return null;
 
     const layout = this.chartLayout;
@@ -232,18 +295,12 @@ export class BodyMeasurements implements OnInit {
 
     const tooltipX = Math.max(
       margin,
-      Math.min(
-        layout.width - layout.tooltipWidth - margin,
-        point.x - layout.tooltipWidth / 2
-      )
+      Math.min(layout.width - layout.tooltipWidth - margin, point.x - layout.tooltipWidth / 2)
     );
 
     const tooltipY = point.y - layout.tooltipHeight - 12 >= margin
       ? point.y - layout.tooltipHeight - 12
-      : Math.min(
-        layout.height - layout.tooltipHeight - margin,
-        point.y + 14
-      );
+      : Math.min(layout.height - layout.tooltipHeight - margin, point.y + 14);
 
     return {
       ...point,
@@ -271,9 +328,7 @@ export class BodyMeasurements implements OnInit {
   }
 
   selectChartPoint(date: string): void {
-    this.selectedChartDate =
-      this.selectedChartDate === date ? null : date;
-
+    this.selectedChartDate = this.selectedChartDate === date ? null : date;
     this.hoveredChartDate = null;
   }
 
@@ -290,6 +345,7 @@ export class BodyMeasurements implements OnInit {
   }
 
   editMeasurement(item: BodyMeasurement): void {
+    this.closeNotesModal();
     this.editingId = item.id;
     this.errorMessage = '';
     this.successMessage = '';
@@ -314,6 +370,7 @@ export class BodyMeasurements implements OnInit {
   }
 
   cancelForm(): void {
+    this.closeNotesModal();
     this.formVisible = false;
     this.editingId = null;
   }
@@ -324,8 +381,7 @@ export class BodyMeasurements implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage =
-        'Revisá los campos marcados. Los valores deben estar dentro de rangos razonables.';
+      this.errorMessage = 'Revisá los campos marcados. Los valores deben estar dentro de rangos razonables.';
       return;
     }
 
@@ -333,8 +389,7 @@ export class BodyMeasurements implements OnInit {
 
     // La fecha determina tanto el registro como el mes al que pertenece.
     const conflict = this.measurements.find(item =>
-      item.id !== this.editingId &&
-      this.sameWeek(item.measured_on, raw.measured_on)
+      item.id !== this.editingId && this.sameWeek(item.measured_on, raw.measured_on)
     );
 
     if (conflict) {
@@ -381,12 +436,9 @@ export class BodyMeasurements implements OnInit {
 
           this.compareToId = this.measurements[0]?.id ?? '';
           this.compareFromId = this.measurements[this.measurements.length - 1]?.id ?? '';
+          this.selectedMonth = this.firstDayOfMonth(new Date(`${saved.measured_on}T12:00:00`));
 
-          // Si se guarda una fecha de otro mes, mostramos ese mes.
-          this.selectedMonth = this.firstDayOfMonth(
-            new Date(`${saved.measured_on}T12:00:00`)
-          );
-
+          this.closeNotesModal();
           this.formVisible = false;
           this.editingId = null;
           this.successMessage = wasEditing
@@ -398,8 +450,8 @@ export class BodyMeasurements implements OnInit {
 
           this.errorMessage =
             message.includes('duplicate key') ||
-              message.includes('unique constraint') ||
-              message.includes('body_measurements_user_id_measured_on_key')
+            message.includes('unique constraint') ||
+            message.includes('body_measurements_user_id_measured_on_key')
               ? 'Ya existe una medición para esa fecha. Abrila desde el historial para editarla.'
               : message;
         }
@@ -463,7 +515,6 @@ export class BodyMeasurements implements OnInit {
     const query = this.searchText.trim().toLocaleLowerCase('es-AR');
 
     return this.measurements.filter(item => {
-      // El registro pertenece al mes de measured_on, no al de su semana.
       if (item.measured_on.slice(0, 7) !== monthKey) return false;
       if (!query) return true;
 
@@ -526,7 +577,6 @@ export class BodyMeasurements implements OnInit {
       rows = rows.filter(row => row.measured_on >= cutoffString);
     }
 
-    // Solo puntos con un valor real de la métrica elegida.
     return rows.filter(row => this.metricValue(row, this.selectedMetric) !== null);
   }
 
@@ -537,13 +587,9 @@ export class BodyMeasurements implements OnInit {
 
   get chartPoints(): ChartPoint[] {
     const rows = this.chartMeasurements;
-
     if (!rows.length) return [];
 
-    const values = rows.map(row =>
-      this.metricValue(row, this.selectedMetric)!
-    );
-
+    const values = rows.map(row => this.metricValue(row, this.selectedMetric)!);
     const min = Math.min(...values);
     const max = Math.max(...values);
 
@@ -553,22 +599,17 @@ export class BodyMeasurements implements OnInit {
 
     const low = min - padding;
     const high = max + padding;
-
     const layout = this.chartLayout;
-
     const plotWidth = layout.plotRight - layout.plotLeft;
     const plotHeight = layout.plotBottom - layout.plotTop;
     const valueRange = high - low;
 
     return rows.map((row, index) => {
       const value = values[index];
-
       const x = rows.length === 1
         ? (layout.plotLeft + layout.plotRight) / 2
         : layout.plotLeft + (index / (rows.length - 1)) * plotWidth;
-
-      const y = layout.plotBottom -
-        ((value - low) / valueRange) * plotHeight;
+      const y = layout.plotBottom - ((value - low) / valueRange) * plotHeight;
 
       return {
         x,
@@ -581,14 +622,11 @@ export class BodyMeasurements implements OnInit {
   }
 
   get chartPolyline(): string {
-    return this.chartPoints
-      .map(point => `${point.x},${point.y}`)
-      .join(' ');
+    return this.chartPoints.map(point => `${point.x},${point.y}`).join(' ');
   }
 
   get chartAreaPath(): string {
     const points = this.chartPoints;
-
     if (points.length < 2) return '';
 
     const first = points[0];
@@ -605,59 +643,46 @@ export class BodyMeasurements implements OnInit {
 
   get chartTicks(): ChartTick[] {
     const points = this.chartPoints;
-
     if (!points.length) return [];
 
     const values = points.map(point => point.value);
     const min = Math.min(...values);
     const max = Math.max(...values);
-
     const padding = max === min
       ? Math.max(Math.abs(max) * 0.04, 1)
       : (max - min) * 0.18;
 
     const low = min - padding;
     const high = max + padding;
-
     const layout = this.chartLayout;
     const tickCount = 5;
 
     return Array.from({ length: tickCount }, (_, index) => {
       const ratio = index / (tickCount - 1);
       const value = high - (high - low) * ratio;
-
-      const y = layout.plotTop +
-        ratio * (layout.plotBottom - layout.plotTop);
+      const y = layout.plotTop + ratio * (layout.plotBottom - layout.plotTop);
 
       return {
         value,
         y,
-        label: value.toLocaleString('es-AR', {
-          maximumFractionDigits: 1
-        })
+        label: value.toLocaleString('es-AR', { maximumFractionDigits: 1 })
       };
     });
   }
 
   get chartDateLabels(): Array<{ x: number; label: string }> {
     const points = this.chartPoints;
-
     if (!points.length) return [];
 
     const maxLabels = this.isMobileChart ? 4 : 5;
 
     if (points.length <= maxLabels) {
-      return points.map(point => ({
-        x: point.x,
-        label: point.label
-      }));
+      return points.map(point => ({ x: point.x, label: point.label }));
     }
 
     const indexes = Array.from(
       { length: maxLabels },
-      (_, index) => Math.round(
-        index * (points.length - 1) / (maxLabels - 1)
-      )
+      (_, index) => Math.round(index * (points.length - 1) / (maxLabels - 1))
     );
 
     return [...new Set(indexes)].map(index => ({
@@ -739,7 +764,6 @@ export class BodyMeasurements implements OnInit {
     if (value === null) return 'Sin datos comparables';
 
     const sign = value > 0 ? '+' : value < 0 ? '−' : '';
-
     return `${sign}${Math.abs(value).toLocaleString('es-AR', {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1
@@ -762,9 +786,7 @@ export class BodyMeasurements implements OnInit {
   }
 
   hasAnyMeasurements(item: BodyMeasurement): boolean {
-    return this.metricOptions.some(metric =>
-      this.metricValue(item, metric.key) !== null
-    );
+    return this.metricOptions.some(metric => this.metricValue(item, metric.key) !== null);
   }
 
   latestValue(key: BodyMeasurementMetric): number | null {
@@ -803,8 +825,7 @@ export class BodyMeasurements implements OnInit {
   }
 
   private sameWeek(first: string, second: string): boolean {
-    return this.dateString(this.startOfWeek(first)) ===
-      this.dateString(this.startOfWeek(second));
+    return this.dateString(this.startOfWeek(first)) === this.dateString(this.startOfWeek(second));
   }
 
   /** La semana comienza el lunes y termina el domingo. */
@@ -836,7 +857,6 @@ export class BodyMeasurements implements OnInit {
       if (error.status === 401) return 'Tu sesión expiró. Volvé a iniciar sesión.';
       if (error.status === 403) return 'Necesitás ser usuario Premium para hacer esto.';
 
-      // Extrae el mensaje real que manda Supabase/Express
       if (error.error && error.error.error) {
         return error.error.error;
       }
@@ -854,49 +874,43 @@ export class BodyMeasurements implements OnInit {
   closeGuide(): void {
     this.showGuideImages = false;
   }
+
+  // ─── Modal compartido de notas ──────────────────────────────
+
+  openNotesModal(target: NotesTarget): void {
+    this.notesTarget = target;
+    this.notesMaxLength = target === 'measurement' ? 1000 : 500;
+    this.notesDraft = this.getNotesControl(target).value ?? '';
+    this.showNotesModal = true;
+  }
+
+  closeNotesModal(): void {
+    this.showNotesModal = false;
+  }
+
+  saveNotesDraft(): void {
+    const control = this.getNotesControl(this.notesTarget);
+    const value = this.notesDraft.slice(0, this.notesMaxLength);
+
+    control.setValue(value);
+    control.markAsDirty();
+    control.updateValueAndValidity();
+
+    this.showNotesModal = false;
+  }
+
+  private getNotesControl(target: NotesTarget): FormControl<string> {
+    switch (target) {
+      case 'measurement':
+        return this.form.controls.notes;
+      case 'inbody':
+        return this.inbodyForm.controls.notes;
+      case 'antro':
+        return this.antroForm.controls.notes;
+    }
+  }
+
   // ─── InBody 120 y Antropometría ISAK II ─────────────────────
-
-  compareTab: 'measurements' | 'inbody' | 'antro' = 'measurements';
-
-  inbodyStudies: InBodyStudy[] = [];
-  antroStudies: AntroStudy[] = [];
-
-  showInBodyModal = false;
-  showAntroModal = false;
-  savingStudy = false;
-
-  compareInBodyFromId = '';
-  compareInBodyToId = '';
-
-  compareAntroFromId = '';
-  compareAntroToId = '';
-
-  readonly inbodyForm = new FormGroup({
-    measured_on: new FormControl(this.today(), { nonNullable: true, validators: [Validators.required] }),
-    weight_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(20), Validators.max(350)]),
-    tbw_liters: new FormControl<number | null>(null, [Validators.required, Validators.min(10), Validators.max(150)]),
-    protein_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(2), Validators.max(60)]),
-    minerals_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
-    body_fat_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(200)]),
-    smm_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(120)]),
-    body_fat_pct: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(75)]),
-    bmi: new FormControl<number | null>(null, [Validators.min(10), Validators.max(70)]),
-    inbody_score: new FormControl<number | null>(null, [Validators.min(1), Validators.max(120)]),
-    bmr_kcal: new FormControl<number | null>(null, [Validators.min(500), Validators.max(6000)]),
-    whr: new FormControl<number | null>(null, [Validators.min(0.3), Validators.max(2.5)]),
-    visceral_fat_level: new FormControl<number | null>(null, [Validators.min(1), Validators.max(30)]),
-    notes: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] })
-  });
-
-  readonly antroForm = new FormGroup({
-    measured_on: new FormControl(this.today(), { nonNullable: true, validators: [Validators.required] }),
-    adipose_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(180)]),
-    muscle_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(5), Validators.max(150)]),
-    residual_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(50)]),
-    bone_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(30)]),
-    skin_kg: new FormControl<number | null>(null, [Validators.required, Validators.min(0.5), Validators.max(20)]),
-    notes: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] })
-  });
 
   loadStudies(): void {
     this.service.getInBodyStudies().subscribe({
@@ -921,8 +935,10 @@ export class BodyMeasurements implements OnInit {
   }
 
   openInBodyModal(): void {
+    this.closeNotesModal();
     this.errorMessage = '';
     this.successMessage = '';
+
     this.inbodyForm.reset({
       measured_on: this.today(),
       weight_kg: null,
@@ -939,16 +955,20 @@ export class BodyMeasurements implements OnInit {
       visceral_fat_level: null,
       notes: ''
     });
+
     this.showInBodyModal = true;
   }
 
   closeInBodyModal(): void {
+    this.closeNotesModal();
     this.showInBodyModal = false;
   }
 
   openAntroModal(): void {
+    this.closeNotesModal();
     this.errorMessage = '';
     this.successMessage = '';
+
     this.antroForm.reset({
       measured_on: this.today(),
       adipose_kg: null,
@@ -958,10 +978,12 @@ export class BodyMeasurements implements OnInit {
       skin_kg: null,
       notes: ''
     });
+
     this.showAntroModal = true;
   }
 
   closeAntroModal(): void {
+    this.closeNotesModal();
     this.showAntroModal = false;
   }
 
@@ -1008,10 +1030,12 @@ export class BodyMeasurements implements OnInit {
       }))
       .subscribe({
         next: saved => {
-          this.inbodyStudies = [saved, ...this.inbodyStudies.filter(s => s.id !== saved.id)]
+          this.inbodyStudies = [saved, ...this.inbodyStudies.filter(study => study.id !== saved.id)]
             .sort((a, b) => b.measured_on.localeCompare(a.measured_on));
           this.compareInBodyToId = this.inbodyStudies[0]?.id ?? '';
           this.compareInBodyFromId = this.inbodyStudies[this.inbodyStudies.length - 1]?.id ?? '';
+
+          this.closeNotesModal();
           this.showInBodyModal = false;
           this.compareTab = 'inbody';
           this.successMessage = 'Estudio InBody guardado correctamente.';
@@ -1049,10 +1073,12 @@ export class BodyMeasurements implements OnInit {
       }))
       .subscribe({
         next: saved => {
-          this.antroStudies = [saved, ...this.antroStudies.filter(s => s.id !== saved.id)]
+          this.antroStudies = [saved, ...this.antroStudies.filter(study => study.id !== saved.id)]
             .sort((a, b) => b.measured_on.localeCompare(a.measured_on));
           this.compareAntroToId = this.antroStudies[0]?.id ?? '';
           this.compareAntroFromId = this.antroStudies[this.antroStudies.length - 1]?.id ?? '';
+
+          this.closeNotesModal();
           this.showAntroModal = false;
           this.compareTab = 'antro';
           this.successMessage = 'Antropometría ISAK II guardada correctamente.';
@@ -1064,24 +1090,25 @@ export class BodyMeasurements implements OnInit {
   }
 
   get inbodyFrom(): InBodyStudy | null {
-    return this.inbodyStudies.find(s => s.id === this.compareInBodyFromId) ?? null;
+    return this.inbodyStudies.find(study => study.id === this.compareInBodyFromId) ?? null;
   }
 
   get inbodyTo(): InBodyStudy | null {
-    return this.inbodyStudies.find(s => s.id === this.compareInBodyToId) ?? null;
+    return this.inbodyStudies.find(study => study.id === this.compareInBodyToId) ?? null;
   }
 
   get antroFrom(): AntroStudy | null {
-    return this.antroStudies.find(s => s.id === this.compareAntroFromId) ?? null;
+    return this.antroStudies.find(study => study.id === this.compareAntroFromId) ?? null;
   }
 
   get antroTo(): AntroStudy | null {
-    return this.antroStudies.find(s => s.id === this.compareAntroToId) ?? null;
+    return this.antroStudies.find(study => study.id === this.compareAntroToId) ?? null;
   }
 
-  // Genera las porciones del gráfico de torta para InBody (4 componentes que suman el peso)
+  // Genera las porciones del gráfico de torta para InBody (4 componentes que suman el peso).
   buildInBodyPie(study: InBodyStudy | null): PieSlice[] {
     if (!study) return [];
+
     const total = (study.tbw_liters + study.protein_kg + study.minerals_kg + study.body_fat_kg) || 1;
     const raw = [
       { key: 'tbw', label: 'Agua Corporal Total', kg: study.tbw_liters, color: '#3b82f6' },
@@ -1089,16 +1116,18 @@ export class BodyMeasurements implements OnInit {
       { key: 'fat', label: 'Masa Grasa Corporal', kg: study.body_fat_kg, color: '#d97706' },
       { key: 'minerals', label: 'Minerales', kg: study.minerals_kg, color: '#64748b' }
     ];
-    return raw.map(item => ({
-      ...item,
-      pct: (item.kg / total) * 100
-    }));
+
+    return raw.map(item => ({ ...item, pct: (item.kg / total) * 100 }));
   }
 
-  // Genera las porciones del gráfico de torta para Antropometría ISAK II (5 masas)
+  // Genera las porciones del gráfico de torta para Antropometría ISAK II (5 masas).
   buildAntroPie(study: AntroStudy | null): PieSlice[] {
     if (!study) return [];
-    const total = (study.adipose_kg + study.muscle_kg + study.residual_kg + study.bone_kg + study.skin_kg) || 1;
+
+    const total = (
+      study.adipose_kg + study.muscle_kg + study.residual_kg + study.bone_kg + study.skin_kg
+    ) || 1;
+
     const raw = [
       { key: 'muscle', label: 'Masa Muscular', kg: study.muscle_kg, color: '#882958' },
       { key: 'adipose', label: 'Masa Adiposa', kg: study.adipose_kg, color: '#8488f5' },
@@ -1106,21 +1135,21 @@ export class BodyMeasurements implements OnInit {
       { key: 'residual', label: 'Masa Residual', kg: study.residual_kg, color: '#e6df8a' },
       { key: 'skin', label: 'Masa de la Piel', kg: study.skin_kg, color: '#601868' }
     ];
-    return raw.map(item => ({
-      ...item,
-      pct: (item.kg / total) * 100
-    }));
+
+    return raw.map(item => ({ ...item, pct: (item.kg / total) * 100 }));
   }
 
-  // Genera el conic-gradient CSS para renderizar el gráfico de torta limpio y nítido
+  // Genera el conic-gradient CSS para renderizar el gráfico de torta.
   pieGradient(slices: PieSlice[]): string {
     if (!slices.length) return '#e7ede4';
+
     let acc = 0;
-    const stops = slices.map(s => {
+    const stops = slices.map(slice => {
       const start = acc;
-      acc += s.pct;
-      return `${s.color} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
+      acc += slice.pct;
+      return `${slice.color} ${start.toFixed(2)}% ${acc.toFixed(2)}%`;
     });
+
     return `conic-gradient(${stops.join(', ')})`;
   }
 
@@ -1134,6 +1163,7 @@ export class BodyMeasurements implements OnInit {
     diff: number | null;
   }> {
     if (!this.inbodyFrom || !this.inbodyTo) return [];
+
     const f = this.inbodyFrom;
     const t = this.inbodyTo;
     const rows = [
@@ -1150,9 +1180,10 @@ export class BodyMeasurements implements OnInit {
       { label: 'Relación Cintura-Cadera', unit: '', decimals: 2, invertColor: true, from: f.whr, to: t.whr },
       { label: 'Nivel de Grasa Visceral', unit: 'niv.', decimals: 0, invertColor: true, from: f.visceral_fat_level, to: t.visceral_fat_level }
     ];
-    return rows.map(r => ({
-      ...r,
-      diff: r.from !== null && r.to !== null ? r.to - r.from : null
+
+    return rows.map(row => ({
+      ...row,
+      diff: row.from !== null && row.to !== null ? row.to - row.from : null
     }));
   }
 
@@ -1167,6 +1198,7 @@ export class BodyMeasurements implements OnInit {
     invertColor?: boolean;
   }> {
     if (!this.antroFrom || !this.antroTo) return [];
+
     const f = this.antroFrom;
     const t = this.antroTo;
     const fTotal = (f.adipose_kg + f.muscle_kg + f.residual_kg + f.bone_kg + f.skin_kg) || 1;
@@ -1175,6 +1207,7 @@ export class BodyMeasurements implements OnInit {
     const buildRow = (label: string, fKg: number, tKg: number, invertColor = false) => {
       const fromPct = (fKg / fTotal) * 100;
       const toPct = (tKg / tTotal) * 100;
+
       return {
         label,
         fromKg: fKg,
