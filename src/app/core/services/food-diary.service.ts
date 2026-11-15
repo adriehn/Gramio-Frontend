@@ -4,8 +4,16 @@ import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { SupabaseService } from './supabase.service';
 import { environment } from '../../../environments/environment';
 import { CreateRecipePayload } from '../models/recipe.model';
-import { RecipeCreationAccess, CustomFoodPayload, MealType, FoodItem, DiarySession, MealGroup, DiaryEntry, FoodHistoryItem } from '../models/food-diary.model';
-
+import {
+    RecipeCreationAccess,
+    CustomFoodPayload,
+    MealType,
+    FoodItem,
+    DiarySession,
+    MealGroup,
+    DiaryEntry,
+    FoodHistoryItem
+} from '../models/food-diary.model';
 
 @Injectable({ providedIn: 'root' })
 export class FoodDiaryService {
@@ -16,6 +24,7 @@ export class FoodDiaryService {
     readonly entries = signal<DiaryEntry[]>([]);
     readonly loading = signal(false);
     readonly error = signal<string | null>(null);
+
     // Caché de etiquetas personalizadas.
     customFoodsCacheUpdatedAt = 0;
     customFoodsCacheTtlMs = 60_000;
@@ -68,6 +77,7 @@ export class FoodDiaryService {
             })
         );
     }
+
     // Obtener un alimento concreto para abrir el modal de edición.
     getFoodById(foodId: string): Observable<FoodItem> {
         return from(
@@ -90,7 +100,6 @@ export class FoodDiaryService {
                     throw new Error('No se encontró el alimento original.');
                 }
 
-                // MAPEO DINÁMICO
                 const item = data as FoodItem;
                 item.is_custom = item.category === 'recipe';
 
@@ -99,29 +108,12 @@ export class FoodDiaryService {
         );
     }
 
-    // Inicializar o recuperar la jornada actual.
+    // Inicializar o recuperar la jornada actual a través del backend en Express.
     initialize(): Observable<void> {
         this.loading.set(true);
         this.error.set(null);
 
-        return from(
-            this.supabase.client.rpc('start_diary_session')
-        ).pipe(
-            map(({ data, error }) => {
-                if (error) {
-                    throw error;
-                }
-
-                const sessionData = Array.isArray(data) ? data[0] : data;
-
-                if (!sessionData) {
-                    throw new Error(
-                        'No se pudo obtener la jornada de registro.'
-                    );
-                }
-
-                return sessionData as DiarySession;
-            }),
+        return this.nutritionApiRequest<DiarySession>('/start-session', 'POST').pipe(
             tap(session => this.session.set(session)),
             switchMap(() => this.reloadSessionData()),
             catchError(error => this.handleError(error)),
@@ -241,7 +233,7 @@ export class FoodDiaryService {
 
                 const factor = grams / 100;
                 const round = (value: number) =>
-                    Math.round(value * factor * 10) / 10;
+                    Math.round((value || 0) * factor * 10) / 10;
 
                 return from(
                     this.supabase.client.from('daily_logs').insert({
@@ -272,9 +264,7 @@ export class FoodDiaryService {
         );
     }
 
-    // Editar un alimento existente y recalcular sus nutrientes en Supabase.
-
-    // Editar un alimento existente y recalcular sus nutrientes en Supabase.
+    // Editar un alimento existente y recalcular sus nutrientes.
     updateEntry(
         entryId: string,
         food: FoodItem,
@@ -306,8 +296,6 @@ export class FoodDiaryService {
             );
         }
 
-        // Se permite editar aunque el grupo esté finalizado.
-        // La jornada completa debe seguir abierta.
         if (!Number.isFinite(grams) || grams <= 0 || grams > 10000) {
             return throwError(
                 () => new Error(
@@ -319,12 +307,22 @@ export class FoodDiaryService {
         this.loading.set(true);
         this.error.set(null);
 
+        const factor = grams / 100;
+        const round = (value: number) =>
+            Math.round((value || 0) * factor * 10) / 10;
+
         return from(
             this.supabase.client
                 .from('daily_logs')
                 .update({
                     food_id: food.id,
-                    quantity_g: grams
+                    name: food.name,
+                    quantity_g: grams,
+                    kcal: round(food.kcal_100),
+                    protein_g: round(food.protein_100),
+                    carbs_g: round(food.carbs_100),
+                    fat_g: round(food.fat_100),
+                    fiber_g: round(food.fiber_100)
                 })
                 .eq('id', entryId)
                 .eq('session_id', session.id)
@@ -350,9 +348,6 @@ export class FoodDiaryService {
             finalize(() => this.loading.set(false))
         );
     }
-
-
-    // Eliminar un alimento individual, solo si su grupo está abierto.
 
     // Eliminar un alimento mientras la jornada completa siga abierta.
     deleteEntry(entryId: string): Observable<void> {
@@ -382,8 +377,6 @@ export class FoodDiaryService {
             );
         }
 
-        // No comprobamos group.status: puede estar cerrado
-        // mientras la jornada todavía está abierta.
         this.loading.set(true);
         this.error.set(null);
 
@@ -415,7 +408,6 @@ export class FoodDiaryService {
             finalize(() => this.loading.set(false))
         );
     }
-
 
     // Finalizar el grupo activo.
     closeActiveGroup(): Observable<void> {
@@ -460,8 +452,7 @@ export class FoodDiaryService {
         );
     }
 
-    // Cerrar la jornada completa.
-
+    // Cerrar la jornada completa mediante el backend en Express.
     closeSession(trainingNote: string, logDate: string): Observable<void> {
         const session = this.session();
 
@@ -472,16 +463,12 @@ export class FoodDiaryService {
         this.loading.set(true);
         this.error.set(null);
 
-        return from(
-            this.supabase.client.rpc('close_diary_session_with_note', {
-                p_session_id: session.id,
-                p_training_note: trainingNote.trim() || null,
-                p_log_date: logDate // Pasamos la fecha a Supabase
-            })
-        ).pipe(
-            tap(({ error }) => {
-                if (error) throw error;
-
+        return this.nutritionApiRequest<void>('/close-session', 'POST', {
+            sessionId: session.id,
+            logDate: logDate,
+            trainingNote: trainingNote.trim() || null
+        }).pipe(
+            tap(() => {
                 this.session.set(null);
                 this.groups.set([]);
                 this.entries.set([]);
@@ -526,7 +513,7 @@ export class FoodDiaryService {
                             id: recipe.food_id,
                             name: recipe.name,
                             brand: null,
-                            category: 'recipe', // Coincide con tu backend
+                            category: 'recipe',
                             kcal_100: Number(recipe.kcal_100),
                             protein_100: Number(recipe.protein_100),
                             carbs_100: Number(recipe.carbs_100),
@@ -539,6 +526,7 @@ export class FoodDiaryService {
             })
         );
     }
+
     // Obtener los detalles de una receta para editar
     getCustomRecipe(foodId: string): Observable<any> {
         return from(this.supabase.client.auth.getSession()).pipe(
@@ -554,7 +542,7 @@ export class FoodDiaryService {
                         if (!response.ok || !body?.success) {
                             throw new Error(body?.message || 'No se pudo cargar la receta.');
                         }
-                        return body.data; // Debe retornar { name, is_cooked, ingredients: [...] }
+                        return body.data;
                     })
                 );
             })
@@ -587,7 +575,7 @@ export class FoodDiaryService {
                             id: recipe.food_id,
                             name: recipe.name,
                             brand: null,
-                            category: 'recipe', // Importante para que lo tome como is_custom
+                            category: 'recipe',
                             kcal_100: Number(recipe.kcal_100),
                             protein_100: Number(recipe.protein_100),
                             carbs_100: Number(recipe.carbs_100),
@@ -601,7 +589,7 @@ export class FoodDiaryService {
         );
     }
 
-    // Actualizar el nombre o tipo de un grupo.
+    // Actualizar el nombre o tipo de un grupo directamente.
     updateGroup(
         groupId: string,
         mealType: MealType,
@@ -633,11 +621,15 @@ export class FoodDiaryService {
         this.error.set(null);
 
         return from(
-            this.supabase.client.rpc('edit_meal_group', {
-                p_group_id: groupId,
-                p_meal_type: mealType,
-                p_label: label
-            })
+            this.supabase.client
+                .from('meal_groups')
+                .update({
+                    meal_type: mealType,
+                    label: cleanLabel
+                })
+                .eq('id', groupId)
+                .eq('session_id', session.id)
+                .eq('user_id', session.user_id)
         ).pipe(
             map(({ error }) => {
                 if (error) {
@@ -650,9 +642,7 @@ export class FoodDiaryService {
         );
     }
 
-    // Eliminar un grupo mediante la función existente de Supabase.
-
-    // Eliminar un grupo mientras la jornada completa siga abierta.
+    // Eliminar un grupo y sus alimentos asociados mientras la jornada siga abierta.
     deleteGroup(groupId: string): Observable<void> {
         const session = this.session();
 
@@ -670,20 +660,37 @@ export class FoodDiaryService {
             );
         }
 
-        // No bloqueamos la eliminación por group.status === 'closed'.
         this.loading.set(true);
         this.error.set(null);
 
+        // 1. Borramos primero las entradas de daily_logs asociadas al grupo
         return from(
-            this.supabase.client.rpc('delete_meal_group', {
-                p_group_id: groupId
-            })
+            this.supabase.client
+                .from('daily_logs')
+                .delete()
+                .eq('meal_group_id', groupId)
+                .eq('session_id', session.id)
+                .eq('user_id', session.user_id)
         ).pipe(
             map(({ error }) => {
                 if (error) {
-                    throw new Error(
-                        `No se pudo eliminar el grupo: ${error.message}`
-                    );
+                    throw new Error(`No se pudieron eliminar los alimentos del grupo: ${error.message}`);
+                }
+            }),
+            // 2. Borramos el grupo en sí
+            switchMap(() =>
+                from(
+                    this.supabase.client
+                        .from('meal_groups')
+                        .delete()
+                        .eq('id', groupId)
+                        .eq('session_id', session.id)
+                        .eq('user_id', session.user_id)
+                )
+            ),
+            map(({ error }) => {
+                if (error) {
+                    throw new Error(`No se pudo eliminar el grupo: ${error.message}`);
                 }
             }),
             switchMap(() => this.reloadSessionData()),
@@ -691,7 +698,6 @@ export class FoodDiaryService {
             finalize(() => this.loading.set(false))
         );
     }
-
 
     // Recargar grupos y entradas de la jornada.
     private reloadSessionData(): Observable<void> {
@@ -781,6 +787,7 @@ export class FoodDiaryService {
 
         return throwError(() => new Error(message));
     }
+
     // Eliminar una receta personalizada.
     deleteCustomRecipe(foodId: string): Observable<void> {
         return from(this.supabase.client.auth.getSession()).pipe(
@@ -808,6 +815,7 @@ export class FoodDiaryService {
             })
         );
     }
+
     // Obtener todas las recetas personalizadas del usuario
     getMyRecipes(): Observable<FoodItem[]> {
         return from(this.supabase.client.auth.getUser()).pipe(
@@ -822,7 +830,7 @@ export class FoodDiaryService {
                         .select('id,name,brand,category,kcal_100,protein_100,carbs_100,fat_100,fiber_100,user_id')
                         .eq('is_archived', false)
                         .eq('category', 'recipe')
-                        .eq('user_id', data.user.id) // <- FILTRO CLAVE: Solo tus recetas
+                        .eq('user_id', data.user.id)
                         .order('name')
                 );
             }),
@@ -838,6 +846,7 @@ export class FoodDiaryService {
             })
         );
     }
+
     // Obtener el historial/ranking de comidas del usuario
     getFoodHistory(): Observable<FoodHistoryItem[]> {
         return from(this.supabase.client.auth.getUser()).pipe(
@@ -866,8 +875,6 @@ export class FoodDiaryService {
                     const itemName = log.name.trim();
                     const foodId = log.food_id ?? null;
 
-                    // Alimentos guardados: agrupamos por food_id.
-                    // Registros manuales: agrupamos por nombre.
                     const key = foodId
                         ? `food:${foodId}`
                         : `manual:${itemName.toLowerCase()}`;
@@ -896,7 +903,7 @@ export class FoodDiaryService {
     }
 
     //*************************************************************/
-    //Funciones para crear etiquetas de alimentos personalizados.
+    // Funciones para comunicación con el backend de Nutrición
     //*************************************************************/
     private nutritionApiRequest<T>(
         path: string,
@@ -951,11 +958,13 @@ export class FoodDiaryService {
             })
         );
     }
+
     getRecipeCreationAccess(): Observable<RecipeCreationAccess> {
         return this.nutritionApiRequest<RecipeCreationAccess>(
             '/recipes/creation-access'
         );
     }
+
     createCustomFood(payload: CustomFoodPayload): Observable<FoodItem> {
         return this.nutritionApiRequest<{
             id: string;
@@ -980,6 +989,7 @@ export class FoodDiaryService {
             } as FoodItem))
         );
     }
+
     getCustomFood(foodId: string): Observable<FoodItem> {
         return this.nutritionApiRequest<any>(
             `/custom-foods/${encodeURIComponent(foodId)}`
@@ -1043,6 +1053,7 @@ export class FoodDiaryService {
             } as FoodItem))
         );
     }
+
     deleteCustomFood(foodId: string): Observable<boolean> {
         return this.nutritionApiRequest<boolean>(
             `/custom-foods/${encodeURIComponent(foodId)}`,

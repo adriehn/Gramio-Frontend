@@ -134,7 +134,7 @@ export class RecipeCreatorModal implements OnInit {
 
           const rawWeight = newLines.reduce((sum: number, ing: any) => sum + Number(ing.quantity_g), 0);
 
-          if (data.final_weight_g && data.final_weight_g < rawWeight) {
+          if (data.final_weight_g && Math.round(data.final_weight_g) !== Math.round(rawWeight)) {
             this.yieldMode.set('manual');
             this.manualYieldG.set(data.final_weight_g);
           } else {
@@ -348,7 +348,7 @@ export class RecipeCreatorModal implements OnInit {
           };
         }
       }),
-      final_weight_g: this.totals().weight
+      final_weight_g: Math.round(this.totals().weight)
     };
 
     const foodId = this.editFoodId();
