@@ -1,7 +1,7 @@
 
-import { Component, inject, OnInit, ChangeDetectorRef, effect } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, effect, signal } from '@angular/core';
 import { WeeklySummaryService } from '../../core/services/weekly-summary.service';
-import { WeeklySummaryResponse } from '../../core/models/weekly-summary.model';
+import { WeeklySummaryResponse, WeeklySummaryDay, WeeklyDayDetailResponse } from '../../core/models/weekly-summary.model';
 import { WeeklySummaryCardsComponent } from './components/weekly-summary-cards/weekly-summary-cards';
 import { WeeklyDaysTableComponent } from './components/weekly-days-table/weekly-days-table';
 import { ProfileService } from '@core/services/profile.service';
@@ -22,6 +22,12 @@ export class WeeklyHistoryComponent implements OnInit {
   selectedWeekStart = this.getMonday(new Date());
   private requestId = 0;
 
+  //señalers para el modal
+  readonly selectedDaySummary = signal<WeeklySummaryDay | null>(null);
+  readonly dayDetail = signal<WeeklyDayDetailResponse | null>(null);
+  readonly loadingDayDetail = signal(false);
+  readonly dayDetailError = signal('');
+
   ngOnInit(): void {
     this.loadWeek();
 
@@ -39,7 +45,7 @@ export class WeeklyHistoryComponent implements OnInit {
     });
   }
 
-  
+
   private getMonday(date: Date): string {
     const monday = new Date(date);
     monday.setHours(12, 0, 0, 0);
@@ -156,4 +162,29 @@ export class WeeklyHistoryComponent implements OnInit {
   get isCurrentWeek(): boolean {
     return this.selectedWeekStart === this.getMonday(new Date());
   }
+
+  openDayDetail(day: WeeklySummaryDay): void {
+    this.selectedDaySummary.set(day);
+    this.dayDetail.set(null);
+    this.dayDetailError.set('');
+    this.loadingDayDetail.set(true);
+
+    this.weeklySummaryService.getDayDetail(day.date).subscribe({
+      next: (detail) => {
+        this.dayDetail.set(detail);
+        this.loadingDayDetail.set(false);
+      },
+      error: () => {
+        this.dayDetailError.set('No se pudo cargar el detalle de las comidas de este día.');
+        this.loadingDayDetail.set(false);
+      }
+    });
+  }
+
+  closeDayDetail(): void {
+    this.selectedDaySummary.set(null);
+    this.dayDetail.set(null);
+    this.dayDetailError.set('');
+  }
+
 }

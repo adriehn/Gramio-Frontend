@@ -205,6 +205,194 @@ input:focus-visible {
 }
 
 /* ==========================================
+   MODAL DETALLE DEL DÍA
+   ========================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(24, 38, 28, 0.52);
+  backdrop-filter: blur(3px);
+}
+
+.day-detail-modal {
+  width: min(100%, 620px);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #dce8d8;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(24, 42, 29, 0.22);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebf0e8;
+}
+
+.modal-kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #57976b;
+}
+
+.modal-header h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #24583c;
+}
+
+.close-btn {
+  background: transparent;
+  border: 0;
+  font-size: 28px;
+  line-height: 1;
+  color: #78867a;
+  cursor: pointer;
+}
+
+.modal-note {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f4f8f1;
+  border: 1px solid #e0ebd9;
+  font-size: 12px;
+  color: #3d5642;
+}
+
+.modal-body {
+  margin-top: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.detail-group-card {
+  border: 1px solid #e2eade;
+  border-radius: 14px;
+  padding: 14px;
+  background: #fbfcf9;
+}
+
+.detail-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf2ea;
+}
+
+.detail-group-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #2b4e35;
+}
+
+.detail-group-header span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #32764b;
+}
+
+.detail-items-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-items-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.detail-items-list strong {
+  display: block;
+  color: #263b2d;
+}
+
+.detail-items-list small {
+  color: #78867a;
+  font-size: 11px;
+}
+
+.item-macros {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   AJUSTE COMPACTO EN MOBILE PARA EL MODAL
+   ========================================== */
+@media (max-width: 600px) {
+  .day-detail-modal {
+    padding: 18px 16px;
+  }
+
+  /* En mobile, el encabezado del subgrupo apila el título y el resumen de macros */
+  .detail-group-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  /* Ocultamos el desglose individual de kcal y macros por ingrediente */
+  .item-macros {
+    display: none;
+  }
+
+  /* Ponemos el nombre a la izquierda y los gramos a la derecha en una sola línea limpia */
+  .detail-items-list li > div:first-child {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .detail-items-list small {
+    white-space: nowrap;
+    font-weight: 600;
+    color: #526a55;
+  }
+}
+
+.modal-status {
+  text-align: center;
+  padding: 24px 0;
+  color: #78867a;
+  font-size: 13px;
+}
+
+.modal-status.error {
+  color: #a83c3c;
+}
+
+/* ==========================================
    ADAPTACIÓN RESPONSIVE (MOBILE)
    ========================================== */
 
@@ -215,14 +403,15 @@ input:focus-visible {
     gap: 16px;
     padding: 18px;
   }
-.week-current {
-position: static;
-order: -1;
-transform: none;
-align-items: stretch;
-text-align: center;
-white-space: normal;
-}
+
+  .week-current {
+    position: static;
+    order: -1;
+    transform: none;
+    align-items: stretch;
+    text-align: center;
+    white-space: normal;
+  }
 
   .week-current input[type="date"] {
     width: 100%;

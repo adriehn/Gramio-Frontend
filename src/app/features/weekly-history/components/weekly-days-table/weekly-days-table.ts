@@ -1,5 +1,5 @@
 
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { WeeklySummaryDay } from '@core/models/weekly-summary.model';
 
 @Component({
@@ -10,7 +10,13 @@ import { WeeklySummaryDay } from '@core/models/weekly-summary.model';
 })
 export class WeeklyDaysTableComponent {
   days = input.required<WeeklySummaryDay[]>();
+  daySelected = output<WeeklySummaryDay>();
 
+  onSelectDay(day: WeeklySummaryDay): void {
+    if (!day.hasNutritionData) return;
+    this.daySelected.emit(day);
+  }
+  
   format(value: number | null | undefined, decimals = 0): string {
     if (value == null) return '—';
 

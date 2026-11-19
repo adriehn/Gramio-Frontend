@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map, Observable, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { WeeklySummaryResponse } from '../models/weekly-summary.model';
+import { WeeklyDayDetailResponse, WeeklySummaryResponse } from '../models/weekly-summary.model';
 
 interface WeeklySummaryApiResponse {
     success: boolean;
@@ -21,4 +21,11 @@ export class WeeklySummaryService {
             .get<WeeklySummaryApiResponse>(this.baseUrl, { params })
             .pipe(map(response => response.data));
     }
+    getDayDetail(date: string): Observable<WeeklyDayDetailResponse> {
+  return this.http
+    .get<{ success: boolean; data: WeeklyDayDetailResponse }>(
+      `${this.baseUrl}/${encodeURIComponent(date)}`
+    )
+    .pipe(map((res) => res.data));
+}
 }

@@ -53,4 +53,33 @@ export interface WeeklySummaryResponse {
     totalDays: number;
     isComplete: boolean;
   };
+}export interface DayDetailItem {
+  id: string;
+  name: string;
+  quantity_g: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+}
+
+export interface DayDetailGroup {
+  id: string;
+  label: string;
+  meal_type: string;
+  group_order: number;
+  totals: {
+    kcal: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+  };
+  items: DayDetailItem[];
+}
+
+export interface WeeklyDayDetailResponse {
+  date: string;
+  groups: DayDetailGroup[];
 }

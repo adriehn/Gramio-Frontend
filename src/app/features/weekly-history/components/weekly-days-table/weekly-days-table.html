@@ -1,4 +1,3 @@
-
 <section class="table-section">
   <div class="section-heading">
     <div>
@@ -24,63 +23,64 @@
 
       <tbody>
         @for (day of days(); track day.date) {
-          <tr [class.empty-day]="!day.hasNutritionData">
-            <th scope="row">
-              <span class="day-name">{{ dayName(day.date) }}</span>
-              <span class="day-date">{{ formatDate(day.date) }}</span>
-            </th>
+        <tr [class.empty-day]="!day.hasNutritionData" [class.clickable-day]="day.hasNutritionData"
+          (click)="onSelectDay(day)">
+          <th scope="row">
+            <span class="day-name">{{ dayName(day.date) }}</span>
+            <span class="day-date">{{ formatDate(day.date) }}</span>
+          </th>
 
+          @if (day.hasNutritionData) {
+          <td class="nutrient-cell">
+            {{ format(day.kcal) }}
+            <span class="target-value">/ {{ format(day.targetKcal) }}</span>
+          </td>
+
+          <td class="nutrient-cell">
+            {{ format(day.proteinG, 1) }}
+            <span class="target-value">/ {{ format(day.targetProteinG, 1) }}</span>
+          </td>
+
+          <td class="nutrient-cell">
+            {{ format(day.carbsG, 1) }}
+            <span class="target-value">/ {{ format(day.targetCarbsG, 1) }}</span>
+          </td>
+
+          <td class="nutrient-cell">
+            {{ format(day.fatG, 1) }}
+            <span class="target-value">/ {{ format(day.targetFatG, 1) }}</span>
+          </td>
+
+          <td class="nutrient-cell">
+            {{ format(day.fiberG, 1) }}
+            <span class="target-value">/ {{ format(day.targetFiberG, 1) }}</span>
+          </td>
+          } @else {
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          }
+
+          <td>
             @if (day.hasNutritionData) {
-              <td class="nutrient-cell">
-                {{ format(day.kcal) }}
-                <span class="target-value">/ {{ format(day.targetKcal) }}</span>
-              </td>
-
-              <td class="nutrient-cell">
-                {{ format(day.proteinG, 1) }}
-                <span class="target-value">/ {{ format(day.targetProteinG, 1) }}</span>
-              </td>
-
-              <td class="nutrient-cell">
-                {{ format(day.carbsG, 1) }}
-                <span class="target-value">/ {{ format(day.targetCarbsG, 1) }}</span>
-              </td>
-
-              <td class="nutrient-cell">
-                {{ format(day.fatG, 1) }}
-                <span class="target-value">/ {{ format(day.targetFatG, 1) }}</span>
-              </td>
-
-              <td class="nutrient-cell">
-                {{ format(day.fiberG, 1) }}
-                <span class="target-value">/ {{ format(day.targetFiberG, 1) }}</span>
-              </td>
+            {{ statusLabel(day.proteinStatus) }}
             } @else {
-              <td class="muted">—</td>
-              <td class="muted">—</td>
-              <td class="muted">—</td>
-              <td class="muted">—</td>
-              <td class="muted">—</td>
+            <span class="muted">Sin registro</span>
             }
+          </td>
 
-            <td>
-              @if (day.hasNutritionData) {
-                {{ statusLabel(day.proteinStatus) }}
-              } @else {
-                <span class="muted">Sin registro</span>
-              }
-            </td>
-
-            <td class="notes-cell">
-              {{ day.trainingNotes || '—' }}
-            </td>
-          </tr>
+          <td class="notes-cell">
+            {{ day.trainingNotes || '—' }}
+          </td>
+        </tr>
         } @empty {
-          <tr>
-            <td colspan="8" class="empty-message">
-              No hay días para mostrar.
-            </td>
-          </tr>
+        <tr>
+          <td colspan="8" class="empty-message">
+            No hay días para mostrar.
+          </td>
+        </tr>
         }
       </tbody>
     </table>
