@@ -950,6 +950,75 @@ select:focus-visible {
 .modal-done {
   min-height: 44px;
 }
+/* ==========================================
+   SELECTOR DE MODO Y CARGA MANUAL
+   ========================================== */
+.mode-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 24px;
+  border-radius: 13px;
+  background: #edf3e9;
+  border: 1px solid #dce6d7;
+}
+
+.mode-switcher button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #556b58;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-switcher button.active {
+  background: #fff;
+  color: #24583c;
+  box-shadow: 0 2px 8px rgba(36, 88, 60, 0.1);
+}
+
+.section-intro {
+  margin: 0 0 16px;
+  color: #78867a;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.nutrient-settings.manual-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nutrient-settings.manual-grid .nutrient-setting .field-hint {
+  min-height: 0;
+}
+
+@media (max-width: 480px) {
+  .mode-switcher button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+
+  .nutrient-settings.manual-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .mode-switcher button {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+
+  .manual-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 @keyframes backdrop-in {
   from { opacity: 0; }

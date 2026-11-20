@@ -19,7 +19,19 @@
   }
   <div class="profile-layout">
     <main class="settings-card">
-      <!-- 01 · ANTROPOMETRÍA -->
+      <!-- SELECTOR DE MODO -->
+      <div class="mode-switcher" role="tablist" aria-label="Modo de configuración">
+        <button type="button" role="tab" [attr.aria-selected]="configMode() === 'formula'"
+          [class.active]="configMode() === 'formula'" (click)="configMode.set('formula')">
+          Cálculo con fórmulas
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="configMode() === 'manual'"
+          [class.active]="configMode() === 'manual'" (click)="configMode.set('manual')">
+          Carga manual de macros
+        </button>
+      </div>
+
+      <!-- 01 · ANTROPOMETRÍA (Siempre visible; sin fórmula ni grasa en modo manual) -->
       <section class="form-section" aria-labelledby="anthropometry-title">
         <div class="section-heading">
           <div>
@@ -27,15 +39,17 @@
             <h2 id="anthropometry-title">Antropometría</h2>
           </div>
 
+          @if (configMode() === 'formula') {
           <button type="button" class="info-button" aria-label="Información sobre las fórmulas metabólicas"
             aria-haspopup="dialog" (click)="openModal('formula', $event)">
             ?
           </button>
+          }
         </div>
 
-        <div class="fields-grid">
+        <div class="fields-grid" [class.fields-grid-two]="configMode() === 'manual'">
           <div class="field">
-            <label for="sex">Sexo utilizado por la fórmula</label>
+            <label for="sex">Sexo</label>
             <select id="sex" name="sex" [ngModel]="sex()" (ngModelChange)="sex.set($event)">
               <option value="male">Masculino</option>
               <option value="female">Femenino</option>
@@ -44,28 +58,29 @@
 
           <div class="field">
             <label for="age">Edad (años)</label>
-            <input id="age" name="age" type="number" min="1" max="120" step="1" inputmode="numeric" [ngModel]="age()"
+            <input id="age" name="age" type="number" min="14" max="120" step="1" inputmode="numeric" [ngModel]="age()"
               (ngModelChange)="age.set(+$event)" />
           </div>
 
           <div class="field">
             <label for="weight">Peso (kg)</label>
-            <input id="weight" name="weight" type="number" min="1" max="500" step="0.1" inputmode="decimal"
+            <input id="weight" name="weight" type="number" min="20" max="500" step="0.1" inputmode="decimal"
               [ngModel]="weightKg()" (ngModelChange)="weightKg.set(+$event)" />
           </div>
 
           <div class="field">
             <label for="height">Altura (cm)</label>
-            <input id="height" name="height" type="number" min="50" max="260" step="0.1" inputmode="decimal"
+            <input id="height" name="height" type="number" min="80" max="250" step="0.1" inputmode="decimal"
               [ngModel]="heightCm()" (ngModelChange)="heightCm.set(+$event)" />
           </div>
 
+          @if (configMode() === 'formula') {
           <div class="field">
             <label for="bodyFat">Grasa corporal (%)</label>
             <input id="bodyFat" name="bodyFat" type="number" min="1" max="75" step="0.1" inputmode="decimal"
               placeholder="Opcional" [ngModel]="bodyFatPct() ?? null" (ngModelChange)="bodyFatPct.set(
-                $event === '' || $event == null ? undefined : +$event
-              )" />
+                  $event === '' || $event == null ? undefined : +$event
+                )" />
             <span class="field-hint">
               Solo se utiliza cuando corresponde a la fórmula seleccionada.
             </span>
@@ -79,10 +94,12 @@
               <option value="katch">Katch-McArdle</option>
             </select>
           </div>
+          }
         </div>
       </section>
 
-      <!-- 02 · ACTIVIDAD Y OBJETIVO -->
+      <!-- 02 · ACTIVIDAD Y OBJETIVO (Solo en modo fórmula) -->
+      @if (configMode() === 'formula') {
       <section class="form-section" aria-labelledby="activity-title">
         <div class="section-heading">
           <div>
@@ -146,21 +163,90 @@
           </div>
         </div>
       </section>
+      }
 
-      <!-- 03 · MACRONUTRIENTES -->
+      <!-- 03 · MACRONUTRIENTES Y FIBRA -->
       <section class="form-section" aria-labelledby="nutrients-title">
         <div class="section-heading">
           <div>
-            <span class="section-kicker">03 · TU ALIMENTACIÓN</span>
+            <span class="section-kicker">
+              {{ configMode() === 'manual' ? '02 · PLAN PERSONALIZADO' : '03 · TU ALIMENTACIÓN' }}
+            </span>
             <h2 id="nutrients-title">Macronutrientes y fibra</h2>
           </div>
-          <!-- Nuevo botón info -->
+
+          @if (configMode() === 'formula') {
           <button type="button" class="info-button" aria-label="Cómo se distribuyen los nutrientes"
             aria-haspopup="dialog" (click)="openModal('macrologic', $event)">
             ?
           </button>
+          }
         </div>
 
+        @if (configMode() === 'manual') {
+        <p class="section-intro">
+          Ingresá los gramos diarios indicados en tu plan nutricional. Calcularemos automáticamente
+          tus calorías totales (4 kcal/g proteína y carbohidratos, 9 kcal/g grasas).
+        </p>
+
+        <div class="nutrient-settings manual-grid">
+          <!-- PROTEÍNAS -->
+          <div class="nutrient-setting">
+            <div class="nutrient-setting-heading">
+              <span class="nutrient-dot protein-dot" aria-hidden="true"></span>
+              <label for="manualProtein">Proteínas</label>
+            </div>
+            <div class="input-with-unit">
+              <input id="manualProtein" name="manualProtein" type="number" min="0" max="600" step="1"
+                inputmode="decimal" [ngModel]="manualProteinG()" (ngModelChange)="manualProteinG.set(+$event)" />
+              <span>g / día</span>
+            </div>
+            <p class="field-hint">{{ (manualProteinG() || 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
+          </div>
+
+          <!-- CARBOHIDRATOS -->
+          <div class="nutrient-setting">
+            <div class="nutrient-setting-heading">
+              <span class="nutrient-dot carbs-dot" aria-hidden="true"></span>
+              <label for="manualCarbs">Carbohidratos</label>
+            </div>
+            <div class="input-with-unit">
+              <input id="manualCarbs" name="manualCarbs" type="number" min="0" max="1200" step="1" inputmode="decimal"
+                [ngModel]="manualCarbsG()" (ngModelChange)="manualCarbsG.set(+$event)" />
+              <span>g / día</span>
+            </div>
+            <p class="field-hint">{{ (manualCarbsG() || 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
+          </div>
+
+          <!-- GRASAS -->
+          <div class="nutrient-setting">
+            <div class="nutrient-setting-heading">
+              <span class="nutrient-dot fat-dot" aria-hidden="true"></span>
+              <label for="manualFat">Grasas</label>
+            </div>
+            <div class="input-with-unit">
+              <input id="manualFat" name="manualFat" type="number" min="0" max="400" step="1" inputmode="decimal"
+                [ngModel]="manualFatG()" (ngModelChange)="manualFatG.set(+$event)" />
+              <span>g / día</span>
+            </div>
+            <p class="field-hint">{{ (manualFatG() || 0) * 9 | number:'1.0-0' }} kcal aportadas</p>
+          </div>
+
+          <!-- FIBRA -->
+          <div class="nutrient-setting">
+            <div class="nutrient-setting-heading">
+              <span class="nutrient-dot fiber-dot" aria-hidden="true"></span>
+              <label for="manualFiber">Fibra (opcional)</label>
+            </div>
+            <div class="input-with-unit">
+              <input id="manualFiber" name="manualFiber" type="number" min="0" max="150" step="1" inputmode="decimal"
+                [ngModel]="manualFiberG()" (ngModelChange)="manualFiberG.set(+$event)" />
+              <span>g / día</span>
+            </div>
+            <p class="field-hint">Meta diaria de salud digestiva.</p>
+          </div>
+        </div>
+        } @else {
         <p class="section-intro">
           Configurá los criterios para calcular tus requerimientos diarios
           de proteínas, grasas y fibra según tus objetivos y preferencias.
@@ -217,9 +303,9 @@
             <p class="field-hint">Salud intestinal y saciedad.</p>
           </div>
         </div>
+        }
       </section>
     </main>
-
     <!-- RESUMEN -->
     <aside class="summary-card" aria-label="Resumen nutricional calculado">
       <div class="summary-content">
@@ -244,6 +330,7 @@
             <span>kcal/día</span>
           </div>
 
+          @if (configMode() === 'formula' && target.bmr > 0) {
           <div class="calorie-context">
             <div>
               <span>TMB</span>
@@ -263,9 +350,13 @@
               </button>
             </div>
           </div>
+          }
 
           <div class="goal-indicator">
             <span class="goal-indicator-dot" aria-hidden="true"></span>
+            @if (configMode() === 'manual') {
+            Meta cargada manualmente por macros
+            } @else {
             {{
             goalType() === 'deficit'
             ? 'Objetivo de déficit'
@@ -273,6 +364,7 @@
             ? 'Objetivo de superávit'
             : 'Objetivo de mantenimiento'
             }}
+            }
           </div>
         </div>
 
@@ -551,7 +643,7 @@
 
 }<!-- Modal editar datos personales -->
 @if (isPersonalDataModalOpen()) {
-<div class="modal-backdrop" >
+<div class="modal-backdrop">
   <section class="education-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <div>
@@ -567,8 +659,7 @@
     <div class="modal-body fields-grid">
       <div class="field field-full">
         <label for="editName">Nombre y apellido</label>
-        <input id="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)"
-           />
+        <input id="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
       </div>
 
       <div class="field field-full">

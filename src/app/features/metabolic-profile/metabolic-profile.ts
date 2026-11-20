@@ -71,7 +71,15 @@ export class MetabolicProfile implements OnInit {
 
   private saving = false;
 
+  // Modo de configuración: 'formula' (automático) o 'manual' (gramos directos)
+  readonly configMode = signal<'formula' | 'manual'>('formula');
+  readonly manualProteinG = signal<number>(160);
+  readonly manualCarbsG = signal<number>(200);
+  readonly manualFatG = signal<number>(60);
+  readonly manualFiberG = signal<number>(28);
+
   readonly currentInput = computed<MetabolicInput>(() => ({
+    mode: this.configMode(),
     sex: this.sex(),
     age: this.age(),
     weightKg: this.weightKg(),
@@ -88,7 +96,12 @@ export class MetabolicProfile implements OnInit {
     fatMode: this.fatMode(),
     fatValue: this.fatValue(),
     fiberMode: this.fiberMode(),
-    fiberValue: this.fiberValue()
+    fiberValue: this.fiberValue(),
+    // Campos para modo manual
+    proteinG: this.manualProteinG(),
+    carbsG: this.manualCarbsG(),
+    fatG: this.manualFatG(),
+    fiberG: this.manualFiberG()
   }));
 
   /**
@@ -106,11 +119,26 @@ export class MetabolicProfile implements OnInit {
     { initialValue: null }
   );
 
-  private isValidInput(input: MetabolicInput): boolean {
+private isValidInput(input: any): boolean {
     const validAnthropometry =
-      Number.isFinite(input.age) && input.age >= 1 && input.age <= 120 &&
-      Number.isFinite(input.weightKg) && input.weightKg > 0 && input.weightKg <= 500 &&
-      Number.isFinite(input.heightCm) && input.heightCm >= 50 && input.heightCm <= 260;
+      Number.isFinite(input.age) && input.age >= 14 && input.age <= 120 &&
+      Number.isFinite(input.weightKg) && input.weightKg >= 20 && input.weightKg <= 500 &&
+      Number.isFinite(input.heightCm) && input.heightCm >= 80 && input.heightCm <= 250;
+
+    if (input.mode === 'manual') {
+      const p = Number(input.proteinG);
+      const c = Number(input.carbsG);
+      const f = Number(input.fatG);
+      const fib = Number(input.fiberG ?? 0);
+      return Boolean(
+        validAnthropometry &&
+        Number.isFinite(p) && p >= 0 &&
+        Number.isFinite(c) && c >= 0 &&
+        Number.isFinite(f) && f >= 0 &&
+        Number.isFinite(fib) && fib >= 0 &&
+        (p + c + f) > 0
+      );
+    }
 
     const validActivity = Number.isFinite(input.activityFactor) && input.activityFactor > 0;
     const validAdjustment = Number.isFinite(input.kcalAdjustment);
@@ -127,7 +155,6 @@ export class MetabolicProfile implements OnInit {
       validProtein && validFat && validFiber && validBodyFat
     );
   }
-
 
   ngOnInit(): void {
     // Averiguamos si el usuario entró con Google
@@ -147,7 +174,7 @@ export class MetabolicProfile implements OnInit {
         this.heightCm.set(profile.heightCm);
         this.editBirthDate.set(profile.birthDate);
         this.editName.set(profile.displayName || this.authService.userProfile()?.displayName || '');
-         this.editEmail.set(this.authService.userProfile()?.email || '');
+        this.editEmail.set(this.authService.userProfile()?.email || '');
         const birthDate = new Date(`${profile.birthDate}T00:00:00`);
 
         if (Number.isNaN(birthDate.getTime())) return;
@@ -231,7 +258,12 @@ export class MetabolicProfile implements OnInit {
   private applyActiveTarget(): void {
     const current = this.activeTarget() as any; // Cast temporal a any si el tipado global aún no se actualizó
     if (!current) return;
-
+// Si bmr_kcal es 0 o nulo (guardado en modo manual), abrimos directo la pestaña manual
+    if (Number(current.bmr_kcal ?? 0) === 0) {
+      this.configMode.set('manual');
+    } else {
+      this.configMode.set('formula');
+    }
     this.weightKg.set(current.weight_kg);
     this.age.set(current.age_years);
     this.activityFactor.set(current.activity_factor);
@@ -248,6 +280,10 @@ export class MetabolicProfile implements OnInit {
     this.fiberMode.set(current.fiber_mode);
     this.fiberValue.set(current.fiber_value);
     this.bodyFatPct.set(current.body_fat_pct ?? undefined);
+    this.manualProteinG.set(Math.round(current.protein_g ?? 160));
+    this.manualCarbsG.set(Math.round(current.carbs_g ?? 200));
+    this.manualFatG.set(Math.round(current.fat_g ?? 60));
+    this.manualFiberG.set(Math.round(current.fiber_g ?? 25));
   }
 
   openModal(topic: EducationTopic, event: Event): void {
@@ -341,27 +377,38 @@ export class MetabolicProfile implements OnInit {
     this.saving = true;
     this.saveSuccess.set(false);
 
+    const isManual = this.configMode() === 'manual';
+    const safeWeight = this.weightKg() > 0 ? this.weightKg() : 70;
+    const safeAge = this.age() > 0 ? this.age() : 30;
+    const safeHeight = this.heightCm() > 0 ? this.heightCm() : 170;
+
     this.profileService.saveUserProfile(
       this.sex(),
-      this.heightCm(),
+      safeHeight,
     ).pipe(
       switchMap(profileSaved => {
         if (!profileSaved) return EMPTY;
 
         return this.profileService.saveTarget({
           is_active: true,
-          weight_kg: this.weightKg(),
+          weight_kg: safeWeight,
           body_fat_pct: this.bodyFatPct() ?? null,
-          age_years: this.age(),
+          age_years: safeAge,
           activity_factor: this.activityFactor(),
           bmr_formula: this.formula(),
           goal_type: this.goalType(),
-          kcal_adjustment: this.kcalAdjustment(),
-          protein_per_kg: this.proteinValue(), // Simplificado al eliminar el select
-          fat_mode: 'per_kg', // Forzado
-          fat_value: this.fatValue(),
-          fiber_mode: 'per_1000kcal', // Forzado
-          fiber_value: this.fiberValue(),
+          kcal_adjustment: isManual ? 0 : this.kcalAdjustment(),
+          protein_per_kg: isManual
+            ? Math.round((result.proteinG / safeWeight) * 100) / 100
+            : this.proteinValue(),
+          fat_mode: 'per_kg',
+          fat_value: isManual
+            ? Math.round((result.fatG / safeWeight) * 100) / 100
+            : this.fatValue(),
+          fiber_mode: 'per_1000kcal',
+          fiber_value: isManual
+            ? (result.targetKcal > 0 ? Math.round((result.fiberG / (result.targetKcal / 1000)) * 10) / 10 : 14)
+            : this.fiberValue(),
           bmr_kcal: result.bmr,
           tdee_kcal: result.tdee,
           target_kcal: result.targetKcal,
