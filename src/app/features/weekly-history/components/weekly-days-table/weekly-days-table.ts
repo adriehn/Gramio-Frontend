@@ -1,5 +1,5 @@
 
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { WeeklySummaryDay } from '@core/models/weekly-summary.model';
 
 @Component({
@@ -12,11 +12,20 @@ export class WeeklyDaysTableComponent {
   days = input.required<WeeklySummaryDay[]>();
   daySelected = output<WeeklySummaryDay>();
 
+  readonly viewMode = signal<'bars' | 'table'>(
+    typeof window !== 'undefined' && window.innerWidth <= 768 ? 'bars' : 'table'
+  );
+  setViewMode(mode: 'bars' | 'table'): void {
+    this.viewMode.set(mode);
+  }
   onSelectDay(day: WeeklySummaryDay): void {
     if (!day.hasNutritionData) return;
     this.daySelected.emit(day);
   }
-  
+  macroPct(current: number | null | undefined, target: number | null | undefined): number {
+    if (current == null || target == null || target <= 0) return 0;
+    return Math.min(Math.round((current / target) * 100), 100);
+  }
   format(value: number | null | undefined, decimals = 0): string {
     if (value == null) return '—';
 
@@ -44,7 +53,14 @@ export class WeeklyDaysTableComponent {
       weekday: 'long',
     });
   }
+  dayShortName(value: string): string {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
 
+    return date.toLocaleDateString('es-AR', {
+      weekday: 'short',
+    }).replace('.', '');
+  }
   statusLabel(status: string | null): string {
     if (!status) return 'Sin datos';
 

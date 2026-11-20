@@ -183,3 +183,200 @@ tbody tr.clickable-day {
 tbody tr.clickable-day:hover {
   background: #f0f6ec;
 }
+/* ==========================================
+   PESTAÑAS Y GRÁFICO DE 3 BARRAS POR DÍA
+   ========================================== */
+.view-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eaf1e6;
+  border: 1px solid #dce6d7;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-tabs button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5b705e;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-tabs button.active {
+  background: #fff;
+  color: #24583c;
+  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
+}
+
+.macro-bars-card {
+  border: 1px solid #e2eade;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
+  padding: 20px 16px 16px;
+}
+
+.macro-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #526a55;
+}
+
+.macro-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.macro-legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dot.protein,
+.v-fill.protein {
+  background: #3c8d57;
+}
+
+.dot.carbs,
+.v-fill.carbs {
+  background: #3b82c4;
+}
+
+.dot.fat,
+.v-fill.fat {
+  background: #df8234;
+}
+
+.week-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.day-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 6px;
+  border: 1px solid #edf2ea;
+  border-radius: 14px;
+  background: #fbfcf9;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-bar-col:not(:disabled):hover {
+  background: #f2f8ee;
+  border-color: #c8dec2;
+  transform: translateY(-2px);
+}
+
+.day-bar-col.empty-col {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bars-cluster {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  height: 125px;
+  width: 100%;
+  padding-top: 6px;
+  border-bottom: 1px dashed #dce6d7;
+}
+
+.v-track {
+  width: 10px;
+  height: 100%;
+  border-radius: 999px;
+  background: #eef3eb;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.v-fill {
+  width: 100%;
+  border-radius: 999px;
+  transition: height 0.35s ease;
+}
+
+.col-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.col-day {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2b4e35;
+  text-transform: capitalize;
+}
+
+.col-date {
+  font-size: 10px;
+  color: #879387;
+}
+
+.col-kcal {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 750;
+  color: #32764b;
+  white-space: nowrap;
+}
+
+.bars-hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: #78867a;
+}
+
+@media (max-width: 600px) {
+  .macro-bars-card {
+    padding: 16px 8px 14px;
+  }
+
+  .week-bars-grid {
+    gap: 4px;
+  }
+
+  .day-bar-col {
+    padding: 8px 2px;
+    border-radius: 10px;
+  }
+
+  .bars-cluster {
+    height: 105px;
+    gap: 3px;
+  }
+
+  .v-track {
+    width: 7px;
+  }
+
+  .col-kcal {
+    font-size: 9px;
+    letter-spacing: -0.3px;
+  }
+}
