@@ -26,6 +26,10 @@ export class WeeklyDaysTableComponent {
     if (current == null || target == null || target <= 0) return 0;
     return Math.min(Math.round((current / target) * 100), 100);
   }
+  isOverTarget(current: number | null | undefined, target: number | null | undefined): boolean {
+    if (current == null || target == null || target <= 0) return false;
+    return current > target;
+  }
   format(value: number | null | undefined, decimals = 0): string {
     if (value == null) return '—';
 

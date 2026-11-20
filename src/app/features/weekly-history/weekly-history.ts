@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, ChangeDetectorRef, effect, signal } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, effect, signal, HostListener } from '@angular/core';
 import { WeeklySummaryService } from '../../core/services/weekly-summary.service';
 import { WeeklySummaryResponse, WeeklySummaryDay, WeeklyDayDetailResponse } from '../../core/models/weekly-summary.model';
 import { WeeklySummaryCardsComponent } from './components/weekly-summary-cards/weekly-summary-cards';
@@ -32,7 +32,12 @@ export class WeeklyHistoryComponent implements OnInit {
     this.loadWeek();
 
   }
-
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.selectedDaySummary()) {
+      this.closeDayDetail();
+    }
+  }
   //conectar con Profile Metabolic
   private readonly profileService = inject(ProfileService);
   constructor() {
@@ -163,28 +168,36 @@ export class WeeklyHistoryComponent implements OnInit {
     return this.selectedWeekStart === this.getMonday(new Date());
   }
 
-  openDayDetail(day: WeeklySummaryDay): void {
-    this.selectedDaySummary.set(day);
-    this.dayDetail.set(null);
-    this.dayDetailError.set('');
-    this.loadingDayDetail.set(true);
+openDayDetail(day: WeeklySummaryDay): void {
+  this.selectedDaySummary.set(day);
+  this.dayDetail.set(null);
+  this.dayDetailError.set('');
+  this.loadingDayDetail.set(true);
 
-    this.weeklySummaryService.getDayDetail(day.date).subscribe({
-      next: (detail) => {
-        this.dayDetail.set(detail);
-        this.loadingDayDetail.set(false);
-      },
-      error: () => {
-        this.dayDetailError.set('No se pudo cargar el detalle de las comidas de este día.');
-        this.loadingDayDetail.set(false);
-      }
-    });
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = 'hidden';
   }
 
-  closeDayDetail(): void {
-    this.selectedDaySummary.set(null);
-    this.dayDetail.set(null);
-    this.dayDetailError.set('');
+  this.weeklySummaryService.getDayDetail(day.date).subscribe({
+    next: (detail) => {
+      this.dayDetail.set(detail);
+      this.loadingDayDetail.set(false);
+    },
+    error: () => {
+      this.dayDetailError.set('No se pudo cargar el detalle de las comidas de este día.');
+      this.loadingDayDetail.set(false);
+    }
+  });
+}
+
+closeDayDetail(): void {
+  this.selectedDaySummary.set(null);
+  this.dayDetail.set(null);
+  this.dayDetailError.set('');
+
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = '';
   }
+}
 
 }

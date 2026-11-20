@@ -352,6 +352,21 @@ tbody tr.clickable-day:hover {
   color: #78867a;
 }
 
+/* Efecto brillante / flúor cuando supera el 100% del objetivo */
+.v-fill.protein.over-target {
+  background: linear-gradient(180deg, #18e066 0%, #27b85c 100%);
+  box-shadow: 0 0 8px rgba(24, 224, 102, 0.65);
+}
+
+.v-fill.carbs.over-target {
+  background: linear-gradient(180deg, #29b6ff 0%, #2484e8 100%);
+  box-shadow: 0 0 8px rgba(41, 182, 255, 0.65);
+}
+
+.v-fill.fat.over-target {
+  background: linear-gradient(180deg, #ff991f 0%, #eb7515 100%);
+  box-shadow: 0 0 8px rgba(255, 153, 31, 0.65);
+}
 @media (max-width: 600px) {
   .macro-bars-card {
     padding: 16px 8px 14px;

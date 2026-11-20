@@ -1,14 +1,12 @@
 <main class="weekly-history">
   <header class="page-header">
-    <div>
       <h1>Historial semanal</h1>
-      <p>Revisá tu alimentación y compará tus promedios con tus objetivos.</p>
-    </div>
   </header>
 
   <section class="week-navigation" aria-label="Navegación entre semanas">
-    <button type="button" class="nav-button" (click)="previousWeek()">
-      ← Semana anterior
+    <button type="button" class="nav-button arrow-btn" aria-label="Semana anterior" (click)="previousWeek()">
+      <span aria-hidden="true">←</span>
+      <span class="btn-label">Semana anterior</span>
     </button>
 
     <div class="week-current">
@@ -19,8 +17,10 @@
     </div>
 
     <div class="next-controls">
-      <button type="button" class="nav-button" (click)="nextWeek()" [disabled]="isCurrentWeek">
-        Semana siguiente →
+      <button type="button" class="nav-button arrow-btn" aria-label="Semana siguiente" (click)="nextWeek()"
+        [disabled]="isCurrentWeek">
+        <span class="btn-label">Semana siguiente</span>
+        <span aria-hidden="true">→</span>
       </button>
 
       @if (!isCurrentWeek) {
@@ -104,4 +104,5 @@
     </section>
   </div>
   }
+  
 </main>

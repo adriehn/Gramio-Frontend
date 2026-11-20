@@ -36,7 +36,7 @@ input:focus-visible {
   width: min(100%, 1200px);
   min-width: 0;
   margin: 0 auto;
-  padding: 38px 24px 56px;
+  padding: 26px 24px 48px;
 }
 
 .page-header {
@@ -44,11 +44,11 @@ input:focus-visible {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 28px;
+  margin-bottom: 14px;
 }
 
 .page-header h1 {
-  margin: 0 0 9px;
+  margin: 0 ;
   color: #24583c;
   font-size: clamp(27px, 3vw, 35px);
   font-weight: 800;
@@ -65,29 +65,96 @@ input:focus-visible {
 }
 
 /* ==========================================
-   NAVEGACIÓN DE SEMANAS
+   NAVEGACIÓN DE SEMANAS (DESKTOP)
    ========================================== */
 
 .week-navigation {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
-  padding: 16px 20px;
+  margin-bottom: 14px;
+  padding: 14px 20px;
   border: 1px solid #e2eade;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.82);
 }
 
+/* Botón izquierdo alineado al inicio de la 1ra columna */
+.week-navigation > .nav-button {
+  justify-self: start;
+}
+
+.arrow-btn {
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Columna central: fluye naturalmente sin salir del contenedor */
+.week-current {
+  position: static;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.week-current h2 {
+  margin: 0;
+  color: #2b4e35;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.week-current label {
+  display: none;
+}
+
+.week-current input[type="date"] {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  background: #f8faf7;
+  color: #2e4535;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.week-current input[type="date"]:hover {
+  border-color: #bdcfbd;
+}
+
+.week-current input[type="date"]:focus {
+  border-color: #57976b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(87, 151, 107, 0.12);
+  outline: none;
+}
+
+/* Columna derecha: botones alineados al final */
+.next-controls {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .nav-button,
 .current-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 40px;
+  padding: 8px 16px;
   border: 1px solid #dce5dc;
   border-radius: 11px;
   background: #f8faf7;
@@ -122,88 +189,6 @@ input:focus-visible {
   color: #fff;
   border-color: #28643e;
 }
-
-.week-current {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.next-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.week-current h2 {
-  margin: 0;
-  color: #2b4e35;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.week-current label {
-  display: none;
-  /* Oculto visualmente pero disponible para accesibilidad */
-}
-
-.week-current input[type="date"] {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #dce5dc;
-  border-radius: 10px;
-  background: #f8faf7;
-  color: #2e4535;
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.week-current input[type="date"]:hover {
-  border-color: #bdcfbd;
-}
-
-.week-current input[type="date"]:focus {
-  border-color: #57976b;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(87, 151, 107, 0.12);
-  outline: none;
-}
-
-.next-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Estados de carga y error */
-.feedback {
-  padding: 25px 20px;
-  border: 1px solid #e2eade;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
-  text-align: center;
-  color: #617264;
-  font-size: 13px;
-  margin-top: 27px;
-}
-
-.feedback.error {
-  border-color: #f1caca;
-  background: #fff3f1;
-  color: #a83c3c;
-}
-
 /* ==========================================
    MODAL DETALLE DEL DÍA
    ========================================== */
@@ -277,6 +262,7 @@ input:focus-visible {
 .modal-body {
   margin-top: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -395,52 +381,81 @@ input:focus-visible {
 /* ==========================================
    ADAPTACIÓN RESPONSIVE (MOBILE)
    ========================================== */
+.arrow-btn {
+  gap: 6px;
+}
 
 @media (max-width: 850px) {
   .week-navigation {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-    padding: 18px;
+    display: grid;
+    grid-template-columns: 42px 1fr 42px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 10px;
   }
 
+  /* Ocultamos el texto largo y dejamos solo la flecha cuadrada */
+  .btn-label {
+    display: none;
+  }
+
+  .arrow-btn {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  /* Bloque central: título de la semana + input de fecha compacto */
   .week-current {
     position: static;
-    order: -1;
     transform: none;
-    align-items: stretch;
+    align-items: center;
     text-align: center;
-    white-space: normal;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .week-current h2 {
+    font-size: 14px;
+    line-height: 1.2;
   }
 
   .week-current input[type="date"] {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 12px;
     text-align: center;
   }
 
+  /* El contenedor derecho cede su lugar en el grid para que el botón "Volver" baje */
   .next-controls {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+    display: contents;
   }
 
-  .nav-button,
-  .current-button,
-  .week-navigation>.nav-button {
+  .current-button {
+    grid-column: 1 / -1;
     width: 100%;
+    min-height: 38px;
+    margin-top: 4px;
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 720px) {
   .weekly-history {
-    padding: 28px 18px 38px;
+    padding: 18px 16px 34px;
   }
 
   .page-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 15px;
-    margin-bottom: 22px;
+    margin-bottom: 12px;
   }
 
   .page-header h1 {
@@ -451,12 +466,12 @@ input:focus-visible {
 
 @media (max-width: 480px) {
   .weekly-history {
-    padding: 23px 13px 30px;
+    padding: 14px 12px 28px;
   }
 
   .page-header {
     gap: 12px;
-    margin-bottom: 19px;
+    margin-bottom: 10px;
   }
 
   .page-header h1 {
