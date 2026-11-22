@@ -30,17 +30,17 @@ export const routes: Routes = [
   },
   {
     path: 'historial-semanal',
-    canActivate: [authGuard, premiumGuard('weekly_history')], // <-- BLOQUEO TOTAL
+    canActivate: [authGuard, premiumGuard('weekly_history')], 
     loadComponent: () => import('./features/weekly-history/weekly-history').then(m => m.WeeklyHistoryComponent),
   },
   {
     path: 'tdee-observado',
-    canActivate: [authGuard, premiumGuard('observed_tdee')], // <-- BLOQUEO TOTAL
+    canActivate: [authGuard, premiumGuard('observed_tdee')], 
     loadComponent: () => import('./features/observed-tdee/observed-tdee').then(m => m.ObservedTdeeComponent)
   },
   {
     path: 'progreso-corporal',
-    canActivate: [authGuard, premiumGuard('body_measurements')], // <-- Agrega premiumGuard aquí
+    canActivate: [authGuard, premiumGuard('body_measurements')], 
     loadComponent: () =>
       import('./features/body-measurements/body-measurements')
         .then(m => m.BodyMeasurements)

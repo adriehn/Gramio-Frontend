@@ -96,7 +96,7 @@
             <div class="period-progress-block">
               <div class="period-progress-labels">
                 <span>{{ result.registeredDays }} de {{ result.periodDays }} días cerrados</span>
-                <span>{{ result.weightTrend.measurementsCount ?? 0 }} pesajes</span>
+                <span>{{ formatWeightsLabel(result.weightTrend.measurementsCount) }}</span>
               </div>
               <div class="progress-track" aria-hidden="true">
                 <div class="progress-fill" [style.width.%]="completionPct(result)"></div>
@@ -124,8 +124,8 @@
           </div>
         </div>
 
-        <!-- TARJETA HERO DE VEREDICTO EN LENGUAJE SIMPLE -->
         @if (result.status === 'available' && result.estimatedTdeeKcal !== null) {
+          <!-- TARJETA HERO DE VEREDICTO EN LENGUAJE SIMPLE -->
           @let summary = balanceSummary(result);
           <div class="verdict-banner" [ngClass]="'verdict-' + summary.tone">
             <div class="verdict-main">
@@ -140,159 +140,241 @@
                   <span>Comparado con tu perfil ({{ formatKcal(theo) }} kcal)</span>
                   <strong>{{ formatSignedKcal(gap) }} kcal/día</strong>
                   <small>
-                    {{ gap > 50 ? 'Tu gasto real es mayor al de la fórmula' : (gap < -50 ? 'Tu gasto real es menor al de la fórmula' : 'Muy alineado con tu fórmula') }}
+                    {{ gap > 50 ? 'Tu gasto real es mayor al de la fórmula' : (gap < -50
+                      ? 'Tu gasto real es menor al de la fórmula' : 'Muy alineado con tu fórmula') }}
                   </small>
                 </div>
               }
             }
           </div>
-        }
 
-        <!-- 4 TARJETAS DE MÉTRICAS CLAVE -->
-        <div class="metrics-grid">
-          <article class="metric-card metric-card-primary">
-            <span class="metric-label">
-              Tu mantenimiento real (TDEE)
-              <button type="button" class="info-trigger" (click)="openModal('tdee')" aria-label="Info TDEE">?</button>
-            </span>
-            <strong>
-              @if (result.estimatedTdeeKcal !== null) {
-                {{ formatKcal(result.estimatedTdeeKcal) }} <small>kcal/día</small>
-              } @else {
-                —
-              }
-            </strong>
-            <p>Calorías diarias para mantener tu peso actual</p>
-          </article>
+          <!-- 4 TARJETAS DE MÉTRICAS CLAVE -->
+          <div class="metrics-grid">
+            <article class="metric-card metric-card-primary">
+              <span class="metric-label">
+                Tu mantenimiento real (TDEE)
+                <button type="button" class="info-trigger" (click)="openModal('tdee')" aria-label="Info TDEE">?</button>
+              </span>
+              <strong>{{ formatKcal(result.estimatedTdeeKcal) }} <small>kcal/día</small></strong>
+              <p>Calorías diarias para mantener tu peso actual</p>
+            </article>
 
-          <article class="metric-card">
-            <span class="metric-label">
-              Lo que comiste en promedio
-              <button type="button" class="info-trigger" (click)="openModal('ingesta')" aria-label="Info Ingesta">?</button>
-            </span>
-            <strong>
-              @if (result.averageIntakeKcal !== null) {
-                {{ formatKcal(result.averageIntakeKcal) }} <small>kcal/día</small>
-              } @else {
-                —
-              }
-            </strong>
-            <p>Promedio sobre {{ result.registeredDays }} jornadas cerradas</p>
-          </article>
+            <article class="metric-card">
+              <span class="metric-label">
+                Lo que comiste en promedio
+                <button type="button" class="info-trigger" (click)="openModal('ingesta')" aria-label="Info Ingesta">?</button>
+              </span>
+              <strong>
+                @if (result.averageIntakeKcal !== null) {
+                  {{ formatKcal(result.averageIntakeKcal) }} <small>kcal/día</small>
+                } @else {
+                  —
+                }
+              </strong>
+              <p>Promedio sobre {{ result.registeredDays }} jornadas cerradas</p>
+            </article>
 
-          <article class="metric-card">
-            <span class="metric-label">
-              Balance energético diario
-              <button type="button" class="info-trigger" (click)="openModal('balance')" aria-label="Info Balance">?</button>
-            </span>
-            <strong>
-              @if (result.estimatedDailyEnergyBalanceKcal !== null) {
-                {{ formatSignedKcal(result.estimatedDailyEnergyBalanceKcal) }} <small>kcal/día</small>
-              } @else {
-                —
-              }
-            </strong>
-            <p>Diferencia real entre ingesta y gasto</p>
-          </article>
+            <article class="metric-card">
+              <span class="metric-label">
+                Balance energético diario
+                <button type="button" class="info-trigger" (click)="openModal('balance')" aria-label="Info Balance">?</button>
+              </span>
+              <strong>
+                @if (result.estimatedDailyEnergyBalanceKcal !== null) {
+                  {{ formatSignedKcal(result.estimatedDailyEnergyBalanceKcal) }} <small>kcal/día</small>
+                } @else {
+                  —
+                }
+              </strong>
+              <p>Diferencia real entre ingesta y gasto</p>
+            </article>
 
-          <article class="metric-card">
-            <span class="metric-label">
-              Ritmo semanal de peso
-              <button type="button" class="info-trigger" (click)="openModal('tendencia')" aria-label="Info Tendencia">?</button>
-            </span>
-            <strong>
-              @if (result.weightTrend.trendKgPerWeek !== undefined) {
-                {{ result.weightTrend.trendKgPerWeek > 0 ? '+' : '' }}{{ formatWeight(result.weightTrend.trendKgPerWeek) }}
-                <small>kg/sem</small>
-              } @else {
-                —
-              }
-            </strong>
-            <p>Tendencia estadística filtrando retención de agua</p>
-          </article>
-        </div>
-
-        <!-- EVOLUCIÓN DE PESO -->
-        <section class="weight-section">
-          <div class="section-heading">
-            <div>
-              <h3>Evolución de peso en el período</h3>
-              <p>
-                Calculada a partir de <strong>{{ result.weightTrend.measurementsCount ?? 0 }} pesajes</strong> registrados.
-              </p>
-            </div>
+            <article class="metric-card">
+              <span class="metric-label">
+                Ritmo semanal de peso
+                <button type="button" class="info-trigger" (click)="openModal('tendencia')"
+                  aria-label="Info Tendencia">?</button>
+              </span>
+              <strong>
+                @if (result.weightTrend.trendKgPerWeek !== undefined) {
+                  {{ result.weightTrend.trendKgPerWeek > 0 ? '+' : '' }}{{ formatWeight(result.weightTrend.trendKgPerWeek) }}
+                  <small>kg/sem</small>
+                } @else {
+                  —
+                }
+              </strong>
+              <p>Tendencia estadística filtrando retención de agua</p>
+            </article>
           </div>
 
-          @if (result.weightTrend.available) {
-            <div class="weight-comparison">
-              <div>
-                <span>Peso inicial</span>
-                <strong>{{ formatWeight(result.weightTrend.firstWeightKg) }} kg</strong>
-                <small>{{ formatDate(result.weightTrend.firstDate) }}</small>
+          <!-- BARRAS COMPARATIVAS INGESTA VS GASTO REAL -->
+          @if (result.averageIntakeKcal !== null) {
+            <div class="energy-bars-card">
+              <h3>Balance visual diario</h3>
+
+              <div class="energy-bar-row">
+                <div class="energy-bar-meta">
+                  <span>Lo que comés (Ingesta media)</span>
+                  <strong>{{ formatKcal(result.averageIntakeKcal) }} kcal</strong>
+                </div>
+                <div class="energy-bar-track">
+                  <div class="energy-bar-fill fill-intake" [style.width.%]="intakeBarPct(result)"></div>
+                </div>
               </div>
 
-              <div class="weight-delta-center">
-                <span class="weight-arrow" aria-hidden="true">→</span>
-                @if (result.weightTrend.observedChangeKg !== undefined) {
-                  <span class="weight-delta-badge">
-                    {{ result.weightTrend.observedChangeKg > 0 ? '+' : '' }}{{ formatWeight(result.weightTrend.observedChangeKg) }} kg
-                  </span>
+              <div class="energy-bar-row">
+                <div class="energy-bar-meta">
+                  <span>Lo que gastás (TDEE observado)</span>
+                  <strong>{{ formatKcal(result.estimatedTdeeKcal) }} kcal</strong>
+                </div>
+                <div class="energy-bar-track">
+                  <div class="energy-bar-fill fill-tdee" [style.width.%]="tdeeBarPct(result)"></div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- EVOLUCIÓN DE PESO -->
+          <section class="weight-section">
+            <div class="section-heading">
+              <div>
+                <h3>Evolución de peso en el período</h3>
+                <p>
+                  Calculada a partir de <strong>{{ formatWeightsLabel(result.weightTrend.measurementsCount) }}</strong> registrados.
+                </p>
+              </div>
+            </div>
+
+            @if (result.weightTrend.available) {
+              <div class="weight-comparison">
+                <div>
+                  <span>Peso inicial</span>
+                  <strong>{{ formatWeight(result.weightTrend.firstWeightKg) }} kg</strong>
+                  <small>{{ formatDate(result.weightTrend.firstDate) }}</small>
+                </div>
+
+                <div class="weight-delta-center">
+                  <span class="weight-arrow" aria-hidden="true">→</span>
+                  @if (result.weightTrend.observedChangeKg !== undefined) {
+                    <span class="weight-delta-badge">
+                      {{ result.weightTrend.observedChangeKg > 0 ? '+' : '' }}{{ formatWeight(result.weightTrend.observedChangeKg) }} kg
+                    </span>
+                  }
+                </div>
+
+                <div>
+                  <span>Peso más reciente</span>
+                  <strong>{{ formatWeight(result.weightTrend.lastWeightKg) }} kg</strong>
+                  <small>{{ formatDate(result.weightTrend.lastDate) }}</small>
+                </div>
+              </div>
+            }
+          </section>
+
+          @if (result.warnings.length > 0) {
+            <section class="warnings-section">
+              <h3>A tener en cuenta</h3>
+              <ul>
+                @for (warning of result.warnings; track warning) {
+                  <li>{{ warning }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (goalScenarios().length > 0) {
+            <section class="scenarios-section">
+              <div class="scenarios-header">
+                <div>
+                  <span class="eyebrow">APLICAR A TU PLAN</span>
+                  <h3>¿Qué objetivo querés seguir ahora?</h3>
+                  <p>
+                    Valores calculados directamente sobre tu mantenimiento real de
+                    {{ formatKcal(result.estimatedTdeeKcal) }} kcal/día.
+                  </p>
+                </div>
+              </div>
+
+              <div class="scenarios-grid">
+                @for (scenario of goalScenarios(); track scenario.id) {
+                  <div class="scenario-card" [class.scenario-highlight]="scenario.id === 'maintain'">
+                    <span class="scenario-title">{{ scenario.label }}</span>
+                    <strong class="scenario-kcal">{{ formatKcal(scenario.targetKcal) }} <small>kcal/día</small></strong>
+                    <span class="scenario-pace">{{ scenario.paceLabel }}</span>
+                    <button type="button" class="button button-secondary scenario-btn"
+                      (click)="openMacroAdjustModal(scenario.targetKcal, scenario.label)">
+                      Ajustar y aplicar →
+                    </button>
+                  </div>
                 }
               </div>
 
-              <div>
-                <span>Peso más reciente</span>
-                <strong>{{ formatWeight(result.weightTrend.lastWeightKg) }} kg</strong>
-                <small>{{ formatDate(result.weightTrend.lastDate) }}</small>
+              @if (targetAppliedMessage()) {
+                <div class="target-applied-banner" role="status">
+                  <div>
+                    <strong>✓ Plan actualizado en tu Perfil Metabólico</strong>
+                    <p>{{ targetAppliedMessage() }}</p>
+                  </div>
+                  <button type="button" class="button button-secondary" (click)="goToUpdateProfile()">
+                    Ver en Perfil →
+                  </button>
+                </div>
+              }
+            </section>
+          }
+        } @else {
+          <!-- VISTA GUIADA CUANDO TODAVÍA FALTAN DATOS -->
+          <div class="onboarding-unlock-card">
+            <div class="unlock-intro">
+              <h3>Cómo desbloquear tu cálculo metabólico real</h3>
+              <p>
+                Para calcular con precisión cuántas calorías gastás por día necesitamos cruzar tus comidas con la evolución de tu peso en esta ventana de <strong>{{ result.periodDays }} días</strong>.
+              </p>
+            </div>
+
+            <div class="unlock-steps-grid">
+              <!-- Requisito 1: Jornadas cerradas -->
+              <div class="unlock-step-card" [class.unlock-step-done]="result.registeredDays >= result.requiredRegisteredDays">
+                <div class="unlock-step-top">
+                  <span class="unlock-step-badge">1. Alimentación</span>
+                  <strong>{{ result.registeredDays }} / {{ result.requiredRegisteredDays }} días cerrados</strong>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" [style.width.%]="registeredDaysPct(result)"></div>
+                </div>
+                <p>
+                  Registrá tus comidas y cerrá cada jornada al terminar el día en el Diario.
+                </p>
+                <button type="button" class="button button-secondary unlock-action-btn" (click)="goToDiary()">
+                  Ir al Diario de comidas →
+                </button>
+              </div>
+
+              <!-- Requisito 2: Pesajes -->
+              <div class="unlock-step-card" [class.unlock-step-done]="weightsCount(result) >= minRequiredWeights">
+                <div class="unlock-step-top">
+                  <span class="unlock-step-badge">2. Peso corporal</span>
+                  <strong>{{ weightsCount(result) }} / {{ minRequiredWeights }} pesajes mínimos</strong>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" [style.width.%]="weightsPct(result)"></div>
+                </div>
+                <p>
+                  Cargá hasta 3 pesajes en días distintos de la semana para filtrar variaciones de líquidos.
+                </p>
+                <button type="button" class="button button-secondary unlock-action-btn" (click)="goToMeasurements()">
+                  Registrar peso →
+                </button>
               </div>
             </div>
-          } @else {
-            <p class="inline-warning">
-              {{ result.weightTrend.reason ?? 'Necesitás al menos 2 pesajes en el período para trazar la tendencia.' }}
-            </p>
-          }
-        </section>
-
-        @if (result.warnings.length > 0) {
-          <section class="warnings-section">
-            <h3>A tener en cuenta</h3>
-            <ul>
-              @for (warning of result.warnings; track warning) {
-                <li>{{ warning }}</li>
-              }
-            </ul>
-          </section>
-        }
-
-        @if (result.status === 'available') {
-          <section class="interpretation">
-            <div class="interpretation-copy">
-              <h3>¿Qué hacer con este resultado?</h3>
-              <p>
-                Si la estimación de 28 días difiere de lo que esperabas, podés usar este gasto real como referencia
-                para ajustar tus calorías diarias en tu Perfil Metabólico.
-              </p>
-            </div>
-            <button type="button" class="button button-primary-action" (click)="goToUpdateProfile()">
-              Ajustar mi objetivo en Perfil →
-            </button>
-          </section>
-        } @else {
-          <section class="interpretation interpretation-muted">
-            <div class="interpretation-copy">
-              <h3>Todavía faltan algunos datos para cerrar el cálculo</h3>
-              <p>
-                Necesitás al menos <strong>{{ result.requiredRegisteredDays }} días cerrados</strong> (llevás {{ result.registeredDays }})
-                y pesajes frecuentes (hasta 3 por semana en Progreso Corporal) para obtener una lectura confiable.
-              </p>
-            </div>
-          </section>
+          </div>
         }
       </section>
     }
 
     <p class="page-footnote">
-      Estimación estadística orientativa basada en tus registros personales. No sustituye una evaluación clínica o nutricional profesional.
+      Estimación estadística orientativa basada en tus registros personales. No sustituye una evaluación clínica o
+      nutricional profesional.
     </p>
   }
 
@@ -320,6 +402,95 @@
         <div class="modal-actions" style="margin-top: 24px;">
           <button type="button" class="primary-button" (click)="closeModal()">
             ¡Entendido!
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  <!-- MODAL INTERACTIVO DE AJUSTE DE MACROS ACOPLADOS -->
+  @if (macroModalOpen()) {
+    @let pcts = draftMacroPcts();
+    <div class="modal-backdrop" (click)="closeMacroAdjustModal()">
+      <section class="diary-modal macro-adjust-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-top-bar">
+          <div>
+            <span class="eyebrow">PERSONALIZAR MACROS · {{ pendingScenarioLabel() }}</span>
+            <h2>Distribuí tus {{ formatKcal(draftTotalKcal()) }} kcal/día</h2>
+          </div>
+          <button type="button" class="modal-close-btn" aria-label="Cerrar modal"
+            (click)="closeMacroAdjustModal()">×</button>
+        </div>
+
+        <p class="macro-modal-intro">
+          Mové cualquier deslizador: los demás macros se recalcularán automáticamente para respetar tu objetivo calórico.
+        </p>
+
+        <!-- Barra visual proporcional de calorías por macro -->
+        <div class="macro-split-bar" aria-hidden="true">
+          <div class="split-seg seg-protein" [style.width.%]="pcts.protein"></div>
+          <div class="split-seg seg-fat" [style.width.%]="pcts.fat"></div>
+          <div class="split-seg seg-carbs" [style.width.%]="pcts.carbs"></div>
+        </div>
+
+        <div class="macro-sliders-list">
+          <!-- PROTEÍNAS -->
+          <div class="macro-slider-item">
+            <div class="macro-slider-head">
+              <span class="macro-dot dot-protein"></span>
+              <strong>Proteínas</strong>
+              <small>{{ (draftProteinG() / currentWeightKg()).toFixed(1) }} g/kg · {{ pcts.protein }}%</small>
+              <span class="macro-grams-badge">{{ draftProteinG() }} g <small>({{ draftProteinG() * 4 }}
+                  kcal)</small></span>
+            </div>
+            <input type="range" class="macro-range range-protein" [min]="30" [max]="maxProteinSlider()"
+              [value]="draftProteinG()" (input)="onProteinSliderChange(+$any($event.target).value)" />
+          </div>
+
+          <!-- GRASAS -->
+          <div class="macro-slider-item">
+            <div class="macro-slider-head">
+              <span class="macro-dot dot-fat"></span>
+              <strong>Grasas</strong>
+              <small>{{ (draftFatG() / currentWeightKg()).toFixed(2) }} g/kg · {{ pcts.fat }}%</small>
+              <span class="macro-grams-badge">{{ draftFatG() }} g <small>({{ draftFatG() * 9 }} kcal)</small></span>
+            </div>
+            <input type="range" class="macro-range range-fat" [min]="minFatSlider()" [max]="maxFatSlider()"
+              [value]="draftFatG()" (input)="onFatSliderChange(+$any($event.target).value)" />
+          </div>
+
+          <!-- CARBOHIDRATOS -->
+          <div class="macro-slider-item">
+            <div class="macro-slider-head">
+              <span class="macro-dot dot-carbs"></span>
+              <strong>Carbohidratos</strong>
+              <small>{{ (draftCarbsG() / currentWeightKg()).toFixed(1) }} g/kg · {{ pcts.carbs }}%</small>
+              <span class="macro-grams-badge">{{ draftCarbsG() }} g <small>({{ draftCarbsG() * 4 }} kcal)</small></span>
+            </div>
+            <input type="range" class="macro-range range-carbs" [min]="0" [max]="maxCarbsSlider()"
+              [value]="draftCarbsG()" (input)="onCarbsSliderChange(+$any($event.target).value)" />
+          </div>
+
+          <!-- FIBRA -->
+          <div class="macro-slider-item macro-slider-fiber">
+            <div class="macro-slider-head">
+              <span class="macro-dot dot-fiber"></span>
+              <strong>Fibra diaria</strong>
+              <small>Recomendado: ~{{ ((draftTotalKcal() / 1000) * 14).toFixed(0) }} g</small>
+              <span class="macro-grams-badge">{{ draftFiberG() }} g</span>
+            </div>
+            <input type="range" class="macro-range range-fiber" [min]="10" [max]="80" [value]="draftFiberG()"
+              (input)="onFiberSliderChange(+$any($event.target).value)" />
+          </div>
+        </div>
+
+        <div class="macro-modal-footer">
+          <button type="button" class="button button-secondary" (click)="closeMacroAdjustModal()">
+            Cancelar
+          </button>
+          <button type="button" class="button button-primary-action" [disabled]="applyingTarget()"
+            (click)="confirmAppliedMacros()">
+            {{ applyingTarget() ? 'Guardando…' : 'Confirmar y aplicar plan' }}
           </button>
         </div>
       </section>
