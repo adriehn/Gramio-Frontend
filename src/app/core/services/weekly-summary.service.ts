@@ -22,10 +22,10 @@ export class WeeklySummaryService {
             .pipe(map(response => response.data));
     }
     getDayDetail(date: string): Observable<WeeklyDayDetailResponse> {
-  return this.http
-    .get<{ success: boolean; data: WeeklyDayDetailResponse }>(
-      `${this.baseUrl}/${encodeURIComponent(date)}`
-    )
-    .pipe(map((res) => res.data));
-}
+        return this.http
+            .get<{ success: boolean; data: WeeklyDayDetailResponse }>(
+                `${this.baseUrl}/${encodeURIComponent(date)}`
+            )
+            .pipe(map((res) => res.data));
+    }
 }

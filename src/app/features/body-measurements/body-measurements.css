@@ -3871,9 +3871,8 @@ h3 {
 }
 
 /* =========================================================
-   MODALES DE REGISTRO CORPORAL - DISEÑO RESPONSIVE
+   BACKDROPS, LANZADOR Y MODAL DE NOTAS
    ========================================================= */
-
 .measurement-backdrop {
   position: fixed;
   inset: 0;
@@ -3882,100 +3881,39 @@ h3 {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(15, 23, 42, .56);
+  background: rgba(15, 23, 42, 0.56);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   overflow-y: auto;
 }
 
 .measurement-modal {
-  width: min(920px, 100%);
-  max-height: min(900px, calc(100dvh - 48px));
+  width: min(860px, 100%);
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   border: 1px solid #d8e6d5;
   border-radius: 20px;
   background: #fff;
-  box-shadow: 0 24px 70px rgba(25, 50, 31, .22), 0 8px 24px rgba(25, 50, 31, .08);
+  box-shadow: 0 24px 70px rgba(25, 50, 31, 0.22), 0 8px 24px rgba(25, 50, 31, 0.08);
 }
 
-.measurement-modal > .panel-heading {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 22px 24px 18px;
-  border-bottom: 1px solid #e7ede4;
-}
-
-.measurement-modal > .panel-heading h2 {
-  margin-bottom: 7px;
-}
-
-.measurement-modal > .panel-heading p {
-  max-width: 650px;
-  margin-bottom: 0;
-}
-
-.measurement-modal > .education-help-button {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  margin: 14px 24px 0;
-}
-
-.measurement-modal > form {
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0 24px 24px;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.measurement-modal .form-section {
-  padding: 20px 0;
-}
-
-.measurement-modal .form-section:first-child {
-  padding-top: 18px;
-}
-
-.measurement-modal .form-section:last-of-type {
-  padding-bottom: 18px;
-}
-
-.measurement-modal .form-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.measurement-modal .form-actions {
-  position: sticky;
-  bottom: -1px;
-  z-index: 1;
-  margin: 0 -24px -24px;
-  padding: 16px 24px max(16px, env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, .97);
-  box-shadow: 0 -8px 20px rgba(35, 65, 40, .045);
-}
-
-/* Lanzador de notas compartido por los tres formularios */
 .notes-section {
   padding-top: 8px !important;
 }
 
 .notes-button {
   width: 100%;
-  min-height: 64px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 13px;
+  padding: 9px 13px;
   border: 1px solid #dce8d9;
   border-radius: 12px;
   background: #f7faf5;
   color: #365c3d;
   text-align: left;
   cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .15s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
 .notes-button:hover {
@@ -3983,19 +3921,15 @@ h3 {
   background: #f1f7ed;
 }
 
-.notes-button:active {
-  transform: scale(.99);
-}
-
 .notes-button-icon {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
   border-radius: 10px;
   background: #e7f1e2;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .notes-button-content {
@@ -4022,11 +3956,10 @@ h3 {
 .notes-button-arrow {
   margin-left: auto;
   color: #789078;
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1;
 }
 
-/* El modal secundario siempre queda por encima del formulario padre. */
 .notes-backdrop {
   position: fixed;
   inset: 0;
@@ -4035,7 +3968,7 @@ h3 {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(20, 32, 24, .58);
+  background: rgba(20, 32, 24, 0.58);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   overflow-y: auto;
@@ -4051,7 +3984,7 @@ h3 {
   border: 1px solid #d8e6d5;
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 28px 80px rgba(20, 40, 25, .28), 0 8px 25px rgba(20, 40, 25, .12);
+  box-shadow: 0 28px 80px rgba(20, 40, 25, 0.28), 0 8px 25px rgba(20, 40, 25, 0.12);
 }
 
 .notes-modal-header {
@@ -4060,7 +3993,7 @@ h3 {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 22px 17px;
+  padding: 18px 22px 15px;
   border-bottom: 1px solid #e7ede4;
 }
 
@@ -4079,14 +4012,13 @@ h3 {
 .notes-modal-body {
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 22px;
+  padding: 18px 22px;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .notes-modal-body textarea {
   width: 100%;
-  min-height: 190px;
+  min-height: 180px;
   resize: vertical;
   font-size: 14px;
   line-height: 1.6;
@@ -4106,134 +4038,13 @@ h3 {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 15px 22px;
+  padding: 14px 22px;
   border-top: 1px solid #e7ede4;
   background: #fbfdf9;
 }
 
-/* Ajustes de los modales InBody e ISAK para mantener scroll interno */
-.education-backdrop:has(.study-modal) {
-  z-index: 1200;
-}
-
-.study-modal {
-  width: min(100%, 760px);
-  max-height: min(90dvh, 900px);
-  min-height: 0;
-}
-
-.study-modal-body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.study-modal-body .form-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.study-modal-body .form-actions {
-  position: sticky;
-  bottom: -1px;
-  margin: 0 -24px -24px;
-  padding: 16px 24px max(16px, env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, .97);
-  box-shadow: 0 -8px 20px rgba(35, 65, 40, .045);
-}
-
 @media (max-width: 600px) {
-  .measurement-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .measurement-modal {
-    width: 100%;
-    max-height: 96dvh;
-    border-radius: 20px 20px 0 0;
-  }
-
-  .measurement-modal > .panel-heading {
-    padding: 15px 16px 12px;
-  }
-
-  .measurement-modal > .panel-heading h2 {
-    font-size: 18px;
-  }
-
-  .measurement-modal > .panel-heading p {
-    max-width: 280px;
-    font-size: 11px;
-    line-height: 1.45;
-  }
-
-  .measurement-modal > .education-help-button {
-    margin: 11px 16px 0;
-  }
-
-  .measurement-modal > form {
-    padding: 0 16px max(16px, env(safe-area-inset-bottom));
-  }
-
-  .measurement-modal .form-section {
-    padding: 16px 0;
-  }
-
-  .measurement-modal .form-section h3 {
-    margin-bottom: 12px;
-    font-size: 13px;
-  }
-
-  .measurement-modal .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 9px;
-  }
-
-  .measurement-modal .field {
-    gap: 6px;
-    font-size: 11px;
-  }
-
-  .measurement-modal .field input,
-  .measurement-modal .field select {
-    min-height: 43px;
-    padding: 8px 9px;
-    font-size: 13px;
-  }
-
-  .measurement-modal .form-actions {
-    bottom: -16px;
-    margin: 0 -16px -16px;
-    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-
-  .measurement-modal .form-actions .button {
-    width: auto;
-    flex: 1;
-  }
-
-  .notes-button {
-    min-height: 60px;
-    padding: 10px 11px;
-    gap: 10px;
-  }
-
-  .notes-button-icon {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-  }
-
-  .notes-button-content strong {
-    font-size: 12px;
-  }
-
-  .notes-button-content small {
-    font-size: 10px;
-  }
-
+  .measurement-backdrop,
   .notes-backdrop {
     align-items: flex-end;
     padding: 0;
@@ -4245,119 +4056,187 @@ h3 {
     border-radius: 20px 20px 0 0;
   }
 
-  .notes-modal-header {
-    padding: 15px 16px 13px;
-  }
-
-  .notes-modal-header h2 {
-    font-size: 18px;
-  }
-
-  .notes-modal-header p {
-    max-width: 270px;
-    font-size: 11px;
-  }
-
-  .notes-modal-body {
-    padding: 16px;
-  }
-
-  .notes-modal-body textarea {
-    min-height: 180px;
-    font-size: 14px;
-  }
-
   .notes-modal-actions {
     display: grid;
     grid-template-columns: 1fr 1.3fr;
     gap: 8px;
     padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   }
+}
+/* ==========================================
+   BOTONES CON CUOTA SEMANAL Y MODAL DE PESO
+   ========================================== */
+.button-capped {
+  opacity: 0.58;
+  filter: grayscale(20%);
+}
 
-  .notes-modal-actions .button {
+.button-capped:hover {
+  opacity: 0.85;
+}
+
+.measurement-modal.weight-only-modal {
+  width: min(520px, 100%);
+}
+
+.measurement-modal .form-grid.two-cols-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .header-actions-group {
     width: 100%;
-  }
-
-  .study-modal {
-    width: 100%;
-    max-height: 96dvh;
-    border-radius: 20px 20px 0 0;
-  }
-
-  .study-modal .education-header {
-    padding: 15px 16px 12px;
-  }
-
-  .study-modal .education-header h2 {
-    font-size: 18px;
-  }
-
-  .study-modal .education-header p {
-    font-size: 11px;
-    line-height: 1.45;
-  }
-
-  .study-modal-body {
-    padding: 14px 16px max(16px, env(safe-area-inset-bottom));
-  }
-
-  .study-modal-body .form-section {
-    padding: 15px 0;
-  }
-
-  .study-modal-body .form-grid {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 9px;
-  }
-
-  .study-modal-body .field {
-    gap: 6px;
-    font-size: 11px;
-  }
-
-  .study-modal-body .field input {
-    min-height: 43px;
-    padding: 8px 9px;
-    font-size: 13px;
-  }
-
-  .study-modal-body .form-actions {
-    bottom: -16px;
-    margin: 0 -16px -16px;
-    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
     gap: 8px;
   }
 
-  .study-modal-body .form-actions .button {
-    width: auto;
-    flex: 1;
+  /* En mobile los 4 botones quedan en una grilla pareja de 2x2 */
+  .header-actions-group .button:first-child {
+    grid-column: auto;
+  }
+
+  .header-actions-group .button {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 11px;
   }
 }
+/* =========================================================
+   ARREGLO DEFINITIVO DE LAYOUT Y FOOTERS DE LOS 3 MODALES
+   ========================================================= */
 
-@media (max-width: 380px) {
+.measurement-modal,
+.study-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 860px);
+  overflow: hidden;
+}
+
+/* Compactamos el modal de medidas en desktop para evitar mini-scroll innecesario */
+.measurement-modal > .panel-heading,
+.study-modal .education-header {
+  flex: 0 0 auto;
+  padding: 16px 22px 12px;
+  margin: 0;
+  border-bottom: 1px solid #e7ede4;
+}
+
+.measurement-modal > .panel-heading h2,
+.study-modal .education-header h2 {
+  margin-bottom: 4px;
+  font-size: 19px;
+}
+
+.measurement-modal > .panel-heading p,
+.study-modal .education-header p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* El form ocupa el espacio restante y reparte scroll arriba + footer fijo abajo */
+.modal-form-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modal-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 22px 18px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-scroll-area .education-help-button {
+  margin: 0 0 12px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Espaciado compacto dentro de los modales en desktop */
+.modal-scroll-area .form-section {
+  padding: 13px 0;
+}
+
+.modal-scroll-area .form-section:first-child {
+  padding-top: 0;
+}
+
+.modal-scroll-area .form-section:last-child {
+  padding-bottom: 4px;
+}
+
+.modal-scroll-area .form-section h3 {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.modal-scroll-area .form-grid {
+  gap: 11px 12px;
+}
+
+.modal-scroll-area .field {
+  gap: 5px;
+}
+
+.modal-scroll-area .field input,
+.modal-scroll-area .field select {
+  min-height: 39px;
+  padding: 7px 10px;
+}
+
+.modal-scroll-area .notes-section {
+  padding-top: 12px !important;
+  margin-top: 4px;
+}
+
+.modal-scroll-area .notes-button {
+  min-height: 52px;
+  padding: 8px 12px;
+}
+
+/* Footer sólido anclado abajo: nunca flota ni deja pasar texto por debajo */
+.modal-sticky-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 13px 22px;
+  border-top: 1px solid #e7ede4;
+  background: #ffffff;
+  z-index: 2;
+}
+
+@media (max-width: 600px) {
+  .measurement-modal,
+  .study-modal {
+    max-height: 95dvh;
+    border-radius: 20px 20px 0 0;
+  }
+
   .measurement-modal > .panel-heading,
   .study-modal .education-header {
-    padding-right: 13px;
-    padding-left: 13px;
+    padding: 14px 16px 12px;
   }
 
-  .measurement-modal > form,
-  .study-modal-body {
-    padding-right: 13px;
-    padding-left: 13px;
+  .modal-scroll-area {
+    padding: 14px 16px 18px;
   }
 
-  .measurement-modal .form-grid,
-  .study-modal-body .form-grid {
-    gap: 10px 7px;
+  .modal-sticky-footer {
+    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
   }
 
-  .measurement-modal .form-actions,
-  .study-modal-body .form-actions {
-    margin-right: -13px;
-    margin-left: -13px;
-    padding-right: 13px;
-    padding-left: 13px;
+  .modal-sticky-footer .button {
+    flex: 1;
+    width: auto;
   }
 }
-

@@ -23,8 +23,8 @@ import {
   InBodyStudyWrite,
   MeasurementMetricOption,
   PieSlice
-} from '../../core/models/body-measurement.model';
-import { BodyMeasurementService } from '../../core/services/body-measurement.service';
+} from '@core/models/body-measurement.model';
+import { BodyMeasurementService } from '@core/services/body-measurement.service';
 
 type MeasurementForm = FormGroup<{
   measured_on: FormControl<string>;
@@ -62,6 +62,7 @@ export class BodyMeasurements implements OnInit {
   errorMessage = '';
   successMessage = '';
   formVisible = false;
+  formMode: 'weight' | 'measurements' = 'weight';
   editingId: string | null = null;
   searchText = '';
   period: '3m' | '6m' | '1y' | 'all' = '6m';
@@ -89,6 +90,72 @@ export class BodyMeasurements implements OnInit {
       this.selectedChartDate = null;
       this.cdr.markForCheck();
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.showNotesModal) {
+      this.closeNotesModal();
+      return;
+    }
+    if (this.showGuideImages) {
+      this.closeGuide();
+      return;
+    }
+    if (this.formVisible) {
+      this.cancelForm();
+      return;
+    }
+    if (this.showInBodyModal) {
+      this.closeInBodyModal();
+      return;
+    }
+    if (this.showAntroModal) {
+      this.closeAntroModal();
+    }
+  }
+
+  private readonly circumferenceKeys: BodyMeasurementMetric[] = [
+    'body_fat_pct',
+    'neck_cm',
+    'shoulders_cm',
+    'chest_cm',
+    'arm_relaxed_cm',
+    'arm_flexed_cm',
+    'waist_cm',
+    'hip_cm',
+    'thigh_cm',
+    'calf_cm'
+  ];
+
+  hasCircumferences(item: BodyMeasurement): boolean {
+    return this.circumferenceKeys.some(key => this.metricValue(item, key) !== null);
+  }
+
+  get currentWeekWeightCount(): number {
+    const todayStr = this.today();
+    return this.measurements.filter(
+      item => this.sameWeek(item.measured_on, todayStr) && this.metricValue(item, 'weight_kg') !== null
+    ).length;
+  }
+
+  get currentWeekHasMeasurements(): boolean {
+    const todayStr = this.today();
+    return this.measurements.some(
+      item => this.sameWeek(item.measured_on, todayStr) && this.hasCircumferences(item)
+    );
+  }
+
+  get isCurrentWeekWeightFull(): boolean {
+    return this.currentWeekWeightCount >= 3;
+  }
+
+  get submitButtonLabel(): string {
+    if (this.saving) return 'Guardando...';
+    if (this.formMode === 'weight') {
+      return this.editingId ? 'Guardar cambios' : 'Guardar pesaje';
+    }
+    return this.editingId ? 'Guardar cambios' : 'Guardar medidas';
   }
 
   get chartLayout() {
@@ -253,9 +320,36 @@ export class BodyMeasurements implements OnInit {
       });
   }
 
-  openNewForm(): void {
+  openWeightForm(): void {
     this.closeNotesModal();
     this.editingId = null;
+    this.formMode = 'weight';
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.form.reset({
+      measured_on: this.today(),
+      weight_kg: null,
+      body_fat_pct: null,
+      neck_cm: null,
+      shoulders_cm: null,
+      chest_cm: null,
+      arm_relaxed_cm: null,
+      arm_flexed_cm: null,
+      waist_cm: null,
+      hip_cm: null,
+      thigh_cm: null,
+      calf_cm: null,
+      notes: ''
+    });
+
+    this.formVisible = true;
+  }
+
+  openMeasurementsForm(): void {
+    this.closeNotesModal();
+    this.editingId = null;
+    this.formMode = 'measurements';
     this.successMessage = '';
     this.errorMessage = '';
 
@@ -347,6 +441,7 @@ export class BodyMeasurements implements OnInit {
   editMeasurement(item: BodyMeasurement): void {
     this.closeNotesModal();
     this.editingId = item.id;
+    this.formMode = this.hasCircumferences(item) ? 'measurements' : 'weight';
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -376,6 +471,8 @@ export class BodyMeasurements implements OnInit {
   }
 
   saveMeasurement(): void {
+    if (this.saving) return;
+
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -387,39 +484,94 @@ export class BodyMeasurements implements OnInit {
 
     const raw = this.form.getRawValue();
 
-    // La fecha determina tanto el registro como el mes al que pertenece.
-    const conflict = this.measurements.find(item =>
-      item.id !== this.editingId && this.sameWeek(item.measured_on, raw.measured_on)
-    );
-
-    if (conflict) {
-      this.errorMessage =
-        `Ya existe una medición esa semana (${this.formatDate(conflict.measured_on)}). ` +
-        'Editá ese registro o elegí otra semana.';
+    if (this.formMode === 'weight' && (raw.weight_kg === null || raw.weight_kg === undefined)) {
+      this.errorMessage = 'Ingresá tu peso corporal antes de guardar.';
       return;
     }
 
+    const sendsCircumferences = this.circumferenceKeys.some(
+      key => raw[key] !== null && raw[key] !== undefined
+    );
+
+    if (this.formMode === 'measurements' && !sendsCircumferences) {
+      this.errorMessage = 'Completá al menos una medida corporal o porcentaje de grasa.';
+      return;
+    }
+
+    const sameDateRow = this.measurements.find(item => item.measured_on === raw.measured_on);
+
+    // Si está registrando peso y ya existe un pesaje en esa fecha (y no lo está editando), avisamos y frenamos
+    if (
+      this.formMode === 'weight' &&
+      !this.editingId &&
+      sameDateRow &&
+      this.metricValue(sameDateRow, 'weight_kg') !== null
+    ) {
+      this.errorMessage =
+        `Ya registraste un pesaje para el ${this.formatDate(raw.measured_on)}. ` +
+        'Para mejorar la precisión del TDEE observado, registrá hasta 3 pesajes en días distintos de la semana.';
+      this.formVisible = false;
+      return;
+    }
+
+    const targetId = this.editingId ?? sameDateRow?.id ?? null;
+
+    // Regla A: Máximo 1 registro con medidas corporales por semana
+    if (sendsCircumferences) {
+      const weekMeasurementConflict = this.measurements.find(item =>
+        item.id !== targetId &&
+        this.sameWeek(item.measured_on, raw.measured_on) &&
+        this.hasCircumferences(item)
+      );
+
+      if (weekMeasurementConflict) {
+        this.errorMessage =
+          `Ya registraste medidas corporales esa semana (${this.formatDate(weekMeasurementConflict.measured_on)}). ` +
+          'Solo se permite 1 toma de medidas por semana.';
+        this.formVisible = false;
+        return;
+      }
+    }
+
+    // Regla B: Máximo 3 registros de peso por semana
+    if (raw.weight_kg !== null && raw.weight_kg !== undefined) {
+      const weekWeights = this.measurements.filter(item =>
+        item.id !== targetId &&
+        this.sameWeek(item.measured_on, raw.measured_on) &&
+        this.metricValue(item, 'weight_kg') !== null
+      );
+
+      if (weekWeights.length >= 3) {
+        this.errorMessage =
+          'Ya alcanzaste el máximo de 3 pesajes en esa semana. ' +
+          'Podés editar uno existente o registrar en otra semana.';
+        this.formVisible = false;
+        return;
+      }
+    }
+
+    // Si fusionamos con un registro existente del mismo día (ej. peso + medidas), conservamos lo que ya tenía cargado
     const payload: BodyMeasurementWrite = {
       measured_on: raw.measured_on,
-      weight_kg: raw.weight_kg,
-      body_fat_pct: raw.body_fat_pct,
-      neck_cm: raw.neck_cm,
-      shoulders_cm: raw.shoulders_cm,
-      chest_cm: raw.chest_cm,
-      arm_relaxed_cm: raw.arm_relaxed_cm,
-      arm_flexed_cm: raw.arm_flexed_cm,
-      waist_cm: raw.waist_cm,
-      hip_cm: raw.hip_cm,
-      thigh_cm: raw.thigh_cm,
-      calf_cm: raw.calf_cm,
-      notes: raw.notes.trim() || null
+      weight_kg: raw.weight_kg ?? sameDateRow?.weight_kg ?? null,
+      body_fat_pct: raw.body_fat_pct ?? sameDateRow?.body_fat_pct ?? null,
+      neck_cm: raw.neck_cm ?? sameDateRow?.neck_cm ?? null,
+      shoulders_cm: raw.shoulders_cm ?? sameDateRow?.shoulders_cm ?? null,
+      chest_cm: raw.chest_cm ?? sameDateRow?.chest_cm ?? null,
+      arm_relaxed_cm: raw.arm_relaxed_cm ?? sameDateRow?.arm_relaxed_cm ?? null,
+      arm_flexed_cm: raw.arm_flexed_cm ?? sameDateRow?.arm_flexed_cm ?? null,
+      waist_cm: raw.waist_cm ?? sameDateRow?.waist_cm ?? null,
+      hip_cm: raw.hip_cm ?? sameDateRow?.hip_cm ?? null,
+      thigh_cm: raw.thigh_cm ?? sameDateRow?.thigh_cm ?? null,
+      calf_cm: raw.calf_cm ?? sameDateRow?.calf_cm ?? null,
+      notes: raw.notes.trim() || sameDateRow?.notes || null
     };
 
-    const wasEditing = !!this.editingId;
+    const wasEditing = !!targetId;
     this.saving = true;
 
-    const request$ = this.editingId
-      ? this.service.updateMeasurement(this.editingId, payload)
+    const request$ = targetId
+      ? this.service.updateMeasurement(targetId, payload)
       : this.service.createMeasurement(payload);
 
     request$
@@ -441,19 +593,13 @@ export class BodyMeasurements implements OnInit {
           this.closeNotesModal();
           this.formVisible = false;
           this.editingId = null;
-          this.successMessage = wasEditing
-            ? 'Medición actualizada correctamente.'
-            : 'Medición guardada correctamente.';
+          this.successMessage = this.formMode === 'weight'
+            ? (wasEditing ? 'Pesaje actualizado correctamente.' : 'Pesaje registrado correctamente.')
+            : (wasEditing ? 'Medidas corporales actualizadas.' : 'Medidas corporales guardadas.');
         },
         error: (error: unknown) => {
-          const message = this.readError(error, 'No se pudo guardar la medición.');
-
-          this.errorMessage =
-            message.includes('duplicate key') ||
-            message.includes('unique constraint') ||
-            message.includes('body_measurements_user_id_measured_on_key')
-              ? 'Ya existe una medición para esa fecha. Abrila desde el historial para editarla.'
-              : message;
+          this.formVisible = false;
+          this.errorMessage = this.readError(error, 'No se pudo guardar el registro.');
         }
       });
   }
