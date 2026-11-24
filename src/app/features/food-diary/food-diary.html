@@ -3,7 +3,7 @@
         <div class="header-title-row">
             <h1>Registro diario</h1>
             <!-- Botón de ayuda visible SOLO en Mobile -->
-            <button type="button" class="help-icon-mobile" ari-label="Cómo funciona"
+            <button type="button" class="help-icon-mobile" aria-label="Cómo funciona"
                 (click)="showHelpModal.set(true)">?</button>
             <!-- Botón de ayuda visible SOLO en PC -->
             <button type="button" class="help-btn-desktop" (click)="showHelpModal.set(true)">¿Cómo funciona?</button>
@@ -18,11 +18,10 @@
     </div>
     } @else if (diary.session(); as session) {
 
-
     <div class="diary-layout">
         <main class="main-column">
 
-            <!-- ALIMENTOS -->
+            <!-- 01 · ALIMENTOS -->
             <section class="panel">
                 <div class="panel-heading">
                     <div>
@@ -31,46 +30,70 @@
                     </div>
                 </div>
 
-                <!-- 4 BOTONES PRINCIPALES AFUERA -->
-                <!-- ACCESOS PRINCIPALES A ALIMENTOS Y RECETAS -->
                 <div class="recipe-create-area">
                     <p class="hint">
                         Organizá tus registros, creá recetas o consultá tus alimentos personalizados.
                     </p>
 
-                    <div class="recipe-actions main-four-buttons">
+                    <div class="split-buttons-row">
+                        <!-- SPLIT BUTTON 1: CREAR -->
+                        <div class="split-btn-group">
+                            <div class="split-btn split-btn-primary">
+                                <button type="button" class="split-btn-main"
+                                    (click)="openRecipeModal(); closeActionMenus()" [disabled]="diary.loading()">
+                                    <span aria-hidden="true">＋</span>
+                                    Crear receta
+                                </button>
 
-                        <!-- Crear receta -->
-                        <button type="button" class="recipe-create-button" (click)="openRecipeModal()"
-                            [disabled]="diary.loading()">
-                            <span aria-hidden="true">＋</span>
-                            Crear receta
-                        </button>
+                                <button type="button" class="split-btn-toggle" aria-label="Más opciones de creación"
+                                    [attr.aria-expanded]="openActionMenu() === 'create'"
+                                    (click)="toggleActionMenu('create', $event)" [disabled]="diary.loading()">
+                                    <span class="chevron" [class.open]="openActionMenu() === 'create'"
+                                        aria-hidden="true">▾</span>
+                                </button>
+                            </div>
 
-                        <!-- Consultar recetas -->
-                        <button type="button" class="secondary-button recipe-secondary-button" (click)="openMyRecipes()"
-                            [disabled]="diary.loading()">
-                            Ver mis recetas
-                        </button>
+                            @if (openActionMenu() === 'create') {
+                            <div class="split-dropdown" role="menu" (click)="$event.stopPropagation()">
+                                <button type="button" class="split-dropdown-item" role="menuitem"
+                                    (click)="openLabelModal(); closeActionMenus()">
+                                    <span aria-hidden="true">＋</span>
+                                    Nuevo alimento
+                                </button>
+                            </div>
+                            }
+                        </div>
 
-                        <!-- Crear alimento personalizado -->
-                        <button type="button" class="recipe-create-button" (click)="openLabelModal()"
-                            [disabled]="diary.loading()">
-                            + Nuevo alimento
-                        </button>
+                        <!-- SPLIT BUTTON 2: CONSULTAR -->
+                        <div class="split-btn-group">
+                            <div class="split-btn split-btn-secondary">
+                                <button type="button" class="split-btn-main"
+                                    (click)="openMyRecipes(); closeActionMenus()" [disabled]="diary.loading()">
+                                    Ver mis recetas
+                                </button>
 
-                        <!-- Consultar alimentos personalizados -->
-                        <button type="button" class="secondary-button recipe-secondary-button"
-                            (click)="openMyCustomFoods()" [disabled]="diary.loading()">
-                            Ver mis etiquetas
-                        </button>
+                                <button type="button" class="split-btn-toggle" aria-label="Más opciones de consulta"
+                                    [attr.aria-expanded]="openActionMenu() === 'view'"
+                                    (click)="toggleActionMenu('view', $event)" [disabled]="diary.loading()">
+                                    <span class="chevron" [class.open]="openActionMenu() === 'view'"
+                                        aria-hidden="true">▾</span>
+                                </button>
+                            </div>
 
-                        <!-- Historial -->
-                        <button type="button" class="secondary-button recipe-secondary-button"
-                            (click)="openHistoryModal()" [disabled]="diary.loading()">
-                            Ver tu historial
-                        </button>
-
+                            @if (openActionMenu() === 'view') {
+                            <div class="split-dropdown split-dropdown-right" role="menu"
+                                (click)="$event.stopPropagation()">
+                                <button type="button" class="split-dropdown-item" role="menuitem"
+                                    (click)="openMyCustomFoods(); closeActionMenus()">
+                                    Ver mis etiquetas
+                                </button>
+                                <button type="button" class="split-dropdown-item" role="menuitem"
+                                    (click)="openHistoryModal(); closeActionMenus()">
+                                    Ver tu historial
+                                </button>
+                            </div>
+                            }
+                        </div>
                     </div>
                 </div>
 
@@ -196,7 +219,7 @@
                 }
             </section>
 
-            <!-- GRUPOS DE COMIDAS -->
+            <!-- 02 · GRUPOS DE COMIDAS -->
             <section class="panel">
                 <div class="panel-heading">
                     <div>
@@ -208,19 +231,15 @@
                 <div class="group-form">
                     <div class="form-field">
                         <label for="group-type">Tipo de comida</label>
-                        <select id="group-type" [ngModel]="groupType()" (ngModelChange)="onGroupTypeChange($event)">
+                        <select id="group-type" [ngModel]="selectedMealOption()"
+                            (ngModelChange)="onMealOptionChange($event)">
                             <option value="breakfast">Desayuno</option>
                             <option value="lunch">Almuerzo</option>
-                            <option value="snack">Merienda / colación</option>
+                            <option value="merienda">Merienda</option>
+                            <option value="colacion">Colación</option>
                             <option value="dinner">Cena</option>
                             <option value="other">Otra comida</option>
                         </select>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="group-label">Nombre del grupo</label>
-                        <input id="group-label" type="text" maxlength="60" placeholder="Ej.: Merienda post-entreno"
-                            [ngModel]="groupLabel()" (ngModelChange)="groupLabel.set($event)" />
                     </div>
 
                     <button type="button" class="secondary-button" (click)="createGroup()"
@@ -242,74 +261,91 @@
 
                 <div class="group-list">
                     @for (group of diary.groups(); track group.id) {
-                    <article class="meal-card">
-                        <header class="meal-card-header">
-                            <div>
-                                <span class="meal-order">COMIDA {{ group.group_order }}</span>
-                                <h3>{{ group.label }}</h3>
-                            </div>
+                    <article class="meal-card" [class.meal-card-collapsed]="!isGroupExpanded(group)">
+                        <header class="meal-card-header" [class.collapsible]="group.status === 'closed'"
+                            (click)="toggleGroupCollapse(group)">
+                            <div class="meal-card-top">
+                                <div class="meal-card-title-group">
+                                    <h3>{{ group.label }}</h3>
 
-                            <span class="group-status" [class.group-status-open]="group.status === 'open'">
-                                {{ group.status === 'open' ? 'En curso' : 'Finalizado' }}
-                            </span>
+                                    <div class="group-actions" (click)="$event.stopPropagation()">
+                                        <button type="button" class="text-button" (click)="openEditGroup(group)"
+                                            [disabled]="groupActionBusy() || diary.loading()"
+                                            [attr.aria-label]="'Editar grupo ' + group.label">
+                                            Editar
+                                        </button>
+
+                                        <button type="button" class="text-button delete-group-button"
+                                            (click)="requestDeleteGroup(group)"
+                                            [disabled]="groupActionBusy() || diary.loading()"
+                                            [attr.aria-label]="'Eliminar grupo ' + group.label">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="meal-status-group">
+                                    <span class="group-status" [class.group-status-open]="group.status === 'open'">
+                                        {{ group.status === 'open' ? 'En curso' : 'Finalizado' }}
+                                    </span>
+
+                                    @if (group.status === 'closed') {
+                                    <button type="button" class="collapse-toggle-btn"
+                                        [attr.aria-expanded]="isGroupExpanded(group)"
+                                        [attr.aria-label]="(isGroupExpanded(group) ? 'Contraer ' : 'Desplegar ') + group.label"
+                                        (click)="toggleGroupCollapse(group); $event.stopPropagation()">
+                                        <span class="chevron" [class.open]="isGroupExpanded(group)"
+                                            aria-hidden="true">▾</span>
+                                    </button>
+                                    }
+                                </div>
+                            </div>
                         </header>
 
-                        <!-- ACCIONES DEL GRUPO -->
-                        <div class="group-actions">
-                            <button type="button" class="text-button" (click)="openEditGroup(group)"
-                                [disabled]="groupActionBusy() || diary.loading()"
-                                [attr.aria-label]="'Editar grupo ' + group.label">
-                                Editar
-                            </button>
-
-                            <button type="button" class="text-button delete-group-button"
-                                (click)="requestDeleteGroup(group)" [disabled]="groupActionBusy() || diary.loading()"
-                                [attr.aria-label]="'Eliminar grupo ' + group.label">
-                                Eliminar
-                            </button>
-                        </div>
-
+                        @if (isGroupExpanded(group)) {
                         @if (entriesForGroup(group.id).length === 0) {
                         <p class="empty-group">Todavía no agregaste alimentos.</p>
                         } @else {
                         <div class="entry-list">
                             @for (entry of entriesForGroup(group.id); track entry.id) {
                             <div class="entry-row">
-                                <div class="entry-main">
-                                    <strong>{{ entry.name }}</strong>
-                                    <small>{{ entry.quantity_g | number:'1.0-1' }} g</small>
+                                <strong class="entry-name">{{ entry.name }}</strong>
 
-                                    <div class="entry-actions">
-                                        <button type="button" class="text-button" (click)="openEditEntry(entry)"
-                                            [disabled]="diary.loading() || editSaving() || groupActionBusy()"
-                                            [attr.aria-label]="'Editar ' + entry.name">
-                                            Editar
-                                        </button>
-
-                                        <button type="button" class="text-button delete-group-button"
-                                            (click)="removeEntry(entry)"
-                                            [disabled]="diary.loading() || editSaving() || groupActionBusy()"
-                                            [attr.aria-label]="'Eliminar ' + entry.name">
-                                            Eliminar
-                                        </button>
-                                    </div>
+                                <div class="entry-meta-line">
+                                    <small class="entry-grams">{{ entry.quantity_g | number:'1.0-1' }} g</small>
+                                    <strong class="entry-kcal">{{ entry.kcal | number:'1.0-0' }} kcal</strong>
+                                    <small class="entry-macros">
+                                        <span class="macro-p">P {{ entry.protein_g | number:'1.0-1' }}</span>
+                                        <span class="macro-sep">·</span>
+                                        <span class="macro-c">C {{ entry.carbs_g | number:'1.0-1' }}</span>
+                                        <span class="macro-sep">·</span>
+                                        <span class="macro-g">G {{ entry.fat_g | number:'1.0-1' }}</span>
+                                        <span class="macro-sep">·</span>
+                                        <span class="macro-fib">Fib {{ entry.fiber_g | number:'1.0-1' }}</span>
+                                    </small>
                                 </div>
 
-                                <div class="entry-nutrients">
-                                    <strong>{{ entry.kcal | number:'1.0-0' }} kcal</strong>
-                                    <small>
-                                        P {{ entry.protein_g | number:'1.0-1' }} ·
-                                        C {{ entry.carbs_g | number:'1.0-1' }} ·
-                                        G {{ entry.fat_g | number:'1.0-1' }} ·
-                                        Fib {{ entry.fiber_g | number:'1.0-1' }}
-                                    </small>
+                                <div class="entry-actions">
+                                    <button type="button" class="text-button" (click)="openEditEntry(entry)"
+                                        [disabled]="diary.loading() || editSaving() || groupActionBusy()"
+                                        [attr.aria-label]="'Editar ' + entry.name">
+                                        Editar
+                                    </button>
+
+                                    <button type="button" class="text-button delete-group-button"
+                                        (click)="removeEntry(entry)"
+                                        [disabled]="diary.loading() || editSaving() || groupActionBusy()"
+                                        [attr.aria-label]="'Eliminar ' + entry.name">
+                                        Eliminar
+                                    </button>
                                 </div>
                             </div>
                             }
                         </div>
                         }
+                        }
 
-                        <div class="meal-totals">
+                        <div class="meal-totals" [class.meal-totals-compact]="!isGroupExpanded(group)">
                             <span>Subtotal</span>
                             <strong>{{ formatNumber(totalsForGroup(group.id).kcal) }} kcal</strong>
                             <small>
@@ -332,23 +368,20 @@
             </section>
         </main>
 
-        <!-- RESUMEN DEL DÍA -->
+        <!-- 03 · RESUMEN DEL DÍA -->
         <aside class="summary-panel">
             <span class="section-kicker">03 · TU DÍA</span>
             <h2>Totales acumulados</h2>
 
             @if (macroProgress(); as progress) {
-            <!-- VISTA CON OBJETIVO -->
             <p class="summary-intro">
                 Progreso respecto a tu perfil metabólico.
             </p>
 
             <div class="daily-calories daily-calories-progress">
-
                 <div class="calorie-header">
                     <div class="values">
-                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max)
-                            }}</strong>
+                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max) }}</strong>
                         <small>kcal</small>
                     </div>
                 </div>
@@ -358,60 +391,52 @@
             </div>
 
             <div class="daily-macros">
-                <!-- PROTEÍNAS -->
                 <div class="macro-progress-row">
                     <div class="macro-progress-header">
                         <div class="macro-label">
                             <span class="macro-dot protein"></span>
                             <span>Proteínas</span>
                         </div>
-                        <strong>{{ formatNumber(progress.protein.current) }} / {{ formatNumber(progress.protein.max) }}
-                            g</strong>
+                        <strong>{{ formatNumber(progress.protein.current) }} / {{ formatNumber(progress.protein.max) }} g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill protein" [style.width.%]="progress.protein.pct"></div>
                     </div>
                 </div>
 
-                <!-- CARBOHIDRATOS -->
                 <div class="macro-progress-row">
                     <div class="macro-progress-header">
                         <div class="macro-label">
                             <span class="macro-dot carbs"></span>
                             <span>Carbohidratos</span>
                         </div>
-                        <strong>{{ formatNumber(progress.carbs.current) }} / {{ formatNumber(progress.carbs.max) }}
-                            g</strong>
+                        <strong>{{ formatNumber(progress.carbs.current) }} / {{ formatNumber(progress.carbs.max) }} g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill carbs" [style.width.%]="progress.carbs.pct"></div>
                     </div>
                 </div>
 
-                <!-- GRASAS -->
                 <div class="macro-progress-row">
                     <div class="macro-progress-header">
                         <div class="macro-label">
                             <span class="macro-dot fat"></span>
                             <span>Grasas</span>
                         </div>
-                        <strong>{{ formatNumber(progress.fat.current) }} / {{ formatNumber(progress.fat.max) }}
-                            g</strong>
+                        <strong>{{ formatNumber(progress.fat.current) }} / {{ formatNumber(progress.fat.max) }} g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill fat" [style.width.%]="progress.fat.pct"></div>
                     </div>
                 </div>
 
-                <!-- FIBRA -->
                 <div class="macro-progress-row">
                     <div class="macro-progress-header">
                         <div class="macro-label">
                             <span class="macro-dot fiber"></span>
                             <span>Fibra</span>
                         </div>
-                        <strong>{{ formatNumber(progress.fiber.current) }} / {{ formatNumber(progress.fiber.max) }}
-                            g</strong>
+                        <strong>{{ formatNumber(progress.fiber.current) }} / {{ formatNumber(progress.fiber.max) }} g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill fiber" [style.width.%]="progress.fiber.pct"></div>
@@ -419,7 +444,6 @@
                 </div>
             </div>
             } @else {
-            <!-- VISTA ORIGINAL SIN OBJETIVO -->
             <p class="summary-intro">
                 Suma de los alimentos registrados. <a routerLink="/profile"
                     style="color: #32764b; font-weight: 600;">Configurá tu objetivo</a> para ver el progreso.
@@ -458,38 +482,33 @@
             <div class="summary-footnote">
                 Los nutrientes se estiman a partir de la información del alimento y la cantidad consumida.
             </div>
-            <!-- ==============================================
-                 NUEVO: ASISTENTE INTELIGENTE GEMINI
-                 ============================================== -->
-            <div class="ai-assistant-container">
 
+            <!-- ASISTENTE INTELIGENTE GEMINI -->
+            <div class="ai-assistant-container">
                 <button type="button" class="ai-assistant-button" (click)="askAI()"
                     [disabled]="isAILoading() || !macroProgress()">
-
                     @if (isAILoading()) {
                     <span class="ai-spinner" aria-hidden="true">↻</span> Analizando historial...
                     } @else {
-                    <!-- SVG Minimalista de Cubiertos -->
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 4px;">
-              <path d="M6 13.87A4 4 0 0 1 7.41 6a5.1 5.1 0 0 1 9.18 0A4 4 0 0 1 18 13.87V21H6Z"></path>
-              <line x1="6" y1="17" x2="18" y2="17"></line>
-            </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true" style="margin-right: 4px;">
+                        <path d="M6 13.87A4 4 0 0 1 7.41 6a5.1 5.1 0 0 1 9.18 0A4 4 0 0 1 18 13.87V21H6Z"></path>
+                        <line x1="6" y1="17" x2="18" y2="17"></line>
+                    </svg>
                     ¿Qué como para completar el día?
                     }
                 </button>
 
-                <!-- Error de IA -->
                 @if (aiError()) {
                 <small class="field-error" style="display: block; margin-top: 8px; text-align: center;">
                     {{ aiError() }}
                 </small>
                 }
 
-                <!-- Respuesta de Gemini -->
                 @if (aiRecommendation(); as rec) {
                 <div class="ai-response">
                     <h4 class="ai-response-title">
-                        <!-- SVG de Campana de Chef Minimalista -->
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="#32764b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
                             style="margin-right: 2px;">
@@ -504,7 +523,7 @@
                 </div>
                 }
             </div>
-            <!-- ============================================== -->
+
             @if (diary.session()) {
             <button type="button" class="primary-button close-day-button" (click)="finishDay()"
                 [disabled]="diary.loading() || groupActionBusy() || closingDay()">
@@ -547,24 +566,22 @@
 
     <!-- MODAL: EDITAR GRUPO -->
     @if (editingGroup(); as group) {
-    <div class="modal-backdrop">
-        <section class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="edit-group-title">
+    <div class="modal-backdrop" (click)="cancelEditGroup()">
+        <section class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="edit-group-title"
+            (click)="$event.stopPropagation()">
             <h2 id="edit-group-title">Editar grupo de comida</h2>
-            <p>Podés cambiar el nombre y el tipo sin modificar sus alimentos.</p>
+            <p>Podés cambiar el tipo de comida sin modificar sus alimentos.</p>
 
             <form (ngSubmit)="saveGroupEdit()">
-                <label for="edit-group-label">Nombre del grupo</label>
-                <input id="edit-group-label" name="editGroupLabel" [ngModel]="editGroupLabel()"
-                    (ngModelChange)="editGroupLabel.set($event)" maxlength="80" required />
-
                 <label for="edit-group-type">Tipo de comida</label>
-                <select id="edit-group-type" name="editGroupType" [ngModel]="editGroupType()"
-                    (ngModelChange)="editGroupType.set($event)">
+                <select id="edit-group-type" name="editGroupType" [ngModel]="editSelectedMealOption()"
+                    (ngModelChange)="onEditMealOptionChange($event)" [disabled]="groupActionBusy()">
                     <option value="breakfast">Desayuno</option>
                     <option value="lunch">Almuerzo</option>
-                    <option value="snack">Merienda</option>
+                    <option value="merienda">Merienda</option>
+                    <option value="colacion">Colación</option>
                     <option value="dinner">Cena</option>
-                    <option value="other">Otro</option>
+                    <option value="other">Otra comida</option>
                 </select>
 
                 <div class="modal-actions">
@@ -716,11 +733,8 @@
                         Cancelar
                     </button>
 
-                    <button type="submit" class="primary-button" [disabled]="
-                                editSaving() ||
-                                !editSelectedFood() ||
-                                !editNutrientPreview()
-                            ">
+                    <button type="submit" class="primary-button"
+                        [disabled]="editSaving() || !editSelectedFood() || !editNutrientPreview()">
                         {{ editSaving() ? 'Guardando...' : 'Guardar cambios' }}
                     </button>
                 </div>
@@ -794,7 +808,7 @@
     </div>
     }
 
-    <!-- MODAL: CREAR RECETA PROPIA -->
+    <!-- MODAL: CREAR / EDITAR RECETA PROPIA -->
     @if (showRecipeModal()) {
     <app-recipe-creator-modal [editFoodId]="editingRecipeId()" (close)="showRecipeModal.set(false)"
         (created)="onRecipeCreated($event)">
@@ -965,7 +979,7 @@
     </div>
     }
 
-    <!-- MODAL: VER TU HISTORIAL / RANKING CON FILTROS Y SCROLL -->
+    <!-- MODAL: VER TU HISTORIAL / RANKING -->
     @if (showHistoryModal()) {
     <div class="modal-backdrop" (click)="showHistoryModal.set(false)">
         <section class="diary-modal history-modal-container" role="dialog" aria-modal="true"
@@ -986,21 +1000,19 @@
                 Visualizá las comidas que más consumiste ordenadas por frecuencia o cantidad de gramos.
             </p>
 
-            <!-- Filtros interactivos -->
             <div class="history-filters" style="display: flex; gap: 8px; margin-bottom: 15px;">
-                <button type="button" class="recipe-tabs button" [class.active]="historyFilter() === 'count'"
+                <button type="button" [class.active]="historyFilter() === 'count'"
                     (click)="historyFilter.set('count')"
                     style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #d4e4d0; background: #f0f7ec; color: #32764b; font-weight: 750; font-size: 11px;">
                     Por cantidad de veces
                 </button>
-                <button type="button" class="recipe-tabs button" [class.active]="historyFilter() === 'grams'"
+                <button type="button" [class.active]="historyFilter() === 'grams'"
                     (click)="historyFilter.set('grams')"
                     style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #d4e4d0; background: #f0f7ec; color: #32764b; font-weight: 750; font-size: 11px;">
                     Por cantidad de gramos
                 </button>
             </div>
 
-            <!-- Contenedor scrolleable con los elementos -->
             <div class="scrollable-history-list"
                 style="max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
                 @if (loadingHistory()) {
@@ -1011,8 +1023,7 @@
                     style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid #dcebd7; border-radius: 12px; background: #fff;">
                     <div>
                         <strong style="font-size: 13px; color: #2b4e35; display: block;">{{ item.name }}</strong>
-                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado'
-                            }}</small>
+                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado' }}</small>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 12px; font-weight: 800; color: #32764b; display: block;">
@@ -1094,29 +1105,16 @@
     }
 
     <!-- MODAL: MIS ETIQUETAS PERSONALIZADAS -->
-    <!-- =====================================================
-     MODAL: MIS ETIQUETAS PERSONALIZADAS
-===================================================== -->
-
     @if (showMyCustomFoodsModal()) {
     <div class="modal-backdrop custom-foods-modal-backdrop" (click)="closeMyCustomFoodsModal()">
         <section class="diary-modal custom-foods-modal" role="dialog" aria-modal="true"
             aria-labelledby="custom-foods-title" (click)="$event.stopPropagation()">
 
-            <!-- ENCABEZADO -->
             <header class="custom-foods-modal-header">
                 <div>
-                    <span class="section-kicker">
-                        MIS ALIMENTOS
-                    </span>
-
-                    <h2 id="custom-foods-title">
-                        Mis etiquetas personalizadas
-                    </h2>
-
-                    <p>
-                        Consultá, editá o eliminá tus etiquetas nutricionales.
-                    </p>
+                    <span class="section-kicker">MIS ALIMENTOS</span>
+                    <h2 id="custom-foods-title">Mis etiquetas personalizadas</h2>
+                    <p>Consultá, editá o eliminá tus etiquetas nutricionales.</p>
                 </div>
 
                 <button type="button" class="delete-entry-close" aria-label="Cerrar"
@@ -1125,122 +1123,74 @@
                 </button>
             </header>
 
-            <!-- ERROR -->
             @if (localError()) {
             <div class="custom-food-error" role="alert">
                 {{ localError() }}
             </div>
             }
 
-            <!-- CARGANDO -->
             @if (loadingMyCustomFoods()) {
-
             <div class="custom-foods-loading">
                 <p>Cargando tus etiquetas personalizadas...</p>
             </div>
-
-            } @else if (this.diary.myCustomFoods().length > 0) {
-
-            <!-- LISTADO -->
+            } @else if (diary.myCustomFoods().length > 0) {
             <div class="custom-foods-list">
-
-                @for (food of this.diary.myCustomFoods(); track food.id) {
-
+                @for (food of diary.myCustomFoods(); track food.id) {
                 <article class="custom-food-card">
-
-                    <!-- =================================
-                                 VISTA NORMAL
-                            ================================== -->
-
                     @if (editingCustomFood()?.id !== food.id) {
-
-                    <!-- NOMBRE Y ACCIONES -->
                     <div class="custom-food-card-heading">
-
                         <div class="custom-food-title">
                             <h3>{{ food.name }}</h3>
-
-                            <p class="custom-food-subtitle">
-                                Información nutricional
-                            </p>
+                            <p class="custom-food-subtitle">Información nutricional</p>
                         </div>
 
                         <div class="custom-food-heading-actions">
-
                             <button type="button" class="custom-food-icon-button edit" aria-label="Editar etiqueta"
                                 title="Editar" (click)="beginEditCustomFood(food)" [disabled]="customFoodActionBusy()">
-                                ✎ </button>
+                                ✎
+                            </button>
 
                             <button type="button" class="custom-food-icon-button delete" aria-label="Eliminar etiqueta"
                                 title="Eliminar" (click)="requestDeleteCustomFood(food)"
                                 [disabled]="customFoodActionBusy()">
-                                🗑 </button>
-
+                                🗑
+                            </button>
                         </div>
                     </div>
 
-                    <!-- CALORÍAS -->
                     <div class="custom-food-kcal-row">
-                        <strong class="custom-food-kcal">
-                            {{ food.kcal_100 }} kcal
-                        </strong>
-
-                        <span class="custom-food-kcal-unit">
-                            por cada 100 g
-                        </span>
+                        <strong class="custom-food-kcal">{{ food.kcal_100 }} kcal</strong>
+                        <span class="custom-food-kcal-unit">por cada 100 g</span>
                     </div>
 
-                    <!-- MACRONUTRIENTES -->
                     <div class="custom-food-macros">
-
                         <div>
-                            <strong>
-                                {{ food.protein_100 }} g
-                            </strong>
+                            <strong>{{ food.protein_100 }} g</strong>
                             <span>Proteínas</span>
                         </div>
-
                         <div>
-                            <strong>
-                                {{ food.carbs_100 }} g
-                            </strong>
+                            <strong>{{ food.carbs_100 }} g</strong>
                             <span>Carbohidratos</span>
                         </div>
-
                         <div>
-                            <strong>
-                                {{ food.fat_100 }} g
-                            </strong>
+                            <strong>{{ food.fat_100 }} g</strong>
                             <span>Grasas</span>
                         </div>
-
                         <div>
-                            <strong>
-                                {{ food.fiber_100 }} g
-                            </strong>
+                            <strong>{{ food.fiber_100 }} g</strong>
                             <span>Fibra</span>
                         </div>
-
                     </div>
 
-                    <!-- CONFIRMACIÓN DE ELIMINACIÓN -->
                     @if (deletingCustomFood()?.id === food.id) {
-
                     <div class="custom-food-delete-confirm">
-
-                        <p>
-                            ¿Querés eliminar
-                            <strong>{{ food.name }}</strong>?
-                        </p>
-
+                        <p>¿Querés eliminar <strong>{{ food.name }}</strong>?</p>
                         <span>
-                            Dejará de aparecer entre tus
-                            etiquetas disponibles. Los registros
-                            anteriores del diario se conservarán.
+                            Dejará de aparecer entre tus etiquetas disponibles. Los registros anteriores del diario se
+                            conservarán.
                         </span>
 
                         <div class="custom-food-confirm-actions">
-
                             <button type="button" class="secondary-button" (click)="cancelDeleteCustomFood()"
                                 [disabled]="customFoodActionBusy()">
                                 Cancelar
@@ -1254,33 +1204,20 @@
                                 Sí, eliminar
                                 }
                             </button>
-
                         </div>
                     </div>
                     }
-
                     } @else {
-
-                    <!-- =================================
-                                     FORMULARIO DE EDICIÓN
-                                ================================== -->
-
                     <form class="custom-food-edit-form" (ngSubmit)="saveCustomFoodChanges()">
-
                         <div class="custom-food-edit-heading">
                             <div>
-                                <span class="section-kicker">
-                                    EDITAR ETIQUETA
-                                </span>
-
+                                <span class="section-kicker">EDITAR ETIQUETA</span>
                                 <h3>Modificar alimento</h3>
                             </div>
                         </div>
 
-                        <!-- NOMBRE -->
                         <label>
                             Nombre del alimento
-
                             <input type="text" [ngModel]="editCustomFoodName()"
                                 (ngModelChange)="editCustomFoodName.set($event)" name="editCustomFoodName"
                                 maxlength="100" required />
@@ -1290,12 +1227,9 @@
                             Valores nutricionales por cada 100 gramos.
                         </p>
 
-                        <!-- VALORES NUTRICIONALES -->
                         <div class="custom-food-edit-fields">
-
                             <label>
                                 Calorías (kcal)
-
                                 <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodKcal()"
                                     (ngModelChange)="editCustomFoodKcal.set(toNullableNumber($event))"
                                     name="editCustomFoodKcal" required />
@@ -1303,7 +1237,6 @@
 
                             <label>
                                 Proteínas (g)
-
                                 <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodProtein()"
                                     (ngModelChange)="editCustomFoodProtein.set(toNullableNumber($event))"
                                     name="editCustomFoodProtein" required />
@@ -1311,7 +1244,6 @@
 
                             <label>
                                 Carbohidratos (g)
-
                                 <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodCarbs()"
                                     (ngModelChange)="editCustomFoodCarbs.set(toNullableNumber($event))"
                                     name="editCustomFoodCarbs" required />
@@ -1319,7 +1251,6 @@
 
                             <label>
                                 Grasas (g)
-
                                 <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodFat()"
                                     (ngModelChange)="editCustomFoodFat.set(toNullableNumber($event))"
                                     name="editCustomFoodFat" required />
@@ -1327,17 +1258,13 @@
 
                             <label>
                                 Fibra (g)
-
                                 <input type="number" min="0" step="0.1" [ngModel]="editCustomFoodFiber()"
                                     (ngModelChange)="editCustomFoodFiber.set(toNullableNumber($event))"
                                     name="editCustomFoodFiber" required />
                             </label>
-
                         </div>
 
-                        <!-- ACCIONES DE EDICIÓN -->
                         <div class="custom-food-edit-actions">
-
                             <button type="button" class="secondary-button" (click)="cancelEditCustomFood()"
                                 [disabled]="customFoodActionBusy()">
                                 Cancelar
@@ -1350,40 +1277,25 @@
                                 Guardar cambios
                                 }
                             </button>
-
                         </div>
-
                     </form>
                     }
-
                 </article>
                 }
-
             </div>
-
             } @else {
-
-            <!-- SIN ETIQUETAS -->
             <div class="custom-foods-empty">
-                <p>
-                    Todavía no creaste etiquetas personalizadas.
-                </p>
-
-                <p>
-                    Cuando crees una, aparecerá en este listado.
-                </p>
+                <p>Todavía no creaste etiquetas personalizadas.</p>
+                <p>Cuando crees una, aparecerá en este listado.</p>
             </div>
-
             }
 
-            <!-- PIE DEL MODAL -->
             <footer class="custom-foods-modal-footer">
                 <button type="button" class="secondary-button" (click)="closeMyCustomFoodsModal()"
                     [disabled]="customFoodActionBusy()">
                     Cerrar
                 </button>
             </footer>
-
         </section>
     </div>
     }

@@ -1,3 +1,7 @@
+/* =========================================================
+   BASE Y LAYOUT PRINCIPAL
+   ========================================================= */
+
 :host {
     display: block;
     min-height: calc(100vh - 76px);
@@ -34,8 +38,35 @@ select:focus-visible {
     overflow-wrap: anywhere;
 }
 
+.diary-page button {
+    max-width: 100%;
+    touch-action: manipulation;
+}
+
 .diary-header {
     margin-bottom: 10px;
+}
+
+.header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+}
+
+.header-title-row h1 {
+    margin: 0;
+    color: #24583c;
+    font-size: clamp(22px, 2.5vw, 28px);
+    font-weight: 800;
+}
+
+.diary-header p,
+.summary-intro {
+    margin: 0;
+    color: #78867a;
+    font-size: 13px;
+    line-height: 1.7;
 }
 
 .eyebrow,
@@ -49,19 +80,40 @@ select:focus-visible {
     text-transform: uppercase;
 }
 
-.diary-header h1 {
-    margin: 2px 0;
-    color: #24583c;
-    font-size: clamp(22px, 2.5vw, 28px);
+.help-icon-mobile {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #dcebd7;
+    border-radius: 50%;
+    background: #f0f7ec;
+    color: #32764b;
+    font-size: 13px;
     font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease;
 }
 
-.diary-header p,
-.summary-intro {
-    margin: 0;
-    color: #78867a;
-    font-size: 13px;
-    line-height: 1.7;
+.help-btn-desktop {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid #dcebd7;
+    border-radius: 8px;
+    background: #f0f7ec;
+    color: #32764b;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.help-icon-mobile:hover,
+.help-btn-desktop:hover {
+    background: #e1eedc;
 }
 
 .diary-layout {
@@ -106,6 +158,10 @@ select:focus-visible {
     letter-spacing: -0.3px;
 }
 
+/* =========================================================
+   FORMULARIOS, CONTROLES Y BOTONES BASE
+   ========================================================= */
+
 .panel>label,
 .form-field label,
 .grams-control>label {
@@ -116,18 +172,8 @@ select:focus-visible {
     font-weight: 700;
 }
 
-.search-wrapper {
-    position: relative;
-}
-
-.search-icon {
-    position: absolute;
-    top: 50%;
-    left: 14px;
-    color: #729078;
-    font-size: 24px;
-    transform: translateY(-53%);
-    pointer-events: none;
+.form-field {
+    min-width: 0;
 }
 
 .search-wrapper input,
@@ -144,10 +190,6 @@ select:focus-visible {
     background: #f8faf7;
     color: #2e4535;
     font-size: 13px;
-}
-
-.search-wrapper input {
-    padding-left: 43px;
 }
 
 .search-wrapper input:focus,
@@ -173,6 +215,293 @@ input:disabled {
     overflow-wrap: anywhere;
 }
 
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 15px;
+    border: 1px solid #32764b;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.5;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.primary-button {
+    margin-top: 15px;
+    background: #32764b;
+    color: #fff;
+}
+
+.primary-button:hover:not(:disabled) {
+    border-color: #28643e;
+    background: #28643e;
+}
+
+.secondary-button {
+    border-color: #d4e4d0;
+    background: #f0f7ec;
+    color: #32764b;
+}
+
+.secondary-button:hover:not(:disabled) {
+    border-color: #b9d4b5;
+    background: #e6f2e1;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.diary-page button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.text-button {
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: #32764b;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    min-height: 36px;
+}
+
+.text-button:hover {
+    color: #205b35;
+    text-decoration: underline;
+}
+
+.delete-group-button {
+    color: #b42318;
+}
+
+.notice {
+    margin: 15px 0 0;
+    padding: 12px;
+    border: 1px solid #e5e8d5;
+    border-radius: 10px;
+    background: #fbfaef;
+    color: #7b7047;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.empty-results,
+.empty-state,
+.empty-group {
+    color: #879387;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    margin-top: 17px;
+    padding: 15px;
+    border: 1px dashed #dce5dc;
+    border-radius: 11px;
+    text-align: center;
+}
+
+.empty-group {
+    margin: 10px 0;
+}
+
+/* =========================================================
+   01 · SECCIÓN ALIMENTOS (SPLIT BUTTONS Y BUSCADOR)
+   ========================================================= */
+
+.recipe-create-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.split-buttons-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.split-btn-group {
+    position: relative;
+    min-width: 0;
+}
+
+.split-btn {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 42px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.split-btn-main {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.split-btn-toggle {
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.split-btn-toggle .chevron {
+    display: inline-block;
+    font-size: 13px;
+    transition: transform 160ms ease;
+}
+
+.split-btn-toggle .chevron.open {
+    transform: rotate(180deg);
+}
+
+.split-btn-primary {
+    border: 1px solid rgb(16 185 129 / 35%);
+    background: #064e3b;
+    color: #d1fae5;
+}
+
+.split-btn-primary .split-btn-toggle {
+    border-left: 1px solid rgba(209, 250, 229, 0.22);
+}
+
+.split-btn-primary .split-btn-main:hover:not(:disabled),
+.split-btn-primary .split-btn-toggle:hover:not(:disabled) {
+    background: #065f46;
+}
+
+.split-btn-secondary {
+    border: 1px solid #d4e4d0;
+    background: #f0f7ec;
+    color: #32764b;
+}
+
+.split-btn-secondary .split-btn-toggle {
+    border-left: 1px solid #d4e4d0;
+}
+
+.split-btn-secondary .split-btn-main:hover:not(:disabled),
+.split-btn-secondary .split-btn-toggle:hover:not(:disabled) {
+    background: #e6f2e1;
+}
+
+.split-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    padding: 4px;
+    border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(34, 62, 40, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.split-dropdown-right {
+    left: auto;
+    right: 0;
+}
+
+.split-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 150ms ease;
+}
+
+.split-btn-group:has(.split-btn-primary) .split-dropdown {
+    background: #064e3b;
+    border: 1px solid rgb(16 185 129 / 35%);
+    color: #d1fae5;
+}
+
+.split-btn-group:has(.split-btn-primary) .split-dropdown-item:hover {
+    background: #065f46;
+}
+
+.split-btn-group:has(.split-btn-secondary) .split-dropdown {
+    background: #f0f7ec;
+    border: 1px solid #d4e4d0;
+    color: #32764b;
+}
+
+.split-btn-group:has(.split-btn-secondary) .split-dropdown-item:hover {
+    background: #e6f2e1;
+}
+
+/* Buscador */
+.search-wrapper {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: #729078;
+    font-size: 24px;
+    transform: translateY(-53%);
+    pointer-events: none;
+}
+
+.search-wrapper input {
+    padding-left: 43px;
+}
+
 .search-results {
     display: grid;
     gap: 5px;
@@ -182,17 +511,17 @@ input:disabled {
     border-radius: 12px;
     background: #fff;
     min-width: 0;
-    max-height: 250px; 
+    max-height: 250px;
     overflow-y: auto;
-    overscroll-behavior: contain; 
+    overscroll-behavior: contain;
 }
 
-/* Opcional: Para que la barrita de scroll quede más linda y finita */
 .search-results::-webkit-scrollbar {
     width: 6px;
 }
+
 .search-results::-webkit-scrollbar-thumb {
-    background: #dce5dc; 
+    background: #dce5dc;
     border-radius: 4px;
 }
 
@@ -249,23 +578,7 @@ input:disabled {
     white-space: normal;
 }
 
-.empty-results,
-.empty-state,
-.empty-group {
-    color: #879387;
-    font-size: 12px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-}
-
-.empty-state {
-    margin-top: 17px;
-    padding: 15px;
-    border: 1px dashed #dce5dc;
-    border-radius: 11px;
-    text-align: center;
-}
-
+/* Alimento seleccionado y preview */
 .selected-food {
     margin-top: 19px;
     padding-top: 19px;
@@ -294,22 +607,6 @@ input:disabled {
     margin: 0;
     color: #879387;
     font-size: 11px;
-}
-
-.text-button {
-    padding: 8px 4px;
-    border: 0;
-    background: transparent;
-    color: #32764b;
-    font-size: 11px;
-    font-weight: 750;
-    cursor: pointer;
-    min-height: 36px;
-}
-
-.text-button:hover {
-    color: #205b35;
-    text-decoration: underline;
 }
 
 .grams-control {
@@ -393,83 +690,15 @@ input:disabled {
     overflow-wrap: anywhere;
 }
 
-.primary-button,
-.secondary-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 45px;
-    padding: 11px 15px;
-    border: 1px solid #32764b;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 750;
-    line-height: 1.5;
-    text-align: center;
-    cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease;
-}
-
-.primary-button {
-    margin-top: 15px;
-    background: #32764b;
-    color: #fff;
-}
-
-.primary-button:hover:not(:disabled) {
-    border-color: #28643e;
-    background: #28643e;
-}
-
-.secondary-button {
-    border-color: #d4e4d0;
-    background: #f0f7ec;
-    color: #32764b;
-}
-
-.secondary-button:hover:not(:disabled) {
-    border-color: #b9d4b5;
-    background: #e6f2e1;
-}
-
-.primary-button:disabled,
-.secondary-button:disabled,
-.diary-page button:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-}
-
-.diary-page button {
-    max-width: 100%;
-    touch-action: manipulation;
-}
-
-.notice {
-    margin: 15px 0 0;
-    padding: 12px;
-    border: 1px solid #e5e8d5;
-    border-radius: 10px;
-    background: #fbfaef;
-    color: #7b7047;
-    font-size: 11px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
-}
+/* =========================================================
+   02 · GRUPOS DE COMIDAS Y TARJETAS DESPLEGABLES
+   ========================================================= */
 
 .group-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: end;
     gap: 12px;
-}
-
-.form-field {
-    min-width: 0;
-}
-
-.group-form .secondary-button {
-    grid-column: 1 / -1;
 }
 
 .group-list {
@@ -481,24 +710,85 @@ input:disabled {
 .meal-card {
     min-width: 0;
     padding: 16px;
-    border: 1px solid #e2eade;
+    border: 1px solid #cadbc5;
     border-radius: 13px;
-    background: #fff;
+    background: #f6faf4;
+    box-shadow:
+        0 1px 3px rgba(36, 88, 60, 0.10),
+        0 6px 16px rgba(44, 76, 49, 0.10);
+}
+
+.meal-card:has(.group-status-open) {
+    border-color: #6ea57e;
+    background: #ffffff;
+    box-shadow:
+        0 2px 5px rgba(36, 88, 60, 0.12),
+        0 8px 20px rgba(50, 118, 75, 0.15);
+}
+
+.meal-card-collapsed {
+    padding-top: 13px;
+    padding-bottom: 13px;
 }
 
 .meal-card-header {
     display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meal-card-header.collapsible {
+    cursor: pointer;
+    user-select: none;
+}
+
+.meal-card-top {
+    display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    width: 100%;
+}
+
+.meal-card-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
     min-width: 0;
 }
 
-.meal-order {
-    color: #7b8b7c;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.9px;
+.meal-card-title-group h3 {
+    margin: 0;
+}
+
+.group-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.meal-card-title-group .group-actions {
+    gap: 12px;
+}
+
+.meal-card-title-group .group-actions .text-button {
+    min-height: 26px;
+    padding: 2px 0;
+}
+
+.group-actions button:disabled,
+.modal-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.meal-status-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
 }
 
 .group-status {
@@ -516,10 +806,38 @@ input:disabled {
     color: #32764b;
 }
 
-.empty-group {
-    margin: 10px 0;
+.collapse-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid #dce5dc;
+    border-radius: 50%;
+    background: #f4f7f2;
+    color: #4f6351;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
+.collapse-toggle-btn:hover {
+    background: #e7efe4;
+    border-color: #c5d6c3;
+}
+
+.collapse-toggle-btn .chevron {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 180ms ease;
+}
+
+.collapse-toggle-btn .chevron.open {
+    transform: rotate(180deg);
+}
+
+/* Alimentos dentro de cada grupo */
 .entry-list {
     display: grid;
     margin-top: 10px;
@@ -527,41 +845,83 @@ input:disabled {
 
 .entry-row {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     padding: 12px 0;
     border-top: 1px solid #edf1ea;
     min-width: 0;
 }
 
-.entry-row>div:first-child,
-.entry-nutrients {
+.entry-name {
+    color: #2b4e35;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.entry-meta-line {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    line-height: 1.4;
 }
 
-.entry-row strong {
-    color: #435746;
-    font-size: 11px;
-    overflow-wrap: anywhere;
-}
-
-.entry-row small {
+.entry-grams {
     color: #849084;
-    font-size: 10px;
-    line-height: 1.6;
+    font-size: 11px;
 }
 
-.entry-nutrients {
-    flex-shrink: 0;
-    text-align: right;
+.entry-kcal {
+    color: #2b4e35;
+    font-size: 12px;
+    font-weight: 800;
 }
 
-.entry-nutrients small {
-    overflow-wrap: anywhere;
+.entry-macros {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.entry-macros .macro-sep {
+    color: #9aa79a;
+    font-weight: 400;
+}
+
+.entry-macros .macro-p {
+    color: #40865a;
+}
+
+.entry-macros .macro-c {
+    color: #548eb2;
+}
+
+.entry-macros .macro-g {
+    color: #bd8a32;
+}
+
+.entry-macros .macro-fib {
+    color: #8a6bb3;
+}
+
+.entry-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    margin-top: 2px;
+}
+
+.entry-actions .text-button {
+    min-height: 28px;
+    padding: 4px 0;
+    font-size: 11px;
 }
 
 .meal-totals {
@@ -574,6 +934,11 @@ input:disabled {
     color: #647564;
     font-size: 11px;
     min-width: 0;
+}
+
+.meal-totals-compact {
+    margin-top: 8px;
+    padding-top: 10px;
 }
 
 .meal-totals strong {
@@ -591,6 +956,10 @@ input:disabled {
 .finish-group {
     margin-top: 10px;
 }
+
+/* =========================================================
+   03 · PANEL RESUMEN Y ASISTENTE IA
+   ========================================================= */
 
 .summary-panel {
     position: sticky;
@@ -632,6 +1001,30 @@ input:disabled {
     font-size: 11px;
 }
 
+.daily-calories.daily-calories-progress {
+    margin-top: 5px;
+    padding: 8px 15px !important;
+    gap: 8px;
+}
+
+.daily-calories-progress .calorie-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.daily-calories-progress .calorie-header .values {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.daily-calories-progress .calorie-header strong {
+    font-size: 25px;
+    letter-spacing: 0;
+}
+
 .daily-macros {
     display: grid;
     gap: 12px;
@@ -656,6 +1049,36 @@ input:disabled {
     overflow-wrap: anywhere;
 }
 
+.daily-macros>.macro-progress-row {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: none;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.macro-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+}
+
+.macro-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #637364;
+    font-size: 11px;
+}
+
+.macro-progress-header strong {
+    color: #344d39;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
 .macro-dot {
     width: 8px;
     height: 8px;
@@ -678,6 +1101,40 @@ input:disabled {
     background: #8a6bb3;
 }
 
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e9f0e8;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease-out;
+}
+
+.kcal-fill {
+    background: #32764b;
+}
+
+.progress-fill.protein {
+    background: #40865a;
+}
+
+.progress-fill.carbs {
+    background: #548eb2;
+}
+
+.progress-fill.fat {
+    background: #bd8a32;
+}
+
+.progress-fill.fiber {
+    background: #8a6bb3;
+}
+
 .summary-footnote {
     margin-top: 20px;
     padding-top: 15px;
@@ -691,6 +1148,88 @@ input:disabled {
 .close-day-button {
     margin-top: 19px;
 }
+
+/* Asistente IA */
+.ai-assistant-container {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px dashed #dce5dc;
+}
+
+.ai-assistant-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 15px;
+    border: 1px solid #c9e1cc;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0f7ec, #e8f3e6);
+    color: #28583b;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(50, 118, 75, 0.04);
+}
+
+.ai-assistant-button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #e8f3e6, #dcebd7);
+    border-color: #b8d4bc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(50, 118, 75, 0.08);
+}
+
+.ai-assistant-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.ai-assistant-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: #f8faf6;
+    border-color: #e5ede3;
+    color: #879387;
+    box-shadow: none;
+}
+
+.ai-spinner {
+    display: inline-block;
+    animation: ai-spin 1s linear infinite;
+}
+
+.ai-response {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid #32764b;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(50, 118, 75, 0.06);
+    animation: fade-in-up 0.3s ease-out forwards;
+}
+
+.ai-response-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    color: #24583c;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ai-response-text {
+    color: #455747;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+/* =========================================================
+   ESTADOS, BANNERS Y MODALES GENERALES
+   ========================================================= */
 
 .status-card {
     max-width: 600px;
@@ -719,6 +1258,7 @@ input:disabled {
     align-items: center;
     gap: 14px;
     width: min(450px, calc(100% - 40px));
+    max-width: calc(100vw - 40px);
     padding: 14px 16px;
     border: 1px solid #f1caca;
     border-radius: 12px;
@@ -727,7 +1267,6 @@ input:disabled {
     box-shadow: 0 10px 35px rgba(40, 50, 40, 0.12);
     font-size: 12px;
     line-height: 1.6;
-    max-width: calc(100vw - 40px);
     overflow-wrap: anywhere;
 }
 
@@ -740,23 +1279,6 @@ input:disabled {
     color: inherit;
     font-size: 20px;
     cursor: pointer;
-}
-
-.group-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-}
-
-.delete-group-button {
-    color: #b42318;
-}
-
-.group-actions button:disabled,
-.modal-actions button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
 }
 
 .modal-backdrop {
@@ -847,6 +1369,7 @@ input:disabled {
     color: white;
 }
 
+/* Modales de confirmación de borrado */
 .delete-entry-backdrop {
     align-items: center;
     justify-content: center;
@@ -971,59 +1494,7 @@ input:disabled {
     opacity: 0.55;
 }
 
-.header-title-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 4px 0;
-}
-
-.header-title-row h1 {
-    margin: 0;
-}
-
-.session-meta {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.help-icon-mobile {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid #dcebd7;
-    border-radius: 50%;
-    background: #f0f7ec;
-    color: #32764b;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-.help-btn-desktop {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border: 1px solid #dcebd7;
-    border-radius: 8px;
-    background: #f0f7ec;
-    color: #32764b;
-    font-size: 11px;
-    font-weight: 750;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-.help-icon-mobile:hover,
-.help-btn-desktop:hover {
-    background: #e1eedc;
-}
-
+/* Modal: Ayuda */
 .help-content {
     display: flex;
     flex-direction: column;
@@ -1047,6 +1518,7 @@ input:disabled {
     line-height: 1.65;
 }
 
+/* Modal: Cierre de jornada */
 #training-note {
     display: block;
     width: 100%;
@@ -1061,10 +1533,7 @@ input:disabled {
     font-size: 13px;
     line-height: 1.7;
     resize: vertical;
-    transition:
-        border-color 180ms ease,
-        background 180ms ease,
-        box-shadow 180ms ease;
+    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
 #training-note::placeholder {
@@ -1086,10 +1555,6 @@ input:disabled {
 #training-note:disabled {
     cursor: not-allowed;
     opacity: 0.65;
-}
-
-#training-note+.modal-actions {
-    margin-top: 22px;
 }
 
 .diary-modal label[for="training-note"] {
@@ -1143,10 +1608,7 @@ input:disabled {
     font-size: 12px;
     font-weight: 750;
     line-height: 1.4;
-    transition:
-        background 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease;
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .diary-modal:has(#training-note) .modal-actions .secondary-button {
@@ -1173,175 +1635,7 @@ input:disabled {
     outline-offset: 3px;
 }
 
-.recipe-create-area {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 8px;
-}
-
-.recipe-create-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border: 1px solid rgb(16 185 129 / 35%);
-    border-radius: 10px;
-    background: #064e3b;
-    color: #d1fae5;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.5;
-    cursor: pointer;
-    transition:
-        background-color 180ms ease,
-        border-color 180ms ease,
-        box-shadow 180ms ease,
-        transform 180ms ease;
-}
-
-.recipe-create-button:hover:not(:disabled) {
-    background: #065f46;
-    border-color: rgb(52 211 153 / 60%);
-}
-
-.recipe-create-button:active:not(:disabled) {
-    transform: translateY(1px);
-}
-
-.recipe-create-button:focus-visible {
-    outline: 2px solid #34d399;
-    outline-offset: 3px;
-}
-
-.recipe-create-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-.recipe-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    width: 100%;
-}
-
-.recipe-secondary-button {
-    width: auto;
-    margin-top: 0;
-    min-height: 42px;
-}
-
-
-/* --- Barras de progreso de Macros --- */
-.daily-macros>.macro-progress-row {
-    display: flex;
-    flex-direction: column;
-    grid-template-columns: none;
-    /* Anula la grilla vieja */
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.macro-progress-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 12px;
-}
-
-.macro-label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: #637364;
-    font-size: 11px;
-}
-
-.macro-progress-header strong {
-    color: #344d39;
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Pista y Relleno */
-.progress-track {
-    width: 100%;
-    height: 8px;
-    background: #e9f0e8;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.4s ease-out;
-}
-
-.kcal-fill {
-    background: #32764b;
-}
-
-.progress-fill.protein {
-    background: #40865a;
-}
-
-.progress-fill.carbs {
-    background: #548eb2;
-}
-
-.progress-fill.fat {
-    background: #bd8a32;
-}
-
-.progress-fill.fiber {
-    background: #8a6bb3;
-}
-
-
-/* --- Totales acumulados --- */
-.daily-calories-progress {
-    margin-top: 5px;
-    gap: 5px;
-}
-
-.daily-calories.daily-calories-progress {
-    padding: 8px 15px !important;
-    gap: 8px;
-}
-
-
-
-.daily-calories-progress .calorie-header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-}
-
-.daily-calories-progress .calorie-header .title {
-    color: #405b45;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.daily-calories-progress .calorie-header .values {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-}
-
-.daily-calories-progress .calorie-header strong {
-    font-size: 25px;
-    letter-spacing: 0;
-}
-
-/* --- Grilla para Modal de Etiqueta Manual --- */
+/* Modal: Cargar etiqueta manual, Historial y Mis recetas */
 .manual-macro-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
@@ -1349,26 +1643,17 @@ input:disabled {
     margin-top: 6px;
 }
 
-/* --- Estilos para los 4 botones principales en Sección 1 --- */
-.main-four-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    margin-bottom: 12px;
+.history-modal-container {
+    width: min(100%, 500px) !important;
 }
 
-.main-four-buttons button:last-child {
-    grid-column: 1 / -1;
+.history-filters button.active {
+    background: #32764b !important;
+    color: #fff !important;
+    border-color: #32764b !important;
 }
 
-/* =========================================
-Modales de Etiquetas
-========================================= */
-/* =========================================
-   MODAL DE ETIQUETAS PERSONALIZADAS
-   ========================================= */
-
+/* Modal: Mis etiquetas personalizadas */
 .custom-foods-modal-backdrop {
     align-items: center;
     justify-content: center;
@@ -1379,6 +1664,9 @@ Modales de Etiquetas
 }
 
 .diary-modal.custom-foods-modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     width: min(100%, 620px);
     max-height: min(85dvh, 720px);
     padding: 25px;
@@ -1391,6 +1679,7 @@ Modales de Etiquetas
 
 .custom-foods-modal-header {
     display: flex;
+    flex-shrink: 0;
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
@@ -1412,33 +1701,27 @@ Modales de Etiquetas
     line-height: 1.7;
 }
 
-.custom-foods-close {
-    display: inline-flex;
-    flex: 0 0 34px;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: 0;
+.custom-food-error {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+    padding: 11px 13px;
+    border: 1px solid #f0d1cc;
     border-radius: 9px;
-    background: transparent;
-    color: #78867a;
-    font-size: 23px;
-    cursor: pointer;
-}
-
-.custom-foods-close:hover {
-    background: #edf3e9;
-    color: #2b4e35;
+    color: #a34b43;
+    background: #fff4f2;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 .custom-foods-list {
     display: grid;
-    gap: 12px;
-    overflow-y: auto;
+    flex: 1;
     min-height: 0;
-    padding: 2px 3px;
+    overflow-y: auto;
+    align-content: start;
+    gap: 12px;
+    padding: 2px 4px 8px;
+    scrollbar-width: thin;
 }
 
 .custom-food-card {
@@ -1446,9 +1729,7 @@ Modales de Etiquetas
     border: 1px solid #e2eade;
     border-radius: 13px;
     background: #fff;
-    transition:
-        border-color 180ms ease,
-        background 180ms ease;
+    transition: border-color 180ms ease, background 180ms ease;
 }
 
 .custom-food-card:hover {
@@ -1460,10 +1741,15 @@ Modales de Etiquetas
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
 }
 
-.custom-food-card-heading h3 {
+.custom-food-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.custom-food-title h3 {
     margin: 0;
     color: #2b4e35;
     font-size: 13px;
@@ -1472,16 +1758,71 @@ Modales de Etiquetas
     overflow-wrap: anywhere;
 }
 
-.custom-food-card-heading>span {
+.custom-food-subtitle {
+    margin: 6px 0 0;
+    color: #879387;
+    font-size: 10px;
+}
+
+.custom-food-heading-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+}
+
+.custom-food-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.custom-food-icon-button.edit {
+    color: #32764b;
+    background: #edf5e9;
+    border: 1px solid #d8e8d2;
+}
+
+.custom-food-icon-button.edit:hover {
+    background: #e1efdc;
+}
+
+.custom-food-icon-button.delete {
+    color: #a64a43;
+    background: #fff3f1;
+    border: 1px solid #f0d9d5;
+}
+
+.custom-food-icon-button.delete:hover {
+    background: #fce7e4;
+}
+
+.custom-food-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.custom-food-kcal-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.custom-food-kcal {
     flex-shrink: 0;
     color: #32764b;
     font-size: 13px;
     font-weight: 800;
-    white-space: nowrap;
 }
 
-.custom-food-subtitle {
-    margin: 6px 0 0;
+.custom-food-kcal-unit {
     color: #879387;
     font-size: 10px;
 }
@@ -1514,141 +1855,6 @@ Modales de Etiquetas
     font-size: 10px;
     line-height: 1.4;
 }
-
-.custom-foods-loading,
-.custom-foods-empty {
-    padding: 35px 15px;
-    border: 1px dashed #dce5dc;
-    border-radius: 12px;
-    background: #f8faf6;
-    color: #78867a;
-    font-size: 12px;
-    line-height: 1.7;
-    text-align: center;
-}
-
-.custom-foods-loading p,
-.custom-foods-empty p {
-    margin: 0;
-}
-
-.custom-foods-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #e7ede4;
-}
-
-.custom-foods-modal-footer .secondary-button {
-    width: auto;
-    min-width: 110px;
-    margin: 0;
-}
-
-/* =========================================================
-   ACCIONES DE ETIQUETAS PERSONALIZADAS
-========================================================= */
-
-.custom-foods-modal-backdrop {
-    align-items: center;
-    justify-content: center;
-}
-
-.diary-modal.custom-foods-modal {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    max-height: min(85dvh, 720px);
-}
-
-.custom-foods-modal-header {
-    flex-shrink: 0;
-}
-
-.custom-foods-list {
-    display: grid;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    align-content: start;
-    gap: 12px;
-    padding: 2px 4px 8px;
-    scrollbar-width: thin;
-}
-
-.custom-foods-modal-footer {
-    flex-shrink: 0;
-}
-
-.custom-food-title {
-    min-width: 0;
-}
-
-.custom-food-title h3 {
-    overflow-wrap: anywhere;
-}
-
-.custom-food-kcal {
-    flex-shrink: 0;
-}
-
-/* Botones de cada etiqueta */
-
-.custom-food-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 9px;
-    margin-top: 15px;
-    padding-top: 12px;
-    border-top: 1px solid #edf1ea;
-}
-
-.custom-food-edit-button,
-.custom-food-delete-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 35px;
-    padding: 7px 13px;
-    border-radius: 9px;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 750;
-    cursor: pointer;
-    transition: background 180ms ease, border-color 180ms ease;
-}
-
-.custom-food-edit-button {
-    color: #32764b;
-    background: #edf5e9;
-    border: 1px solid #d8e8d2;
-}
-
-.custom-food-edit-button:hover {
-    background: #e1efdc;
-    border-color: #bdd7b5;
-}
-
-.custom-food-delete-button {
-    color: #a64a43;
-    background: #fff3f1;
-    border: 1px solid #f0d9d5;
-}
-
-.custom-food-delete-button:hover {
-    background: #fce7e4;
-    border-color: #e8c1bb;
-}
-
-.custom-food-edit-button:disabled,
-.custom-food-delete-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Confirmación de eliminación */
 
 .custom-food-delete-confirm {
     display: flex;
@@ -1708,8 +1914,6 @@ Modales de Etiquetas
     opacity: 0.55;
     cursor: not-allowed;
 }
-
-/* Formulario de edición */
 
 .custom-food-edit-form {
     display: flex;
@@ -1783,176 +1987,41 @@ Modales de Etiquetas
     margin: 0;
 }
 
-.custom-food-error {
-    flex-shrink: 0;
-    margin-bottom: 12px;
-    padding: 11px 13px;
-    border: 1px solid #f0d1cc;
-    border-radius: 9px;
-    color: #a34b43;
-    background: #fff4f2;
-    font-size: 11px;
-    line-height: 1.6;
+.custom-foods-loading,
+.custom-foods-empty {
+    padding: 35px 15px;
+    border: 1px dashed #dce5dc;
+    border-radius: 12px;
+    background: #f8faf6;
+    color: #78867a;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
 }
 
-/* Adaptación móvil */
-
-@media (max-width: 600px) {
-    .custom-foods-modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
-    }
-
-    .diary-modal.custom-foods-modal {
-        width: 100%;
-        max-height: 90dvh;
-        margin-top: auto;
-        padding: 23px 17px max(20px, env(safe-area-inset-bottom));
-        border-radius: 20px 20px 0 0;
-    }
-
-    .custom-food-edit-fields {
-        gap: 10px;
-    }
-
-    .custom-food-edit-actions {
-        flex-direction: column-reverse;
-    }
-
-    .custom-food-edit-actions .secondary-button,
-    .custom-food-edit-actions .primary-button {
-        width: 100%;
-    }
+.custom-foods-loading p,
+.custom-foods-empty p {
+    margin: 0;
 }
 
-@media (max-width: 600px) {
-    .history-modal-container {
-    width: 100% !important;
-        margin: auto 0 0 0 !important; 
-        min-height: 75dvh; 
-        display: flex;
-        flex-direction: column;
-    }
-    .history-modal-container .scrollable-history-list {
-        flex: 1;
-        max-height: none !important; /* Pisamos los styles inline del HTML */
-    }
-}
-@media (min-width: 601px) {
-    .history-modal-container {
-        margin: auto !important; 
-    }
-}
-/* Acciones junto al nombre */
-
-.custom-food-card-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.custom-food-title {
-    flex: 1;
-    min-width: 0;
-}
-
-.custom-food-heading-actions {
+.custom-foods-modal-footer {
     display: flex;
     flex-shrink: 0;
-    align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e7ede4;
 }
 
-.custom-food-icon-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 9px;
-    cursor: pointer;
-    transition: background 180ms ease, border-color 180ms ease;
+.custom-foods-modal-footer .secondary-button {
+    width: auto;
+    min-width: 110px;
+    margin: 0;
 }
 
-.custom-food-icon-button.edit {
-    color: #32764b;
-    background: #edf5e9;
-    border: 1px solid #d8e8d2;
-}
-
-.custom-food-icon-button.edit:hover {
-    background: #e1efdc;
-}
-
-.custom-food-icon-button.delete {
-    color: #a64a43;
-    background: #fff3f1;
-    border: 1px solid #f0d9d5;
-}
-
-.custom-food-icon-button.delete:hover {
-    background: #fce7e4;
-}
-
-.custom-food-icon-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.custom-food-kcal-row {
-    display: flex;
-    align-items: baseline;
-    gap: 5px;
-    margin-top: 10px;
-}
-
-.custom-food-kcal-unit {
-    color: #879387;
-    font-size: 10px;
-}
-
-
-@media (max-width: 480px) {
-    .custom-foods-modal {
-        padding: 18px;
-    }
-
-    .custom-food-macros {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 768px) {
-    .main-four-buttons {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-}
-
-.history-modal-container {
-    width: min(100%, 500px) !important;
-}
-
-.main-four-buttons button {
-    /* Achicamos apenitas los márgenes y la letra para que los 5 entren en una sola línea sin que el texto salte de renglón */
-    padding: 10px 4px;
-    font-size: 11px;
-}
-
-.main-four-buttons button:last-child {
-    grid-column: auto;
-}
-
-.history-filters button.active {
-    background: #32764b !important;
-    color: #fff !important;
-    border-color: #32764b !important;
-}
-
-/* =========================================
-   MEDIA QUERIES CONSOLIDADAS
-   ========================================= */
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
 
 @keyframes delete-backdrop-in {
     from {
@@ -1976,6 +2045,69 @@ Modales de Etiquetas
     }
 }
 
+@keyframes ai-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   MEDIA QUERIES CONSOLIDADAS
+   ========================================================= */
+
+@media (min-width: 1001px) {
+    .diary-page {
+        height: calc(100vh - 76px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .diary-layout {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        align-items: stretch;
+    }
+
+    .main-column {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .summary-panel {
+        position: static;
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .main-column::-webkit-scrollbar,
+    .summary-panel::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @media (max-width: 1000px) {
     .diary-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -1987,6 +2119,12 @@ Modales de Etiquetas
 
     .daily-macros {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 601px) {
+    .history-modal-container {
+        margin: auto !important;
     }
 }
 
@@ -2005,6 +2143,14 @@ Modales de Etiquetas
         line-height: 1.2;
     }
 
+    .help-btn-desktop {
+        display: none;
+    }
+
+    .help-icon-mobile {
+        display: flex;
+    }
+
     .panel,
     .summary-panel,
     .status-card {
@@ -2012,9 +2158,35 @@ Modales de Etiquetas
         border-radius: 14px;
     }
 
-    .macro-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 10px;
+    /* Split buttons compactos en mobile */
+    .split-buttons-row {
+        gap: 8px;
+    }
+
+    .split-btn {
+        min-height: 38px;
+    }
+
+    .split-btn-main {
+        padding: 6px;
+        font-size: 11px;
+    }
+
+    .split-btn-toggle {
+        flex: 0 0 28px;
+    }
+
+    .split-dropdown-item {
+        min-height: 32px;
+        padding: 5px 6px;
+        font-size: 11px;
+    }
+
+    /* Buscador y selección */
+    .food-result {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 9px;
     }
 
     .grams-control {
@@ -2027,9 +2199,20 @@ Modales de Etiquetas
         width: 100%;
     }
 
+    .preview-calories {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .macro-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 10px;
+    }
+
+    /* Formulario de grupos en una columna */
     .group-form {
         grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
+        gap: 8px;
     }
 
     .form-field label {
@@ -2046,70 +2229,16 @@ Modales de Etiquetas
     }
 
     .group-form .secondary-button {
-        grid-column: auto;
         min-height: 40px;
-        font-size: 11px;
         padding: 8px;
-    }
-
-    /* Registro de alimentos en mobile */
-    .entry-row {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 7px;
-        padding: 12px 0;
-    }
-
-    .entry-row>div:first-child {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
-        min-width: 0;
-        width: 100%;
-    }
-
-    .entry-row>div:first-child strong {
-        display: block;
-        width: 100%;
-        font-size: 12px;
-        line-height: 1.45;
-        overflow-wrap: anywhere;
-    }
-
-    .entry-row>div:first-child small {
-        font-size: 10px;
-    }
-
-    .entry-actions {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 16px;
-        width: 100%;
-        margin: 3px 0 0;
-    }
-
-    .entry-row .entry-actions .text-button {
-        min-height: 32px;
-        padding: 5px 0;
         font-size: 11px;
-    }
-
-    .entry-row .entry-actions .text-button:last-child {
-        padding-right: 0;
-    }
-
-    .entry-nutrients {
-        width: 100%;
-        text-align: left;
     }
 
     .daily-macros {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Modales bottom-sheet en mobile */
     .modal-backdrop {
         align-items: flex-end;
         justify-content: center;
@@ -2121,7 +2250,6 @@ Modales de Etiquetas
 
     .diary-modal {
         width: 100%;
-        max-height: 90vh;
         max-height: 90dvh;
         margin-top: auto;
         padding: 22px 18px max(20px, env(safe-area-inset-bottom));
@@ -2140,32 +2268,6 @@ Modales de Etiquetas
     .modal-actions button {
         width: 100%;
         min-height: 47px;
-    }
-
-    .food-result {
-        align-items: flex-start;
-        gap: 10px;
-        padding: 12px 9px;
-    }
-
-    .preview-calories {
-        align-items: flex-start;
-        flex-wrap: wrap;
-    }
-
-    .meal-card-header {
-        flex-wrap: wrap;
-    }
-
-    .group-actions {
-        gap: 8px 14px;
-    }
-
-    .error-banner {
-        right: 12px;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        width: calc(100% - 24px);
-        max-width: none;
     }
 
     .modal-backdrop.delete-entry-backdrop {
@@ -2207,35 +2309,64 @@ Modales de Etiquetas
         grid-template-columns: 1fr;
     }
 
-    .recipe-create-button {
-        transition: none;
-    }
-
-    .recipe-actions {
-        flex-wrap: nowrap;
-        gap: 8px;
-    }
-
-    .recipe-actions button {
-        flex: 1;
-        min-width: 0;
-        padding: 8px 4px;
-        font-size: 11px;
-        min-height: 38px;
-        margin-top: 0;
-    }
-
-    .help-btn-desktop {
-        display: none;
-    }
-
-    .help-icon-mobile {
+    .history-modal-container {
+        width: 100% !important;
+        margin: auto 0 0 0 !important;
+        min-height: 75dvh;
         display: flex;
+        flex-direction: column;
+    }
+
+    .history-modal-container .scrollable-history-list {
+        flex: 1;
+        max-height: none !important;
+    }
+
+    .custom-foods-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .diary-modal.custom-foods-modal {
+        width: 100%;
+        max-height: 90dvh;
+        margin-top: auto;
+        padding: 23px 17px max(20px, env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+    }
+
+    .custom-food-edit-fields {
+        gap: 10px;
+    }
+
+    .custom-food-edit-actions {
+        flex-direction: column-reverse;
+    }
+
+    .custom-food-edit-actions .secondary-button,
+    .custom-food-edit-actions .primary-button {
+        width: 100%;
+    }
+
+    .error-banner {
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        width: calc(100% - 24px);
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .diary-modal.custom-foods-modal {
+        padding: 18px;
+    }
+
+    .custom-food-macros {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media (max-width: 380px) {
-
     .panel,
     .summary-panel,
     .status-card {
@@ -2258,7 +2389,6 @@ Modales de Etiquetas
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
@@ -2270,151 +2400,5 @@ Modales de Etiquetas
     .delete-entry-backdrop,
     .delete-entry-modal {
         animation: none;
-    }
-}
-
-/* =========================================
-   ASISTENTE INTELIGENTE (GEMINI AI)
-========================================= */
-
-.ai-assistant-container {
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 1px dashed #dce5dc;
-}
-
-.ai-assistant-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 45px;
-    padding: 10px 15px;
-    border: 1px solid #c9e1cc;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #f0f7ec, #e8f3e6);
-    color: #28583b;
-    font-size: 12px;
-    font-weight: 750;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(50, 118, 75, 0.04);
-}
-
-.ai-assistant-button:hover:not(:disabled) {
-    background: linear-gradient(135deg, #e8f3e6, #dcebd7);
-    border-color: #b8d4bc;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(50, 118, 75, 0.08);
-}
-
-.ai-assistant-button:active:not(:disabled) {
-    transform: translateY(0);
-}
-
-.ai-assistant-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    background: #f8faf6;
-    border-color: #e5ede3;
-    color: #879387;
-    box-shadow: none;
-}
-
-.ai-spinner {
-    display: inline-block;
-    animation: ai-spin 1s linear infinite;
-}
-
-@keyframes ai-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-.ai-response {
-    margin-top: 14px;
-    padding: 16px;
-    border: 1px solid #32764b;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 4px 15px rgba(50, 118, 75, 0.06);
-    animation: fade-in-up 0.3s ease-out forwards;
-}
-
-.ai-response-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 10px;
-    color: #24583c;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.ai-response-text {
-    color: #455747;
-    font-size: 12px;
-    line-height: 1.6;
-    white-space: pre-wrap; /* Clave para que los saltos de línea de la IA se vean bien */
-}
-
-@keyframes fade-in-up {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* =========================================
-   SCROLL INDEPENDIENTE - DIARIO
-   ========================================= */
-
-@media (min-width: 1001px) {
-
-    /* La página ocupa el alto disponible */
-    .diary-page {
-        height: calc(100vh - 76px);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    /* Contenedor de las dos columnas */
-    .diary-layout {
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
-        align-items: stretch;
-    }
-
-    /* Scroll independiente del contenido principal */
-    .main-column {
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-
-        scrollbar-width: none;
-    }
-
-    /* Scroll independiente de los totales y la IA */
-    .summary-panel {
-        position: static;
-        min-height: 0;
-        max-height: 100%;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-
-        scrollbar-width: none;
-    }
-
-    /* Ocultar barras en Chrome, Edge y Safari */
-    .main-column::-webkit-scrollbar,
-    .summary-panel::-webkit-scrollbar {
-        display: none;
     }
 }
