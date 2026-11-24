@@ -1,0 +1,74 @@
+<section class="monthly-section">
+  <div class="section-heading">
+    <div>
+      <h2>Panorama mensual (30 días)</h2>
+    </div>
+
+    <div class="view-tabs" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="viewMode() === 'trend'"
+        [class.active]="viewMode() === 'trend'" (click)="setViewMode('trend')">
+        Por semanas
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="viewMode() === 'heatmap'"
+        [class.active]="viewMode() === 'heatmap'" (click)="setViewMode('heatmap')">
+        Mapa 30 días
+      </button>
+    </div>
+  </div>
+
+  @if (viewMode() === 'trend') {
+  <div class="card-box">
+    <div class="macro-legend">
+      <span><i class="dot protein"></i>Proteínas</span>
+      <span><i class="dot carbs"></i>Carbohidratos</span>
+      <span><i class="dot fat"></i>Grasas</span>
+    </div>
+
+    <div class="buckets-grid">
+      @for (b of weeklyBuckets(); track b.label) {
+      <article class="bucket-col">
+        <div class="bars-cluster">
+          <div class="v-track">
+            <div class="v-fill protein" [class.over]="b.proteinOver" [style.height.%]="b.proteinPct"></div>
+          </div>
+          <div class="v-track">
+            <div class="v-fill carbs" [class.over]="b.carbsOver" [style.height.%]="b.carbsPct"></div>
+          </div>
+          <div class="v-track">
+            <div class="v-fill fat" [class.over]="b.fatOver" [style.height.%]="b.fatPct"></div>
+          </div>
+        </div>
+
+        <div class="bucket-footer">
+          <strong>{{ b.label }}</strong>
+          <span class="range">{{ b.rangeLabel }}</span>
+          <span class="kcal">{{ b.avgKcal != null ? formatKcal(b.avgKcal) + ' kcal/d' : 'Sin datos' }}</span>
+          <small>{{ b.registeredCount }}/{{ b.totalCount }} días</small>
+        </div>
+      </article>
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="card-box">
+    <div class="heatmap-legend">
+      <span><i class="swatch on-target"></i>En objetivo (±10%)</span>
+      <span><i class="swatch moderate"></i>Desvío leve (10–20%)</span>
+      <span><i class="swatch off-target"></i>Desvío >20%</span>
+      <span><i class="swatch empty"></i>Sin registro</span>
+    </div>
+
+    <div class="heatmap-grid">
+      @for (day of days(); track day.date) {
+      <button type="button" class="day-cell" [class]="adherenceClass(day)"
+        [disabled]="!day.hasNutritionData" (click)="onSelectDay(day)">
+        <span class="cell-date">{{ shortDate(day.date) }}</span>
+        <strong class="cell-kcal">{{ day.hasNutritionData ? formatKcal(day.kcal) : '—' }}</strong>
+      </button>
+      }
+    </div>
+
+    <p class="hint">Tocá cualquier día registrado para ver el detalle de comidas.</p>
+  </div>
+  }
+</section>

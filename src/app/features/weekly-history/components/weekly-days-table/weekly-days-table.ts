@@ -11,7 +11,8 @@ import { WeeklySummaryDay } from '@core/models/weekly-summary.model';
 export class WeeklyDaysTableComponent {
   days = input.required<WeeklySummaryDay[]>();
   daySelected = output<WeeklySummaryDay>();
-
+  embedded = input(false);
+  externalViewMode = input<'bars' | 'table' | null>(null);
   readonly viewMode = signal<'bars' | 'table'>(
     typeof window !== 'undefined' && window.innerWidth <= 768 ? 'bars' : 'table'
   );
@@ -75,4 +76,8 @@ export class WeeklyDaysTableComponent {
 
     return status;
   }
+
+  activeViewMode(): 'bars' | 'table' {
+  return this.externalViewMode() ?? this.viewMode();
+}
 }

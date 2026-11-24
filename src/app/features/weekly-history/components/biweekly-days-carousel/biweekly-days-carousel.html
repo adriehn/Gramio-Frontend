@@ -1,0 +1,47 @@
+<section class="biweekly-section">
+  <div class="section-heading">
+    <div>
+      <h2>Detalle de 15 días</h2>
+      <p>Deslizá o usá los botones para alternar entre ambos tramos de 7 días.</p>
+    </div>
+
+    <div class="view-tabs" role="tablist" aria-label="Formato de visualización">
+      <button type="button" role="tab" [attr.aria-selected]="viewMode() === 'bars'"
+        [class.active]="viewMode() === 'bars'" (click)="setViewMode('bars')">
+        Barras
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="viewMode() === 'table'"
+        [class.active]="viewMode() === 'table'" (click)="setViewMode('table')">
+        Tabla
+      </button>
+    </div>
+  </div>
+
+  <div class="carousel-toolbar">
+    <button type="button" class="pager-btn" [disabled]="activePage() === 0" (click)="goToPage(0)">
+      ← {{ pageLabels()[0] }}
+    </button>
+
+    <div class="dots" aria-hidden="true">
+      <button type="button" class="dot" [class.active]="activePage() === 0" (click)="goToPage(0)"></button>
+      <button type="button" class="dot" [class.active]="activePage() === 1" (click)="goToPage(1)"></button>
+    </div>
+
+    <button type="button" class="pager-btn" [disabled]="activePage() === 1" (click)="goToPage(1)">
+      {{ pageLabels()[1] }} →
+    </button>
+  </div>
+
+  <div #track class="carousel-track" (scroll)="onTrackScroll()">
+    @for (chunk of pages(); track $index) {
+      <div class="carousel-slide">
+        <app-weekly-days-table
+          [days]="chunk"
+          [embedded]="true"
+          [externalViewMode]="viewMode()"
+          (daySelected)="daySelected.emit($event)"
+        />
+      </div>
+    }
+  </div>
+</section>

@@ -1,8 +1,7 @@
 <section class="table-section">
-  <div class="section-heading">
+  @if (!embedded()) { <div class="section-heading">
     <div>
       <h2>Detalle diario</h2>
-      <p>Consumo registrado frente a los objetivos de cada jornada.</p>
     </div>
 
     <div class="view-tabs" role="tablist" aria-label="Formato de visualización">
@@ -15,9 +14,10 @@
         Tabla
       </button>
     </div>
-  </div>
+  </div> }
 
-  @if (viewMode() === 'bars') {
+
+  @if (activeViewMode() === 'bars') {
   <div class="macro-bars-card">
     <div class="macro-legend">
       <span><i class="dot protein"></i>Proteínas</span>

@@ -83,3 +83,4 @@ export interface WeeklyDayDetailResponse {
   date: string;
   groups: DayDetailGroup[];
 }
+export type HistoryPeriod = 'week' | 'biweekly' | 'month';

@@ -1,31 +1,46 @@
 <main class="weekly-history">
   <header class="page-header">
-      <h1>Historial semanal</h1>
+    <h1>Historial</h1>
+
+    <div class="period-tabs" role="tablist" aria-label="Período de historial">
+      <button type="button" role="tab" [attr.aria-selected]="period() === 'week'"
+        [class.active]="period() === 'week'" (click)="setPeriod('week')">
+        Semanal
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="period() === 'biweekly'"
+        [class.active]="period() === 'biweekly'" (click)="setPeriod('biweekly')">
+        15 días
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="period() === 'month'"
+        [class.active]="period() === 'month'" (click)="setPeriod('month')">
+        Mensual
+      </button>
+    </div>
   </header>
 
-  <section class="week-navigation" aria-label="Navegación entre semanas">
-    <button type="button" class="nav-button arrow-btn" aria-label="Semana anterior" (click)="previousWeek()">
+  <section class="week-navigation" aria-label="Navegación entre períodos">
+    <button type="button" class="nav-button arrow-btn" aria-label="Período anterior" (click)="previousPeriod()">
       <span aria-hidden="true">←</span>
-      <span class="btn-label">Semana anterior</span>
+      <span class="btn-label">Anterior</span>
     </button>
 
     <div class="week-current">
-      <h2>{{ weekLabel }}</h2>
+      <h2>{{ periodLabel() }}</h2>
 
       <label for="week-date">Ir a una fecha</label>
-      <input id="week-date" type="date" [value]="selectedWeekStart" (change)="onDateChange($event)" />
+      <input id="week-date" type="date" [value]="anchorDate()" (change)="onDateChange($event)" />
     </div>
 
     <div class="next-controls">
-      <button type="button" class="nav-button arrow-btn" aria-label="Semana siguiente" (click)="nextWeek()"
-        [disabled]="isCurrentWeek">
-        <span class="btn-label">Semana siguiente</span>
+      <button type="button" class="nav-button arrow-btn" aria-label="Período siguiente" (click)="nextPeriod()"
+        [disabled]="isCurrentPeriod()">
+        <span class="btn-label">Siguiente</span>
         <span aria-hidden="true">→</span>
       </button>
 
-      @if (!isCurrentWeek) {
-      <button type="button" class="current-button" (click)="currentWeek()">
-        Volver a esta semana
+      @if (!isCurrentPeriod()) {
+      <button type="button" class="current-button" (click)="currentPeriod()">
+        Volver al actual
       </button>
       }
     </div>
@@ -33,23 +48,33 @@
 
   @if (loading) {
   <div class="feedback" role="status">
-    Cargando historial semanal...
+    Cargando historial...
   </div>
   } @else if (errorMessage) {
   <div class="feedback error" role="alert">
     <p>{{ errorMessage }}</p>
-    <button type="button" class="nav-button" (click)="loadWeek()">
+    <button type="button" class="nav-button" (click)="loadSummary()">
       Reintentar
     </button>
   </div>
   } @else if (summary) {
-  <app-weekly-summary-cards [averages]="summary.averages" [registeredDays]="summary.progress.registeredDays"
-    [totalDays]="summary.progress.totalDays" />
+  <app-weekly-summary-cards
+    [averages]="summary.averages"
+    [registeredDays]="summary.progress.registeredDays"
+    [totalDays]="summary.progress.totalDays"
+    [periodLabel]="progressCardTitle()"
+  />
 
-  <app-weekly-days-table [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  @if (period() === 'week') {
+    <app-weekly-days-table [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  } @else if (period() === 'biweekly') {
+    <app-biweekly-days-carousel [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  } @else {
+    <app-monthly-overview [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  }
   }
 
-  <!-- MODAL: DETALLE DE COMIDAS DEL DÍA -->
+  <!-- MODAL: DETALLE DE COMIDAS DEL DÍA (igual que antes) -->
   @if (selectedDaySummary(); as day) {
   <div class="modal-backdrop" (click)="closeDayDetail()">
     <section class="day-detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
@@ -77,8 +102,7 @@
         <article class="detail-group-card">
           <div class="detail-group-header">
             <h3>{{ group.label }}</h3>
-            <span>{{ group.totals.kcal }} kcal · P {{ group.totals.protein }}g · C {{ group.totals.carbs }}g · G {{
-              group.totals.fat }}g</span>
+            <span>{{ group.totals.kcal }} kcal · P {{ group.totals.protein }}g · C {{ group.totals.carbs }}g · G {{ group.totals.fat }}g</span>
           </div>
 
           <ul class="detail-items-list">
@@ -104,5 +128,4 @@
     </section>
   </div>
   }
-  
 </main>

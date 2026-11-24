@@ -494,3 +494,43 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+/* Solapas Semanal / 15 días / Mensual */
+.period-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 13px;
+  background: #eaf1e6;
+  border: 1px solid #dce6d7;
+  gap: 4px;
+}
+
+.period-tabs button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5b705e;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.period-tabs button.active {
+  background: #fff;
+  color: #24583c;
+  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
+}
+
+@media (max-width: 720px) {
+  .period-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .period-tabs button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}

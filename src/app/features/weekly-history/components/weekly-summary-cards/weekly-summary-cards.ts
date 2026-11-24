@@ -12,7 +12,8 @@ export class WeeklySummaryCardsComponent {
   averages = input.required<WeeklyAverages>();
   registeredDays = input.required<number>();
   totalDays = input(7);
-
+  periodLabel = input('Registro semanal');
+  
   format(value: number | null | undefined, decimals = 0): string {
     if (value == null) return '—';
 

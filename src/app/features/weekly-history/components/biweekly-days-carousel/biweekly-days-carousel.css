@@ -1,0 +1,123 @@
+:host {
+  display: block;
+  margin-top: 27px;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #2b4e35;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.section-heading p {
+  margin: 6px 0 0;
+  color: #78867a;
+  font-size: 12px;
+}
+
+.view-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eaf1e6;
+  border: 1px solid #dce6d7;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-tabs button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5b705e;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.view-tabs button.active {
+  background: #fff;
+  color: #24583c;
+  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
+}
+
+.carousel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pager-btn {
+  padding: 7px 12px;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  background: #f8faf7;
+  color: #32764b;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.pager-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd8ca;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.dot.active {
+  width: 22px;
+  background: #32764b;
+}
+
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* Quitamos el margin-top interno del componente embebido */
+.carousel-slide app-weekly-days-table {
+  margin-top: 0;
+}

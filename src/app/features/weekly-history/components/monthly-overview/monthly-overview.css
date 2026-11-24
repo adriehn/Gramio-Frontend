@@ -1,0 +1,199 @@
+:host {
+  display: block;
+  margin-top: 27px;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #2b4e35;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.section-heading p {
+  margin: 6px 0 0;
+  color: #78867a;
+  font-size: 12px;
+}
+
+.view-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eaf1e6;
+  border: 1px solid #dce6d7;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-tabs button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5b705e;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.view-tabs button.active {
+  background: #fff;
+  color: #24583c;
+  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
+}
+
+.card-box {
+  border: 1px solid #e2eade;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
+  padding: 20px 16px 16px;
+}
+
+.macro-legend,
+.heatmap-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #526a55;
+}
+
+.macro-legend span,
+.heatmap-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dot.protein, .v-fill.protein { background: #3c8d57; }
+.dot.carbs, .v-fill.carbs { background: #3b82c4; }
+.dot.fat, .v-fill.fat { background: #df8234; }
+
+.buckets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bucket-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border: 1px solid #edf2ea;
+  border-radius: 14px;
+  background: #fbfcf9;
+}
+
+.bars-cluster {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  height: 130px;
+  width: 100%;
+  border-bottom: 1px dashed #dce6d7;
+}
+
+.v-track {
+  width: 14px;
+  height: 100%;
+  border-radius: 999px;
+  background: #eef3eb;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.v-fill {
+  width: 100%;
+  border-radius: 999px;
+  transition: height 0.35s ease;
+}
+
+.v-fill.protein.over { background: linear-gradient(180deg, #18e066, #27b85c); }
+.v-fill.carbs.over { background: linear-gradient(180deg, #29b6ff, #2484e8); }
+.v-fill.fat.over { background: linear-gradient(180deg, #ff991f, #eb7515); }
+
+.bucket-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.bucket-footer strong { font-size: 13px; color: #2b4e35; }
+.bucket-footer .range { font-size: 10px; color: #879387; }
+.bucket-footer .kcal { margin-top: 4px; font-size: 12px; font-weight: 800; color: #32764b; }
+.bucket-footer small { font-size: 10px; color: #78867a; }
+
+/* Heatmap 30 días */
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.swatch.on-target, .day-cell.on-target { background: #e3f4e8; border-color: #a9d7b7; color: #1f5c35; }
+.swatch.moderate, .day-cell.moderate { background: #fdf3dc; border-color: #ebd094; color: #8a5a14; }
+.swatch.off-target, .day-cell.off-target { background: #fbe7e4; border-color: #e9b6ae; color: #9c382c; }
+.swatch.empty, .day-cell.empty { background: #f4f6f3; border-color: #e4e9e2; color: #97a398; }
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.day-cell:not(:disabled):hover { transform: translateY(-2px); }
+.day-cell:disabled { cursor: default; opacity: 0.65; }
+
+.cell-date { font-size: 10px; font-weight: 700; opacity: 0.8; }
+.cell-kcal { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: #78867a;
+}
+
+@media (max-width: 650px) {
+  .buckets-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .heatmap-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+}
