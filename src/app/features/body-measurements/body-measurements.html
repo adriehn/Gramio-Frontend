@@ -7,19 +7,13 @@
     </div>
 
     <div class="header-actions-group">
-      <button
-        type="button"
-        class="button button-primary"
-        [class.button-capped]="isCurrentWeekWeightFull"
+      <button type="button" class="button button-primary" [class.button-capped]="isCurrentWeekWeightFull"
         [title]="isCurrentWeekWeightFull ? 'Ya cargaste los 3 pesajes de esta semana (podés cargar de semanas anteriores)' : 'Registrar pesaje'"
         (click)="openWeightForm()">
         <span aria-hidden="true">＋</span> Registrar peso ({{ currentWeekWeightCount }}/3)
       </button>
 
-      <button
-        type="button"
-        class="button button-secondary"
-        [class.button-capped]="currentWeekHasMeasurements"
+      <button type="button" class="button button-secondary" [class.button-capped]="currentWeekHasMeasurements"
         [title]="currentWeekHasMeasurements ? 'Ya registraste medidas esta semana (podés cargar de semanas anteriores)' : 'Registrar perímetros y grasa corporal'"
         (click)="openMeasurementsForm()">
         <span aria-hidden="true">＋</span> Medidas {{ currentWeekHasMeasurements ? '(1/1)' : '' }}
@@ -36,64 +30,59 @@
   </header>
 
   @if (errorMessage) {
-    <div class="notice notice-error" role="alert">
-      <span>{{ errorMessage }}</span>
-      <button type="button" class="notice-close" aria-label="Cerrar aviso" (click)="errorMessage = ''">×</button>
-    </div>
+  <div class="notice notice-error" role="alert">
+    <span>{{ errorMessage }}</span>
+    <button type="button" class="notice-close" aria-label="Cerrar aviso" (click)="errorMessage = ''">×</button>
+  </div>
   }
 
   @if (successMessage) {
-    <div class="notice notice-success" role="status">
-      <span>{{ successMessage }}</span>
-      <button type="button" class="notice-close" aria-label="Cerrar aviso" (click)="successMessage = ''">×</button>
-    </div>
+  <div class="notice notice-success" role="status">
+    <span>{{ successMessage }}</span>
+    <button type="button" class="notice-close" aria-label="Cerrar aviso" (click)="successMessage = ''">×</button>
+  </div>
   }
 
   @if (formVisible) {
-    <div class="measurement-backdrop" (click)="cancelForm()">
-      <section
-        class="measurement-modal"
-        [class.weight-only-modal]="formMode === 'weight'"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="measurement-form-title"
-        (click)="$event.stopPropagation()">
+  <div class="measurement-backdrop" (click)="cancelForm()">
+    <section class="measurement-modal" [class.weight-only-modal]="formMode === 'weight'" role="dialog" aria-modal="true"
+      aria-labelledby="measurement-form-title" (click)="$event.stopPropagation()">
 
-        <div class="panel-heading">
-          <div>
-            <span class="eyebrow">
-              {{ formMode === 'weight' ? 'CONTROL DE PESO (MÁX. 3/SEMANA)' : 'PERÍMETROS CORPORALES (1/SEMANA)' }}
-            </span>
-            <h2 id="measurement-form-title">
-              @if (formMode === 'weight') {
-                {{ editingId ? 'Editar pesaje' : 'Registrar peso' }}
-              } @else {
-                {{ editingId ? 'Editar medidas corporales' : 'Nueva medición corporal' }}
-              }
-            </h2>
-            <p>
-              @if (formMode === 'weight') {
-                Pesate en condiciones similares (idealmente en ayunas) para mejorar la precisión del TDEE observado.
-              } @else {
-                Completá solo los perímetros que mediste. Los campos vacíos no se guardan como cero.
-              }
-            </p>
-          </div>
-
-          <button type="button" class="icon-button" aria-label="Cerrar formulario" (click)="cancelForm()">
-            ×
-          </button>
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">
+            {{ formMode === 'weight' ? 'CONTROL DE PESO (MÁX. 3/SEMANA)' : 'PERÍMETROS CORPORALES (1/SEMANA)' }}
+          </span>
+          <h2 id="measurement-form-title">
+            @if (formMode === 'weight') {
+            {{ editingId ? 'Editar pesaje' : 'Registrar peso' }}
+            } @else {
+            {{ editingId ? 'Editar medidas corporales' : 'Nueva medición corporal' }}
+            }
+          </h2>
+          <p>
+            @if (formMode === 'weight') {
+            Pesate en condiciones similares (idealmente en ayunas) para mejorar la precisión del TDEE observado.
+            } @else {
+            Completá solo los perímetros que mediste. Los campos vacíos no se guardan como cero.
+            }
+          </p>
         </div>
 
-    
+        <button type="button" class="icon-button" aria-label="Cerrar formulario" (click)="cancelForm()">
+          ×
+        </button>
+      </div>
 
-        <form class="modal-form-shell" [formGroup]="form" (ngSubmit)="saveMeasurement()" novalidate>
+
+
+      <form class="modal-form-shell" [formGroup]="form" (ngSubmit)="saveMeasurement()" novalidate>
         <div class="modal-scroll-area">
           @if (formMode === 'measurements') {
-            <button type="button" class="education-help-button" (click)="openGuide()">
-              <span aria-hidden="true">ⓘ</span>
-              ¿Cómo tomar las medidas?
-            </button>
+          <button type="button" class="education-help-button" (click)="openGuide()">
+            <span aria-hidden="true">ⓘ</span>
+            ¿Cómo tomar las medidas?
+          </button>
           }
 
           <div class="form-section">
@@ -103,73 +92,74 @@
                 <span>Fecha de medición <b>*</b></span>
                 <input type="date" formControlName="measured_on" required />
                 @if (form.controls.measured_on.touched && form.controls.measured_on.invalid) {
-                  <small class="field-error">La fecha es obligatoria.</small>
+                <small class="field-error">La fecha es obligatoria.</small>
                 }
               </label>
 
               @if (formMode === 'weight') {
-                <label class="field">
-                  <span>Peso corporal <small>kg</small> <b>*</b></span>
-                  <input type="number" formControlName="weight_kg" min="20" max="400" step="0.1" placeholder="Ej. 84,5" />
-                  @if (form.controls.weight_kg.touched && form.controls.weight_kg.invalid) {
-                    <small class="field-error">Ingresá un peso entre 20 y 400 kg.</small>
-                  }
-                </label>
+              <label class="field">
+                <span>Peso corporal <small>kg</small> <b>*</b></span>
+                <input type="number" formControlName="weight_kg" min="20" max="400" step="0.1" placeholder="Ej. 84,5" />
+                @if (form.controls.weight_kg.touched && form.controls.weight_kg.invalid) {
+                <small class="field-error">Ingresá un peso entre 20 y 400 kg.</small>
+                }
+              </label>
               } @else {
-                <label class="field">
-                  <span>Grasa corporal <small>%</small></span>
-                  <input type="number" formControlName="body_fat_pct" min="1" max="75" step="0.1" placeholder="Opcional" />
-                  @if (form.controls.body_fat_pct.touched && form.controls.body_fat_pct.invalid) {
-                    <small class="field-error">Ingresá un porcentaje entre 1 y 75.</small>
-                  }
-                </label>
+              <label class="field">
+                <span>Grasa corporal <small>%</small></span>
+                <input type="number" formControlName="body_fat_pct" min="1" max="75" step="0.1"
+                  placeholder="Opcional" />
+                @if (form.controls.body_fat_pct.touched && form.controls.body_fat_pct.invalid) {
+                <small class="field-error">Ingresá un porcentaje entre 1 y 75.</small>
+                }
+              </label>
               }
             </div>
           </div>
 
           @if (formMode === 'measurements') {
-            <div class="form-section">
-              <h3>Medidas corporales <span>cm</span></h3>
+          <div class="form-section">
+            <h3>Medidas corporales <span>cm</span></h3>
 
-              <div class="form-grid">
-                <label class="field">
-                  <span class="field-label-with-help">Cuello</span>
-                  <input type="number" formControlName="neck_cm" min="10" max="100" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Hombros</span>
-                  <input type="number" formControlName="shoulders_cm" min="20" max="200" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Pecho</span>
-                  <input type="number" formControlName="chest_cm" min="20" max="200" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Brazo relajado</span>
-                  <input type="number" formControlName="arm_relaxed_cm" min="10" max="100" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Brazo flexionado</span>
-                  <input type="number" formControlName="arm_flexed_cm" min="10" max="100" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Cintura</span>
-                  <input type="number" formControlName="waist_cm" min="20" max="200" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Cadera</span>
-                  <input type="number" formControlName="hip_cm" min="20" max="200" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Muslo</span>
-                  <input type="number" formControlName="thigh_cm" min="20" max="120" step="0.1" placeholder="—" />
-                </label>
-                <label class="field">
-                  <span class="field-label-with-help">Pantorrilla</span>
-                  <input type="number" formControlName="calf_cm" min="10" max="80" step="0.1" placeholder="—" />
-                </label>
-              </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label-with-help">Cuello</span>
+                <input type="number" formControlName="neck_cm" min="10" max="100" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Hombros</span>
+                <input type="number" formControlName="shoulders_cm" min="20" max="200" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Pecho</span>
+                <input type="number" formControlName="chest_cm" min="20" max="200" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Brazo relajado</span>
+                <input type="number" formControlName="arm_relaxed_cm" min="10" max="100" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Brazo flexionado</span>
+                <input type="number" formControlName="arm_flexed_cm" min="10" max="100" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Cintura</span>
+                <input type="number" formControlName="waist_cm" min="20" max="200" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Cadera</span>
+                <input type="number" formControlName="hip_cm" min="20" max="200" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Muslo</span>
+                <input type="number" formControlName="thigh_cm" min="20" max="120" step="0.1" placeholder="—" />
+              </label>
+              <label class="field">
+                <span class="field-label-with-help">Pantorrilla</span>
+                <input type="number" formControlName="calf_cm" min="10" max="80" step="0.1" placeholder="—" />
+              </label>
             </div>
+          </div>
           }
 
           <div class="form-section notes-section">
@@ -177,7 +167,8 @@
               <span class="notes-button-icon" aria-hidden="true">📝</span>
               <span class="notes-button-content">
                 <strong>{{ form.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
-                <small>{{ form.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del registro' }}</small>
+                <small>{{ form.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del
+                  registro' }}</small>
               </span>
               <span class="notes-button-arrow" aria-hidden="true">›</span>
             </button>
@@ -193,8 +184,8 @@
           </button>
         </footer>
       </form>
-      </section>
-    </div>
+    </section>
+  </div>
   }
 
   <section class="panel chart-panel">
@@ -205,177 +196,191 @@
         <p>Elegí una métrica para ver cómo cambia entre tus registros.</p>
       </div>
 
-      <label class="select-field">
-        <span>Métrica</span>
-        <select [value]="selectedMetric" (change)="setMetric($any($event.target).value)">
-          @for (metric of metricOptions; track metric.key) {
+      <div class="chart-controls">
+        <label class="select-field">
+          <span>Métrica</span>
+          <select [value]="selectedMetric" (change)="setMetric($any($event.target).value)">
+            @for (metric of metricOptions; track metric.key) {
             <option [value]="metric.key">{{ metric.label }}</option>
-          }
-        </select>
-      </label>
+            }
+          </select>
+        </label>
+
+        <label class="select-field period-select-mobile">
+          <span>Período</span>
+          <select [value]="period" (change)="setPeriod($any($event.target).value)">
+            <option value="3m">3 meses</option>
+            <option value="6m">6 meses</option>
+            <option value="1y">1 año</option>
+            <option value="all">Todo</option>
+          </select>
+        </label>
+      </div>
     </div>
 
-    <div class="period-tabs" aria-label="Período del gráfico">
+    <div class="period-tabs chart-period-tabs" aria-label="Período del gráfico">
       <button type="button" [class.selected]="period === '3m'" (click)="setPeriod('3m')">3 meses</button>
       <button type="button" [class.selected]="period === '6m'" (click)="setPeriod('6m')">6 meses</button>
       <button type="button" [class.selected]="period === '1y'" (click)="setPeriod('1y')">1 año</button>
       <button type="button" [class.selected]="period === 'all'" (click)="setPeriod('all')">Todo</button>
     </div>
 
+
+
     @if (chartPoints.length) {
-      <div class="chart-summary">
-        <div>
-          <span>Último valor del período</span>
-          <strong>{{ formatValue(lastChartValue, selectedMetricOption.unit) }}</strong>
-        </div>
-
-        <div>
-          <span>Cambio en el período</span>
-          <strong [class.positive]="chartChange !== null && chartChange < 0"
-            [class.negative]="chartChange !== null && chartChange > 0">
-            {{ formatDifference(chartChange, selectedMetricOption.unit) }}
-          </strong>
-        </div>
-
-        <div>
-          <span>Registros graficados</span>
-          <strong>{{ chartPoints.length }}</strong>
-        </div>
+    <div class="chart-summary">
+      <div>
+        <span>Último valor del período</span>
+        <strong>{{ formatValue(lastChartValue, selectedMetricOption.unit) }}</strong>
       </div>
 
-      <div class="chart-wrap" role="group"
-        [attr.aria-label]="'Gráfico de ' + selectedMetricOption.label + ' con ' + chartPoints.length + ' registros'">
-        <svg [attr.viewBox]="'0 0 ' + chartLayout.width + ' ' + chartLayout.height" preserveAspectRatio="xMidYMid meet"
-          class="trend-chart" role="img" aria-label="Gráfico de evolución de medidas corporales">
+      <div>
+        <span>Cambio en el período</span>
+        <strong [class.positive]="chartChange !== null && chartChange < 0"
+          [class.negative]="chartChange !== null && chartChange > 0">
+          {{ formatDifference(chartChange, selectedMetricOption.unit) }}
+        </strong>
+      </div>
 
-          <defs>
-            <linearGradient id="measurementAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#47966b" stop-opacity="0.22" />
-              <stop offset="100%" stop-color="#47966b" stop-opacity="0.015" />
-            </linearGradient>
+      <div>
+        <span>Registros graficados</span>
+        <strong>{{ chartPoints.length }}</strong>
+      </div>
+    </div>
 
-            <linearGradient id="measurementLineGradient" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#65a875" />
-              <stop offset="100%" stop-color="#287249" />
-            </linearGradient>
-          </defs>
+    <div class="chart-wrap" role="group"
+      [attr.aria-label]="'Gráfico de ' + selectedMetricOption.label + ' con ' + chartPoints.length + ' registros'">
+      <svg [attr.viewBox]="'0 0 ' + chartLayout.width + ' ' + chartLayout.height" preserveAspectRatio="xMidYMid meet"
+        class="trend-chart" role="img" aria-label="Gráfico de evolución de medidas corporales">
 
-          <!-- Ejes -->
-          <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="chartLayout.plotTop" [attr.x2]="chartLayout.axisLeft"
-            [attr.y2]="chartLayout.plotBottom" class="chart-axis" />
+        <defs>
+          <linearGradient id="measurementAreaGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#47966b" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#47966b" stop-opacity="0.015" />
+          </linearGradient>
 
-          <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="chartLayout.plotBottom" [attr.x2]="chartLayout.axisRight"
-            [attr.y2]="chartLayout.plotBottom" class="chart-axis" />
+          <linearGradient id="measurementLineGradient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#65a875" />
+            <stop offset="100%" stop-color="#287249" />
+          </linearGradient>
+        </defs>
 
-          <!-- Escala vertical -->
-          @for (tick of chartTicks; track tick.value) {
-            <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="tick.y" [attr.x2]="chartLayout.axisRight" [attr.y2]="tick.y"
-              class="chart-gridline" />
+        <!-- Ejes -->
+        <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="chartLayout.plotTop" [attr.x2]="chartLayout.axisLeft"
+          [attr.y2]="chartLayout.plotBottom" class="chart-axis" />
 
-            <text [attr.x]="chartLayout.axisLabelX" [attr.y]="tick.y + 3.5" class="chart-axis-label" text-anchor="end">
-              {{ tick.label }}
-            </text>
-          }
+        <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="chartLayout.plotBottom" [attr.x2]="chartLayout.axisRight"
+          [attr.y2]="chartLayout.plotBottom" class="chart-axis" />
 
-          <!-- Área y línea -->
-          @if (chartPoints.length > 1) {
-            <path class="chart-area" [attr.d]="chartAreaPath" />
-            <polyline class="chart-line" [attr.points]="chartPolyline" />
-          }
+        <!-- Escala vertical -->
+        @for (tick of chartTicks; track tick.value) {
+        <line [attr.x1]="chartLayout.axisLeft" [attr.y1]="tick.y" [attr.x2]="chartLayout.axisRight" [attr.y2]="tick.y"
+          class="chart-gridline" />
 
-          <!-- Guía del punto seleccionado -->
-          @if (activeChartPoint; as active) {
-            <line class="chart-active-guide" [attr.x1]="active.x" [attr.y1]="chartLayout.plotTop" [attr.x2]="active.x"
-              [attr.y2]="chartLayout.plotBottom" />
-          }
+        <text [attr.x]="chartLayout.axisLabelX" [attr.y]="tick.y + 3.5" class="chart-axis-label" text-anchor="end">
+          {{ tick.label }}
+        </text>
+        }
 
-          <!-- Puntos interactivos -->
-          @for (point of chartPoints; track point.date) {
-            <circle class="chart-dot-halo"
-              [class.active]="hoveredChartDate === point.date || selectedChartDate === point.date" [attr.cx]="point.x"
-              [attr.cy]="point.y" [attr.r]="hoveredChartDate === point.date || selectedChartDate === point.date ? 10 : 0" />
+        <!-- Área y línea -->
+        @if (chartPoints.length > 1) {
+        <path class="chart-area" [attr.d]="chartAreaPath" />
+        <polyline class="chart-line" [attr.points]="chartPolyline" />
+        }
 
-            <!-- Área táctil invisible -->
-            <circle class="chart-dot-hit" [attr.cx]="point.x" [attr.cy]="point.y" r="13" tabindex="0" role="button"
-              [attr.aria-label]="formatDate(point.date) + ': ' + formatValue(point.value, selectedMetricOption.unit)"
-              [attr.aria-pressed]="selectedChartDate === point.date" (mouseenter)="onChartPointEnter(point.date)"
-              (mouseleave)="onChartPointLeave()" (focus)="onChartPointFocus(point.date)" (blur)="onChartPointBlur()"
-              (click)="selectChartPoint(point.date)" (keydown)="onChartPointKeydown($event, point.date)">
+        <!-- Guía del punto seleccionado -->
+        @if (activeChartPoint; as active) {
+        <line class="chart-active-guide" [attr.x1]="active.x" [attr.y1]="chartLayout.plotTop" [attr.x2]="active.x"
+          [attr.y2]="chartLayout.plotBottom" />
+        }
 
-              <title>
-                {{ formatDate(point.date) }}:
-                {{ formatValue(point.value, selectedMetricOption.unit) }}
-              </title>
-            </circle>
+        <!-- Puntos interactivos -->
+        @for (point of chartPoints; track point.date) {
+        <circle class="chart-dot-halo"
+          [class.active]="hoveredChartDate === point.date || selectedChartDate === point.date" [attr.cx]="point.x"
+          [attr.cy]="point.y" [attr.r]="hoveredChartDate === point.date || selectedChartDate === point.date ? 10 : 0" />
 
-            <!-- Círculo visible -->
-            <circle class="chart-dot" [class.active]="hoveredChartDate === point.date || selectedChartDate === point.date"
-              [attr.cx]="point.x" [attr.cy]="point.y"
-              [attr.r]="hoveredChartDate === point.date || selectedChartDate === point.date ? 6 : 4" />
-          }
+        <!-- Área táctil invisible -->
+        <circle class="chart-dot-hit" [attr.cx]="point.x" [attr.cy]="point.y" r="13" tabindex="0" role="button"
+          [attr.aria-label]="formatDate(point.date) + ': ' + formatValue(point.value, selectedMetricOption.unit)"
+          [attr.aria-pressed]="selectedChartDate === point.date" (mouseenter)="onChartPointEnter(point.date)"
+          (mouseleave)="onChartPointLeave()" (focus)="onChartPointFocus(point.date)" (blur)="onChartPointBlur()"
+          (click)="selectChartPoint(point.date)" (keydown)="onChartPointKeydown($event, point.date)">
 
-          <!-- Tooltip -->
-          @if (activeChartPoint; as active) {
-            <g class="chart-tooltip" pointer-events="none">
-              <rect class="chart-tooltip-bg" [attr.x]="active.tooltipX" [attr.y]="active.tooltipY"
-                [attr.width]="active.tooltipWidth" [attr.height]="active.tooltipHeight" rx="8" />
+          <title>
+            {{ formatDate(point.date) }}:
+            {{ formatValue(point.value, selectedMetricOption.unit) }}
+          </title>
+        </circle>
 
-              <text class="chart-tooltip-date" [attr.x]="active.tooltipX + active.tooltipWidth / 2"
-                [attr.y]="active.tooltipY + 16" text-anchor="middle">
-                {{ formatDate(active.date) }}
-              </text>
+        <!-- Círculo visible -->
+        <circle class="chart-dot" [class.active]="hoveredChartDate === point.date || selectedChartDate === point.date"
+          [attr.cx]="point.x" [attr.cy]="point.y"
+          [attr.r]="hoveredChartDate === point.date || selectedChartDate === point.date ? 6 : 4" />
+        }
 
-              <text class="chart-tooltip-value" [attr.x]="active.tooltipX + active.tooltipWidth / 2"
-                [attr.y]="active.tooltipY + 32" text-anchor="middle">
-                {{ formatValue(active.value, selectedMetricOption.unit) }}
-              </text>
-            </g>
-          }
+        <!-- Tooltip -->
+        @if (activeChartPoint; as active) {
+        <g class="chart-tooltip" pointer-events="none">
+          <rect class="chart-tooltip-bg" [attr.x]="active.tooltipX" [attr.y]="active.tooltipY"
+            [attr.width]="active.tooltipWidth" [attr.height]="active.tooltipHeight" rx="8" />
 
-          <!-- Fechas -->
-          @for (dateLabel of chartDateLabels; track dateLabel.x; let i = $index) {
-            <text [attr.x]="dateLabel.x" [attr.y]="chartLayout.dateLabelY" class="chart-date-label" [attr.text-anchor]="
+          <text class="chart-tooltip-date" [attr.x]="active.tooltipX + active.tooltipWidth / 2"
+            [attr.y]="active.tooltipY + 16" text-anchor="middle">
+            {{ formatDate(active.date) }}
+          </text>
+
+          <text class="chart-tooltip-value" [attr.x]="active.tooltipX + active.tooltipWidth / 2"
+            [attr.y]="active.tooltipY + 32" text-anchor="middle">
+            {{ formatValue(active.value, selectedMetricOption.unit) }}
+          </text>
+        </g>
+        }
+
+        <!-- Fechas -->
+        @for (dateLabel of chartDateLabels; track dateLabel.x; let i = $index) {
+        <text [attr.x]="dateLabel.x" [attr.y]="chartLayout.dateLabelY" class="chart-date-label" [attr.text-anchor]="
               i === 0 ? 'start' :
               i === chartDateLabels.length - 1 ? 'end' : 'middle'
             ">
-              {{ dateLabel.label }}
-            </text>
-          }
-        </svg>
-      </div>
+          {{ dateLabel.label }}
+        </text>
+        }
+      </svg>
+    </div>
 
-      <div class="chart-legend">
-        <span class="legend-dot"></span>
-        <span>{{ selectedMetricOption.label }} ({{ selectedMetricOption.unit }})</span>
-        <span class="legend-unit">{{ chartPoints.length }} registros</span>
-      </div>
+    <div class="chart-legend">
+      <span class="legend-dot"></span>
+      <span>{{ selectedMetricOption.label }} ({{ selectedMetricOption.unit }})</span>
+      <span class="legend-unit">{{ chartPoints.length }} registros</span>
+    </div>
 
-      <div class="chart-extremes">
-        <span>
-          <i class="extreme-mark extreme-min"></i>
-          Mínimo:
-          <strong>{{ formatValue(chartMin, selectedMetricOption.unit) }}</strong>
-        </span>
+    <div class="chart-extremes">
+      <span>
+        <i class="extreme-mark extreme-min"></i>
+        Mínimo:
+        <strong>{{ formatValue(chartMin, selectedMetricOption.unit) }}</strong>
+      </span>
 
-        <span>
-          <i class="extreme-mark extreme-max"></i>
-          Máximo:
-          <strong>{{ formatValue(chartMax, selectedMetricOption.unit) }}</strong>
-        </span>
-      </div>
+      <span>
+        <i class="extreme-mark extreme-max"></i>
+        Máximo:
+        <strong>{{ formatValue(chartMax, selectedMetricOption.unit) }}</strong>
+      </span>
+    </div>
 
-      <p class="chart-footnote">
-        Los puntos representan registros reales; no se interpolan datos faltantes.
-        Una subida o bajada aislada no determina por sí sola un cambio de grasa o músculo.
-      </p>
+    <p class="chart-footnote">
+      Los puntos representan registros reales; no se interpolan datos faltantes.
+      Una subida o bajada aislada no determina por sí sola un cambio de grasa o músculo.
+    </p>
     } @else {
-      <div class="empty-state compact-empty">
-        <span class="empty-icon">⌁</span>
-        <h3>Todavía no hay datos para este gráfico</h3>
-        <p>
-          Guardá mediciones de {{ selectedMetricOption.label.toLocaleLowerCase() }} y aparecerán acá.
-        </p>
-      </div>
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">⌁</span>
+      <h3>Todavía no hay datos para este gráfico</h3>
+      <p>
+        Guardá mediciones de {{ selectedMetricOption.label.toLocaleLowerCase() }} y aparecerán acá.
+      </p>
+    </div>
     }
   </section>
 
@@ -390,359 +395,489 @@
       <div class="period-tabs comparison-tabs" role="tablist" aria-label="Tipo de estudio a comparar">
         <button type="button" role="tab" [class.selected]="compareTab === 'measurements'"
           (click)="compareTab = 'measurements'">
-          Peso y Medidas
+          <span class="tab-label-desktop">Peso y Medidas</span>
+          <span class="tab-label-mobile">Medidas</span>
         </button>
         <button type="button" role="tab" [class.selected]="compareTab === 'inbody'" (click)="compareTab = 'inbody'">
           InBody ({{ inbodyStudies.length }})
         </button>
         <button type="button" role="tab" [class.selected]="compareTab === 'antro'" (click)="compareTab = 'antro'">
-          Antropometría ({{ antroStudies.length }})
+          <span class="tab-label-desktop">Antropometría ({{ antroStudies.length }})</span>
+          <span class="tab-label-mobile">Antro ({{ antroStudies.length }})</span>
         </button>
       </div>
     </div>
 
     <!-- SOLAPA 1: PESO Y MEDIDAS -->
     @if (compareTab === 'measurements') {
-      @if (measurements.length >= 2) {
-        <div class="compare-selects">
-          <label class="field">
-            <span>Desde</span>
-            <select [(ngModel)]="compareFromId" [ngModelOptions]="{standalone: true}">
-              @for (item of measurements; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }}</option>
+    @if (measurements.length >= 2) {
+    <div class="compare-selects">
+      <label class="field">
+        <span>Desde</span>
+        <select [(ngModel)]="compareFromId" [ngModelOptions]="{standalone: true}">
+          @for (item of measurements; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }}</option>
+          }
+        </select>
+      </label>
+
+      <span class="compare-arrow" aria-hidden="true">→</span>
+
+      <label class="field">
+        <span>Hasta</span>
+        <select [(ngModel)]="compareToId" [ngModelOptions]="{standalone: true}">
+          @for (item of measurements; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (comparisonFrom && comparisonTo && comparisonFrom.id === comparisonTo.id) {
+    <p class="inline-hint">Elegí dos fechas distintas para comparar los cambios.</p>
+    } @else {
+    <!-- Vista Desktop -->
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Medida</th>
+            <th>{{ comparisonFrom ? formatShortDate(comparisonFrom.measured_on) : 'Desde' }}</th>
+            <th>{{ comparisonTo ? formatShortDate(comparisonTo.measured_on) : 'Hasta' }}</th>
+            <th>Diferencia</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of comparisonMetrics; track row.option.key) {
+          <tr>
+            <td>{{ row.option.label }}</td>
+            <td>{{ formatValue(row.from, row.option.unit) }}</td>
+            <td>{{ formatValue(row.to, row.option.unit) }}</td>
+            <td>
+              @if (row.difference !== null) {
+              <span class="difference-pill" [class.positive]="row.difference < 0"
+                [class.negative]="row.difference > 0">{{ formatDifference(row.difference, row.option.unit) }}</span>
+              } @else {
+              <span class="muted">—</span>
               }
-            </select>
-          </label>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-          <label class="field">
-            <span>Hasta</span>
-            <select [(ngModel)]="compareToId" [ngModelOptions]="{standalone: true}">
-              @for (item of measurements; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }}</option>
-              }
-            </select>
-          </label>
+    <!-- Vista Mobile -->
+    <div class="comparison-mobile-list">
+      <div class="comparison-mobile-header">
+        <span>
+          {{ comparisonFrom ? formatShortDate(comparisonFrom.measured_on) : 'Desde' }}
+          →
+          {{ comparisonTo ? formatShortDate(comparisonTo.measured_on) : 'Hasta' }}
+        </span>
+        <span>Diferencia</span>
+      </div>
+
+      @for (row of comparisonMetrics; track row.option.key) {
+      <div class="comparison-mobile-item">
+        <div class="comparison-mobile-top">
+          <span class="comparison-mobile-label">{{ row.option.label }}</span>
+          @if (row.difference !== null) {
+          <span class="difference-pill difference-badge" [class.positive]="row.difference < 0"
+            [class.negative]="row.difference > 0">
+            {{ formatDifference(row.difference, row.option.unit) }}
+          </span>
+          } @else {
+          <span class="muted">—</span>
+          }
         </div>
-
-        @if (comparisonFrom && comparisonTo && comparisonFrom.id === comparisonTo.id) {
-          <p class="inline-hint">Elegí dos fechas distintas para comparar los cambios.</p>
-        } @else {
-          <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead>
-                <tr>
-                  <th>Medida</th>
-                  <th>{{ comparisonFrom ? formatShortDate(comparisonFrom.measured_on) : 'Desde' }}</th>
-                  <th>{{ comparisonTo ? formatShortDate(comparisonTo.measured_on) : 'Hasta' }}</th>
-                  <th>Diferencia</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                @for (row of comparisonMetrics; track row.option.key) {
-                  <tr>
-                    <td>{{ row.option.label }}</td>
-                    <td>{{ formatValue(row.from, row.option.unit) }}</td>
-                    <td>{{ formatValue(row.to, row.option.unit) }}</td>
-                    <td>
-                      @if (row.difference !== null) {
-                        <span class="difference-pill" [class.positive]="row.difference < 0"
-                          [class.negative]="row.difference > 0">{{ formatDifference(row.difference, row.option.unit) }}</span>
-                      } @else {
-                        <span class="muted">—</span>
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      } @else {
-        <div class="empty-state compact-empty">
-          <span class="empty-icon">↔</span>
-          <h3>Necesitás al menos dos registros de medidas</h3>
-          <p>Cuando tengas más de una medición, vas a poder comparar los cambios entre fechas.</p>
+        <div class="comparison-mobile-values">
+          <span>{{ formatValue(row.from, row.option.unit) }}</span>
+          <span class="comparison-mobile-arrow" aria-hidden="true">→</span>
+          <strong>{{ formatValue(row.to, row.option.unit) }}</strong>
         </div>
+      </div>
       }
+    </div>
+    }
+    } @else {
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">↔</span>
+      <h3>Necesitás al menos dos registros de medidas</h3>
+      <p>Cuando tengas más de una medición, vas a poder comparar los cambios entre fechas.</p>
+    </div>
+    }
     }
 
     <!-- SOLAPA 2: ESTUDIO INBODY -->
     @if (compareTab === 'inbody') {
-      @if (inbodyStudies.length >= 1) {
-        <div class="compare-selects">
-          <label class="field">
-            <span>Período Base (Desde)</span>
-            <select [(ngModel)]="compareInBodyFromId" [ngModelOptions]="{standalone: true}">
-              @for (item of inbodyStudies; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.weight_kg, 'kg', 1) }})</option>
-              }
-            </select>
-          </label>
-
-          <label class="field">
-            <span>Período Comparado (Hasta)</span>
-            <select [(ngModel)]="compareInBodyToId" [ngModelOptions]="{standalone: true}">
-              @for (item of inbodyStudies; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.weight_kg, 'kg', 1) }})</option>
-              }
-            </select>
-          </label>
-        </div>
-
-        @if (inbodyFrom && inbodyTo) {
-          <div class="pie-comparison-grid">
-            <div class="pie-card">
-              <div class="pie-card-header">
-                <span class="eyebrow">COMPOSICIÓN DESDE</span>
-                <h3>{{ formatDate(inbodyFrom.measured_on) }} · {{ formatValue(inbodyFrom.weight_kg, 'kg', 1) }}</h3>
-              </div>
-
-              <div class="pie-visual-row">
-                <div class="pie-circle" [style.background]="pieGradient(buildInBodyPie(inbodyFrom))">
-                  <div class="pie-hole">
-                    <strong>{{ formatValue(inbodyFrom.body_fat_pct, '%', 1) }}</strong>
-                    <span>PGC</span>
-                  </div>
-                </div>
-
-                <ul class="pie-legend-list">
-                  @for (s of buildInBodyPie(inbodyFrom); track s.key) {
-                    <li>
-                      <span class="pie-swatch" [style.background]="s.color"></span>
-                      <span class="pie-label">{{ s.label }}</span>
-                      <strong>{{ formatValue(s.kg, 'kg', 1) }} ({{ formatValue(s.pct, '%', 1) }})</strong>
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
-
-            <div class="pie-card">
-              <div class="pie-card-header">
-                <span class="eyebrow">COMPOSICIÓN HASTA</span>
-                <h3>{{ formatDate(inbodyTo.measured_on) }} · {{ formatValue(inbodyTo.weight_kg, 'kg', 1) }}</h3>
-              </div>
-
-              <div class="pie-visual-row">
-                <div class="pie-circle" [style.background]="pieGradient(buildInBodyPie(inbodyTo))">
-                  <div class="pie-hole">
-                    <strong>{{ formatValue(inbodyTo.body_fat_pct, '%', 1) }}</strong>
-                    <span>PGC</span>
-                  </div>
-                </div>
-
-                <ul class="pie-legend-list">
-                  @for (s of buildInBodyPie(inbodyTo); track s.key) {
-                    <li>
-                      <span class="pie-swatch" [style.background]="s.color"></span>
-                      <span class="pie-label">{{ s.label }}</span>
-                      <strong>{{ formatValue(s.kg, 'kg', 1) }} ({{ formatValue(s.pct, '%', 1) }})</strong>
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead>
-                <tr>
-                  <th>Parámetro InBody</th>
-                  <th>{{ formatShortDate(inbodyFrom.measured_on) }}</th>
-                  <th>{{ formatShortDate(inbodyTo.measured_on) }}</th>
-                  <th>Diferencia</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of inbodyComparisonRows; track row.label) {
-                  <tr>
-                    <td>{{ row.label }}</td>
-                    <td>{{ formatValue(row.from, row.unit, row.decimals) }}</td>
-                    <td>{{ formatValue(row.to, row.unit, row.decimals) }}</td>
-                    <td>
-                      @if (row.diff !== null) {
-                        <span class="difference-pill" [class.positive]="row.invertColor ? row.diff <= 0 : row.diff >= 0"
-                          [class.negative]="row.invertColor ? row.diff > 0 : row.diff < 0">
-                          {{ formatDifference(row.diff, row.unit) }}
-                        </span>
-                      } @else {
-                        <span class="muted">—</span>
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-
-          @if (inbodyFrom.notes || inbodyTo.notes) {
-            <div class="study-notes-grid">
-              @if (inbodyFrom.notes) {
-                <div class="study-note-card">
-                  <strong>Notas ({{ formatShortDate(inbodyFrom.measured_on) }}):</strong>
-                  <p>{{ inbodyFrom.notes }}</p>
-                </div>
-              }
-              @if (inbodyTo.notes) {
-                <div class="study-note-card">
-                  <strong>Notas ({{ formatShortDate(inbodyTo.measured_on) }}):</strong>
-                  <p>{{ inbodyTo.notes }}</p>
-                </div>
-              }
-            </div>
+    @if (inbodyStudies.length >= 1) {
+    <div class="compare-selects">
+      <label class="field">
+        <span>
+          <span class="tab-label-desktop">Período Base (Desde)</span>
+          <span class="tab-label-mobile">Desde</span>
+        </span>
+        <select [(ngModel)]="compareInBodyFromId" [ngModelOptions]="{standalone: true}">
+          @for (item of inbodyStudies; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.weight_kg, 'kg', 1) }})
+          </option>
           }
-        }
-      } @else {
-        <div class="empty-state compact-empty">
-          <span class="empty-icon">⊕</span>
-          <h3>Todavía no cargaste estudios InBody</h3>
-          <p>Usá el botón “+ InBody” arriba para registrar tu primer informe de bioimpedancia.</p>
+        </select>
+      </label>
+
+      <span class="compare-arrow" aria-hidden="true">→</span>
+
+      <label class="field">
+        <span>
+          <span class="tab-label-desktop">Período Comparado (Hasta)</span>
+          <span class="tab-label-mobile">Hasta</span>
+        </span>
+        <select [(ngModel)]="compareInBodyToId" [ngModelOptions]="{standalone: true}">
+          @for (item of inbodyStudies; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.weight_kg, 'kg', 1) }})
+          </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (inbodyFrom && inbodyTo) {
+    <div class="pie-comparison-grid">
+      <div class="pie-card">
+        <div class="pie-card-header">
+          <span class="eyebrow">COMPOSICIÓN DESDE</span>
+          <h3>{{ formatDate(inbodyFrom.measured_on) }} · {{ formatValue(inbodyFrom.weight_kg, 'kg', 1) }}</h3>
         </div>
+
+        <div class="pie-visual-row">
+          <div class="pie-circle" [style.background]="pieGradient(buildInBodyPie(inbodyFrom))">
+            <div class="pie-hole">
+              <strong>{{ formatValue(inbodyFrom.body_fat_pct, '%', 1) }}</strong>
+              <span>PGC</span>
+            </div>
+          </div>
+
+          <ul class="pie-legend-list">
+            @for (s of buildInBodyPie(inbodyFrom); track s.key) {
+            <li>
+              <span class="pie-swatch" [style.background]="s.color"></span>
+              <span class="pie-label">{{ s.label }}</span>
+              <strong>{{ formatValue(s.kg, 'kg', 1) }} ({{ formatValue(s.pct, '%', 1) }})</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie-card">
+        <div class="pie-card-header">
+          <span class="eyebrow">COMPOSICIÓN HASTA</span>
+          <h3>{{ formatDate(inbodyTo.measured_on) }} · {{ formatValue(inbodyTo.weight_kg, 'kg', 1) }}</h3>
+        </div>
+
+        <div class="pie-visual-row">
+          <div class="pie-circle" [style.background]="pieGradient(buildInBodyPie(inbodyTo))">
+            <div class="pie-hole">
+              <strong>{{ formatValue(inbodyTo.body_fat_pct, '%', 1) }}</strong>
+              <span>PGC</span>
+            </div>
+          </div>
+
+          <ul class="pie-legend-list">
+            @for (s of buildInBodyPie(inbodyTo); track s.key) {
+            <li>
+              <span class="pie-swatch" [style.background]="s.color"></span>
+              <span class="pie-label">{{ s.label }}</span>
+              <strong>{{ formatValue(s.kg, 'kg', 1) }} ({{ formatValue(s.pct, '%', 1) }})</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista Desktop -->
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Parámetro InBody</th>
+            <th>{{ formatShortDate(inbodyFrom.measured_on) }}</th>
+            <th>{{ formatShortDate(inbodyTo.measured_on) }}</th>
+            <th>Diferencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of inbodyComparisonRows; track row.label) {
+          <tr>
+            <td>{{ row.label }}</td>
+            <td>{{ formatValue(row.from, row.unit, row.decimals) }}</td>
+            <td>{{ formatValue(row.to, row.unit, row.decimals) }}</td>
+            <td>
+              @if (row.diff !== null) {
+              <span class="difference-pill" [class.positive]="row.invertColor ? row.diff <= 0 : row.diff >= 0"
+                [class.negative]="row.invertColor ? row.diff > 0 : row.diff < 0">
+                {{ formatDifference(row.diff, row.unit) }}
+              </span>
+              } @else {
+              <span class="muted">—</span>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Vista Mobile -->
+    <div class="comparison-mobile-list">
+      <div class="comparison-mobile-header">
+        <span>{{ formatShortDate(inbodyFrom.measured_on) }} → {{ formatShortDate(inbodyTo.measured_on) }}</span>
+        <span>Diferencia</span>
+      </div>
+
+      @for (row of inbodyComparisonRows; track row.label) {
+      <div class="comparison-mobile-item">
+        <div class="comparison-mobile-top">
+          <span class="comparison-mobile-label">{{ row.label }}</span>
+          @if (row.diff !== null) {
+          <span class="difference-pill difference-badge"
+            [class.positive]="row.invertColor ? row.diff <= 0 : row.diff >= 0"
+            [class.negative]="row.invertColor ? row.diff > 0 : row.diff < 0">
+            {{ formatDifference(row.diff, row.unit) }}
+          </span>
+          } @else {
+          <span class="muted">—</span>
+          }
+        </div>
+        <div class="comparison-mobile-values">
+          <span>{{ formatValue(row.from, row.unit, row.decimals) }}</span>
+          <span class="comparison-mobile-arrow" aria-hidden="true">→</span>
+          <strong>{{ formatValue(row.to, row.unit, row.decimals) }}</strong>
+        </div>
+      </div>
       }
+    </div>
+
+    @if (inbodyFrom.notes || inbodyTo.notes) {
+    <div class="study-notes-grid">
+      @if (inbodyFrom.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(inbodyFrom.measured_on) }}):</strong>
+        <p>{{ inbodyFrom.notes }}</p>
+      </div>
+      }
+      @if (inbodyTo.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(inbodyTo.measured_on) }}):</strong>
+        <p>{{ inbodyTo.notes }}</p>
+      </div>
+      }
+    </div>
+    }
+    }
+    } @else {
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">⊕</span>
+      <h3>Todavía no cargaste estudios InBody</h3>
+      <p>Usá el botón “+ InBody” arriba para registrar tu primer informe de bioimpedancia.</p>
+    </div>
+    }
     }
 
     <!-- SOLAPA 3: ANTROPOMETRÍA ISAK II (FRACCIONAMIENTO 5 MASAS) -->
     @if (compareTab === 'antro') {
-      @if (antroStudies.length >= 1) {
-        <div class="compare-selects">
-          <label class="field">
-            <span>Medición Base (Desde)</span>
-            <select [(ngModel)]="compareAntroFromId" [ngModelOptions]="{standalone: true}">
-              @for (item of antroStudies; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.total_mass_kg, 'kg', 2) }})</option>
-              }
-            </select>
-          </label>
-
-          <label class="field">
-            <span>Medición Comparada (Hasta)</span>
-            <select [(ngModel)]="compareAntroToId" [ngModelOptions]="{standalone: true}">
-              @for (item of antroStudies; track item.id) {
-                <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.total_mass_kg, 'kg', 2) }})</option>
-              }
-            </select>
-          </label>
-        </div>
-
-        @if (antroFrom && antroTo) {
-          <div class="pie-comparison-grid">
-            <div class="pie-card">
-              <div class="pie-card-header">
-                <span class="eyebrow">FRACCIONAMIENTO 5 MASAS · DESDE</span>
-                <h3>{{ formatDate(antroFrom.measured_on) }} · Total {{ formatValue(antroFrom.total_mass_kg, 'kg', 2) }}</h3>
-              </div>
-
-              <div class="pie-visual-row">
-                <div class="pie-circle" [style.background]="pieGradient(buildAntroPie(antroFrom))">
-                  <div class="pie-hole">
-                    <strong>{{ formatValue(antroFrom.total_mass_kg, 'kg', 1) }}</strong>
-                    <span>Total</span>
-                  </div>
-                </div>
-
-                <ul class="pie-legend-list">
-                  @for (s of buildAntroPie(antroFrom); track s.key) {
-                    <li>
-                      <span class="pie-swatch" [style.background]="s.color"></span>
-                      <span class="pie-label">{{ s.label }}</span>
-                      <strong>{{ formatValue(s.pct, '%', 2) }} ({{ formatValue(s.kg, 'kg', 2) }})</strong>
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
-
-            <div class="pie-card">
-              <div class="pie-card-header">
-                <span class="eyebrow">FRACCIONAMIENTO 5 MASAS · HASTA</span>
-                <h3>{{ formatDate(antroTo.measured_on) }} · Total {{ formatValue(antroTo.total_mass_kg, 'kg', 2) }}</h3>
-              </div>
-
-              <div class="pie-visual-row">
-                <div class="pie-circle" [style.background]="pieGradient(buildAntroPie(antroTo))">
-                  <div class="pie-hole">
-                    <strong>{{ formatValue(antroTo.total_mass_kg, 'kg', 1) }}</strong>
-                    <span>Total</span>
-                  </div>
-                </div>
-
-                <ul class="pie-legend-list">
-                  @for (s of buildAntroPie(antroTo); track s.key) {
-                    <li>
-                      <span class="pie-swatch" [style.background]="s.color"></span>
-                      <span class="pie-label">{{ s.label }}</span>
-                      <strong>{{ formatValue(s.pct, '%', 2) }} ({{ formatValue(s.kg, 'kg', 2) }})</strong>
-                    </li>
-                  }
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="comparison-table-wrap">
-            <table class="comparison-table">
-              <thead>
-                <tr>
-                  <th>Fraccionamiento 5 Masas</th>
-                  <th>{{ formatShortDate(antroFrom.measured_on) }} (% / kg)</th>
-                  <th>{{ formatShortDate(antroTo.measured_on) }} (% / kg)</th>
-                  <th>Diferencia (kg / %)</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of antroComparisonRows; track row.label) {
-                  <tr>
-                    <td><strong>{{ row.label }}</strong></td>
-                    <td>{{ formatValue(row.fromPct, '%', 2) }} · {{ formatValue(row.fromKg, 'kg', 3) }}</td>
-                    <td>{{ formatValue(row.toPct, '%', 2) }} · {{ formatValue(row.toKg, 'kg', 3) }}</td>
-                    <td>
-                      <span class="difference-pill" [class.positive]="row.invertColor ? row.diffKg <= 0 : row.diffKg >= 0"
-                        [class.negative]="row.invertColor ? row.diffKg > 0 : row.diffKg < 0">
-                        {{ formatDifference(row.diffKg, 'kg') }} ({{ formatDifference(row.diffPct, '%') }})
-                      </span>
-                    </td>
-                  </tr>
-                }
-                <tr class="total-mass-row">
-                  <td><strong>Masa Total (100,00%)</strong></td>
-                  <td><strong>100,00 % · {{ formatValue(antroFrom.total_mass_kg, 'kg', 3) }}</strong></td>
-                  <td><strong>100,00 % · {{ formatValue(antroTo.total_mass_kg, 'kg', 3) }}</strong></td>
-                  <td>
-                    <span class="difference-pill">
-                      {{ formatDifference(antroTo.total_mass_kg - antroFrom.total_mass_kg, 'kg') }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          @if (antroFrom.notes || antroTo.notes) {
-            <div class="study-notes-grid">
-              @if (antroFrom.notes) {
-                <div class="study-note-card">
-                  <strong>Notas ({{ formatShortDate(antroFrom.measured_on) }}):</strong>
-                  <p>{{ antroFrom.notes }}</p>
-                </div>
-              }
-              @if (antroTo.notes) {
-                <div class="study-note-card">
-                  <strong>Notas ({{ formatShortDate(antroTo.measured_on) }}):</strong>
-                  <p>{{ antroTo.notes }}</p>
-                </div>
-              }
-            </div>
+    @if (antroStudies.length >= 1) {
+    <div class="compare-selects">
+      <label class="field">
+        <span>
+          <span class="tab-label-desktop">Medición Base (Desde)</span>
+          <span class="tab-label-mobile">Desde</span>
+        </span>
+        <select [(ngModel)]="compareAntroFromId" [ngModelOptions]="{standalone: true}">
+          @for (item of antroStudies; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.total_mass_kg, 'kg', 2) }})
+          </option>
           }
-        }
-      } @else {
-        <div class="empty-state compact-empty">
-          <span class="empty-icon">⊕</span>
-          <h3>Todavía no cargaste estudios de Antropometría</h3>
-          <p>Usá el botón “+ Antropometría” arriba para registrar tus 5 masas ISAK II.</p>
+        </select>
+      </label>
+
+      <span class="compare-arrow" aria-hidden="true">→</span>
+
+      <label class="field">
+        <span>
+          <span class="tab-label-desktop">Medición Comparada (Hasta)</span>
+          <span class="tab-label-mobile">Hasta</span>
+        </span>
+        <select [(ngModel)]="compareAntroToId" [ngModelOptions]="{standalone: true}">
+          @for (item of antroStudies; track item.id) {
+          <option [value]="item.id">{{ formatDate(item.measured_on) }} ({{ formatValue(item.total_mass_kg, 'kg', 2) }})
+          </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (antroFrom && antroTo) {
+    <div class="pie-comparison-grid">
+      <div class="pie-card">
+        <div class="pie-card-header">
+          <span class="eyebrow">FRACCIONAMIENTO 5 MASAS · DESDE</span>
+          <h3>{{ formatDate(antroFrom.measured_on) }} · Total {{ formatValue(antroFrom.total_mass_kg, 'kg', 2) }}</h3>
         </div>
+
+        <div class="pie-visual-row">
+          <div class="pie-circle" [style.background]="pieGradient(buildAntroPie(antroFrom))">
+            <div class="pie-hole">
+              <strong>{{ formatValue(antroFrom.total_mass_kg, 'kg', 1) }}</strong>
+              <span>Total</span>
+            </div>
+          </div>
+
+          <ul class="pie-legend-list">
+            @for (s of buildAntroPie(antroFrom); track s.key) {
+            <li>
+              <span class="pie-swatch" [style.background]="s.color"></span>
+              <span class="pie-label">{{ s.label }}</span>
+              <strong>{{ formatValue(s.pct, '%', 2) }} ({{ formatValue(s.kg, 'kg', 2) }})</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie-card">
+        <div class="pie-card-header">
+          <span class="eyebrow">FRACCIONAMIENTO 5 MASAS · HASTA</span>
+          <h3>{{ formatDate(antroTo.measured_on) }} · Total {{ formatValue(antroTo.total_mass_kg, 'kg', 2) }}</h3>
+        </div>
+
+        <div class="pie-visual-row">
+          <div class="pie-circle" [style.background]="pieGradient(buildAntroPie(antroTo))">
+            <div class="pie-hole">
+              <strong>{{ formatValue(antroTo.total_mass_kg, 'kg', 1) }}</strong>
+              <span>Total</span>
+            </div>
+          </div>
+
+          <ul class="pie-legend-list">
+            @for (s of buildAntroPie(antroTo); track s.key) {
+            <li>
+              <span class="pie-swatch" [style.background]="s.color"></span>
+              <span class="pie-label">{{ s.label }}</span>
+              <strong>{{ formatValue(s.pct, '%', 2) }} ({{ formatValue(s.kg, 'kg', 2) }})</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista Desktop -->
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Fraccionamiento 5 Masas</th>
+            <th>{{ formatShortDate(antroFrom.measured_on) }} (% / kg)</th>
+            <th>{{ formatShortDate(antroTo.measured_on) }} (% / kg)</th>
+            <th>Diferencia (kg / %)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of antroComparisonRows; track row.label) {
+          <tr>
+            <td><strong>{{ row.label }}</strong></td>
+            <td>{{ formatValue(row.fromPct, '%', 2) }} · {{ formatValue(row.fromKg, 'kg', 3) }}</td>
+            <td>{{ formatValue(row.toPct, '%', 2) }} · {{ formatValue(row.toKg, 'kg', 3) }}</td>
+            <td>
+              <span class="difference-pill" [class.positive]="row.invertColor ? row.diffKg <= 0 : row.diffKg >= 0"
+                [class.negative]="row.invertColor ? row.diffKg > 0 : row.diffKg < 0">
+                {{ formatDifference(row.diffKg, 'kg') }} ({{ formatDifference(row.diffPct, '%') }})
+              </span>
+            </td>
+          </tr>
+          }
+          <tr class="total-mass-row">
+            <td><strong>Masa Total (100,00%)</strong></td>
+            <td><strong>100,00 % · {{ formatValue(antroFrom.total_mass_kg, 'kg', 3) }}</strong></td>
+            <td><strong>100,00 % · {{ formatValue(antroTo.total_mass_kg, 'kg', 3) }}</strong></td>
+            <td>
+              <span class="difference-pill">
+                {{ formatDifference(antroTo.total_mass_kg - antroFrom.total_mass_kg, 'kg') }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Vista Mobile -->
+    <div class="comparison-mobile-list">
+      <div class="comparison-mobile-header">
+        <span>{{ formatShortDate(antroFrom.measured_on) }} → {{ formatShortDate(antroTo.measured_on) }}</span>
+        <span>Diferencia</span>
+      </div>
+
+      @for (row of antroComparisonRows; track row.label) {
+      <div class="comparison-mobile-item">
+        <div class="comparison-mobile-top">
+          <span class="comparison-mobile-label">{{ row.label }}</span>
+          <span class="difference-pill difference-badge"
+            [class.positive]="row.invertColor ? row.diffKg <= 0 : row.diffKg >= 0"
+            [class.negative]="row.invertColor ? row.diffKg > 0 : row.diffKg < 0">
+            {{ formatDifference(row.diffKg, 'kg') }} ({{ formatDifference(row.diffPct, '%') }})
+          </span>
+        </div>
+        <div class="comparison-mobile-values">
+          <span>{{ formatValue(row.fromPct, '%', 1) }} · {{ formatValue(row.fromKg, 'kg', 2) }}</span>
+          <span class="comparison-mobile-arrow" aria-hidden="true">→</span>
+          <strong>{{ formatValue(row.toPct, '%', 1) }} · {{ formatValue(row.toKg, 'kg', 2) }}</strong>
+        </div>
+      </div>
       }
+
+      <div class="comparison-mobile-item total-mass-item">
+        <div class="comparison-mobile-top">
+          <span class="comparison-mobile-label">Masa Total (100%)</span>
+          <span class="difference-pill difference-badge">
+            {{ formatDifference(antroTo.total_mass_kg - antroFrom.total_mass_kg, 'kg') }}
+          </span>
+        </div>
+        <div class="comparison-mobile-values">
+          <span>{{ formatValue(antroFrom.total_mass_kg, 'kg', 2) }}</span>
+          <span class="comparison-mobile-arrow" aria-hidden="true">→</span>
+          <strong>{{ formatValue(antroTo.total_mass_kg, 'kg', 2) }}</strong>
+        </div>
+      </div>
+    </div>
+
+    @if (antroFrom.notes || antroTo.notes) {
+    <div class="study-notes-grid">
+      @if (antroFrom.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(antroFrom.measured_on) }}):</strong>
+        <p>{{ antroFrom.notes }}</p>
+      </div>
+      }
+      @if (antroTo.notes) {
+      <div class="study-note-card">
+        <strong>Notas ({{ formatShortDate(antroTo.measured_on) }}):</strong>
+        <p>{{ antroTo.notes }}</p>
+      </div>
+      }
+    </div>
+    }
+    }
+    } @else {
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">⊕</span>
+      <h3>Todavía no cargaste estudios de Antropometría</h3>
+      <p>Usá el botón “+ Antropometría” arriba para registrar tus 5 masas ISAK II.</p>
+    </div>
+    }
     }
   </section>
 
@@ -759,39 +894,39 @@
 </main>
 
 @if (showGuideImages) {
-  <div class="education-backdrop" (click)="closeGuide()">
-    <section class="education-modal images-modal" (click)="$event.stopPropagation()">
-      <header class="education-header">
-        <div>
-          <h2>Cómo tomar tus medidas</h2>
-          <p>Usá estas referencias para medirte siempre en el mismo lugar.</p>
-        </div>
-        <button type="button" class="education-close" (click)="closeGuide()">×</button>
-      </header>
-
-      <div class="education-content gallery-content">
-        <div class="gallery-image-wrapper">
-          <img [src]="guideImages[currentImageIndex]" alt="Guía de medición corporal" class="guide-img" />
-        </div>
+<div class="education-backdrop" (click)="closeGuide()">
+  <section class="education-modal images-modal" (click)="$event.stopPropagation()">
+    <header class="education-header">
+      <div>
+        <h2>Cómo tomar tus medidas</h2>
+        <p>Usá estas referencias para medirte siempre en el mismo lugar.</p>
       </div>
-    </section>
-  </div>
+      <button type="button" class="education-close" (click)="closeGuide()">×</button>
+    </header>
+
+    <div class="education-content gallery-content">
+      <div class="gallery-image-wrapper">
+        <img [src]="guideImages[currentImageIndex]" alt="Guía de medición corporal" class="guide-img" />
+      </div>
+    </div>
+  </section>
+</div>
 }
 
 @if (showInBodyModal) {
-  <div class="education-backdrop">
-    <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="inbody-modal-title"
-      (click)="$event.stopPropagation()">
-      <header class="education-header">
-        <div>
-          <span class="eyebrow">BIOIMPEDANCIA INBODY</span>
-          <h2 id="inbody-modal-title">Nuevo estudio InBody</h2>
-          <p>Cargá los valores tal como figuran en tu hoja de resultados InBody.</p>
-        </div>
-        <button type="button" class="education-close" (click)="closeInBodyModal()">×</button>
-      </header>
+<div class="education-backdrop">
+  <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="inbody-modal-title"
+    (click)="$event.stopPropagation()">
+    <header class="education-header">
+      <div>
+        <span class="eyebrow">BIOIMPEDANCIA INBODY</span>
+        <h2 id="inbody-modal-title">Nuevo estudio InBody</h2>
+        <p>Cargá los valores tal como figuran en tu hoja de resultados InBody.</p>
+      </div>
+      <button type="button" class="education-close" (click)="closeInBodyModal()">×</button>
+    </header>
 
-     <form class="modal-form-shell" [formGroup]="inbodyForm" (ngSubmit)="saveInBodyStudy()" novalidate>
+    <form class="modal-form-shell" [formGroup]="inbodyForm" (ngSubmit)="saveInBodyStudy()" novalidate>
       <div class="modal-scroll-area">
         <div class="form-section">
           <h3>Análisis de Composición Corporal <span>(Suman el Peso)</span></h3>
@@ -862,7 +997,8 @@
             <span class="notes-button-icon" aria-hidden="true">📝</span>
             <span class="notes-button-content">
               <strong>{{ inbodyForm.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
-              <small>{{ inbodyForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del estudio' }}</small>
+              <small>{{ inbodyForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del
+                estudio' }}</small>
             </span>
             <span class="notes-button-arrow" aria-hidden="true">›</span>
           </button>
@@ -876,24 +1012,24 @@
         </button>
       </footer>
     </form>
-    </section>
-  </div>
+  </section>
+</div>
 }
 
 @if (showAntroModal) {
-  <div class="education-backdrop">
-    <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="antro-modal-title"
-      (click)="$event.stopPropagation()">
-      <header class="education-header">
-        <div>
-          <span class="eyebrow">PROTOCOLO ISAK II</span>
-          <h2 id="antro-modal-title">Nueva Antropometría (5 Masas)</h2>
-          <p>Ingresá los kilogramos de cada masa; los porcentajes y el total se calculan solos.</p>
-        </div>
-        <button type="button" class="education-close" (click)="closeAntroModal()">×</button>
-      </header>
+<div class="education-backdrop">
+  <section class="education-modal study-modal" role="dialog" aria-modal="true" aria-labelledby="antro-modal-title"
+    (click)="$event.stopPropagation()">
+    <header class="education-header">
+      <div>
+        <span class="eyebrow">PROTOCOLO ISAK II</span>
+        <h2 id="antro-modal-title">Nueva Antropometría (5 Masas)</h2>
+        <p>Ingresá los kilogramos de cada masa; los porcentajes y el total se calculan solos.</p>
+      </div>
+      <button type="button" class="education-close" (click)="closeAntroModal()">×</button>
+    </header>
 
-     <form class="modal-form-shell" [formGroup]="antroForm" (ngSubmit)="saveAntroStudy()" novalidate>
+    <form class="modal-form-shell" [formGroup]="antroForm" (ngSubmit)="saveAntroStudy()" novalidate>
       <div class="modal-scroll-area">
         <div class="form-section">
           <h3>Fraccionamiento de 5 Masas <span>(en kg)</span></h3>
@@ -935,7 +1071,8 @@
             <span class="notes-button-icon" aria-hidden="true">📝</span>
             <span class="notes-button-content">
               <strong>{{ antroForm.get('notes')?.value ? 'Editar notas' : 'Agregar notas' }}</strong>
-              <small>{{ antroForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del estudio' }}</small>
+              <small>{{ antroForm.get('notes')?.value ? 'Ya agregaste una observación' : 'Opcional · observaciones del
+                estudio' }}</small>
             </span>
             <span class="notes-button-arrow" aria-hidden="true">›</span>
           </button>
@@ -949,44 +1086,44 @@
         </button>
       </footer>
     </form>
-    </section>
-  </div>
+  </section>
+</div>
 }
 
 @if (showNotesModal) {
-  <div class="notes-backdrop">
-    <section class="notes-modal" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+<div class="notes-backdrop">
+  <section class="notes-modal" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
 
-      <header class="notes-modal-header">
-        <div>
-          <span class="eyebrow">REGISTRO CORPORAL</span>
-          <h2 id="notes-modal-title">Notas del registro</h2>
-          <p>Agregá una observación que quieras conservar junto con esta medición.</p>
-        </div>
-
-        <button type="button" class="education-close" aria-label="Cerrar notas" (click)="closeNotesModal()">
-          ×
-        </button>
-      </header>
-
-      <div class="notes-modal-body">
-        <label class="field">
-          <span>Observaciones <small>opcional</small></span>
-          <textarea [value]="notesDraft" (input)="notesDraft = $any($event.target).value"
-            [attr.maxlength]="notesMaxLength" rows="8"
-            placeholder="Ej. medición en ayunas, después del entrenamiento, cambios en hidratación, método utilizado, etc."></textarea>
-          <small class="notes-counter">{{ notesDraft.length }}/{{ notesMaxLength }}</small>
-        </label>
+    <header class="notes-modal-header">
+      <div>
+        <span class="eyebrow">REGISTRO CORPORAL</span>
+        <h2 id="notes-modal-title">Notas del registro</h2>
+        <p>Agregá una observación que quieras conservar junto con esta medición.</p>
       </div>
 
-      <footer class="notes-modal-actions">
-        <button type="button" class="button button-secondary" (click)="closeNotesModal()">
-          Cancelar
-        </button>
-        <button type="button" class="button button-primary" (click)="saveNotesDraft()">
-          Guardar notas
-        </button>
-      </footer>
-    </section>
-  </div>
+      <button type="button" class="education-close" aria-label="Cerrar notas" (click)="closeNotesModal()">
+        ×
+      </button>
+    </header>
+
+    <div class="notes-modal-body">
+      <label class="field">
+        <span>Observaciones <small>opcional</small></span>
+        <textarea [value]="notesDraft" (input)="notesDraft = $any($event.target).value"
+          [attr.maxlength]="notesMaxLength" rows="8"
+          placeholder="Ej. medición en ayunas, después del entrenamiento, cambios en hidratación, método utilizado, etc."></textarea>
+        <small class="notes-counter">{{ notesDraft.length }}/{{ notesMaxLength }}</small>
+      </label>
+    </div>
+
+    <footer class="notes-modal-actions">
+      <button type="button" class="button button-secondary" (click)="closeNotesModal()">
+        Cancelar
+      </button>
+      <button type="button" class="button button-primary" (click)="saveNotesDraft()">
+        Guardar notas
+      </button>
+    </footer>
+  </section>
+</div>
 }

@@ -861,11 +861,14 @@ export class BodyMeasurements implements OnInit {
   }
 
   get comparisonFrom(): BodyMeasurement | null {
-    return this.measurements.find(item => item.id === this.compareFromId) ?? null;
+    const first = this.measurements.find(item => item.id === this.compareFromId) ?? null;
+    const second = this.measurements.find(item => item.id === this.compareToId) ?? null;
+    return this.orderChronologically(first, second)[0];
   }
-
   get comparisonTo(): BodyMeasurement | null {
-    return this.measurements.find(item => item.id === this.compareToId) ?? null;
+    const first = this.measurements.find(item => item.id === this.compareFromId) ?? null;
+    const second = this.measurements.find(item => item.id === this.compareToId) ?? null;
+    return this.orderChronologically(first, second)[1];
   }
 
   get comparisonMetrics(): Array<{
@@ -1234,21 +1237,35 @@ export class BodyMeasurements implements OnInit {
         }
       });
   }
-
+  private orderChronologically<T extends { measured_on: string }>(
+    first: T | null,
+    second: T | null
+  ): [T | null, T | null] {
+    if (first && second && first.measured_on > second.measured_on) {
+      return [second, first];
+    }
+    return [first, second];
+  }
   get inbodyFrom(): InBodyStudy | null {
-    return this.inbodyStudies.find(study => study.id === this.compareInBodyFromId) ?? null;
+    const first = this.inbodyStudies.find(study => study.id === this.compareInBodyFromId) ?? null;
+    const second = this.inbodyStudies.find(study => study.id === this.compareInBodyToId) ?? null;
+    return this.orderChronologically(first, second)[0];
   }
 
   get inbodyTo(): InBodyStudy | null {
-    return this.inbodyStudies.find(study => study.id === this.compareInBodyToId) ?? null;
+    const first = this.inbodyStudies.find(study => study.id === this.compareInBodyFromId) ?? null;
+    const second = this.inbodyStudies.find(study => study.id === this.compareInBodyToId) ?? null;
+    return this.orderChronologically(first, second)[1];
   }
-
   get antroFrom(): AntroStudy | null {
-    return this.antroStudies.find(study => study.id === this.compareAntroFromId) ?? null;
+    const first = this.antroStudies.find(study => study.id === this.compareAntroFromId) ?? null;
+    const second = this.antroStudies.find(study => study.id === this.compareAntroToId) ?? null;
+    return this.orderChronologically(first, second)[0];
   }
-
   get antroTo(): AntroStudy | null {
-    return this.antroStudies.find(study => study.id === this.compareAntroToId) ?? null;
+    const first = this.antroStudies.find(study => study.id === this.compareAntroFromId) ?? null;
+    const second = this.antroStudies.find(study => study.id === this.compareAntroToId) ?? null;
+    return this.orderChronologically(first, second)[1];
   }
 
   // Genera las porciones del gráfico de torta para InBody (4 componentes que suman el peso).

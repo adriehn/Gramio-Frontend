@@ -423,7 +423,15 @@ h3 {
   font-size: 11px;
   font-weight: 700;
 }
+.chart-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
 
+.period-select-mobile {
+  display: none;
+}
 /* **** Selector de período y resumen numérico **** */
 
 .period-tabs {
@@ -768,12 +776,120 @@ h3 {
   flex-wrap: wrap;
 }
 
+.tab-label-mobile {
+  display: none;
+}
+
 .compare-selects {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-  max-width: 660px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  max-width: 520px;
   margin-bottom: 22px;
+}
+
+.compare-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  color: var(--text-faint);
+  font-size: 14px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.comparison-mobile-list {
+  display: none;
+  border: 1px solid var(--border-main);
+  border-radius: 12px;
+  background: var(--bg-surface-solid);
+  overflow: hidden;
+}
+
+.comparison-mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--bg-tint-soft);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.comparison-mobile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.comparison-mobile-item:last-child {
+  border-bottom: 0;
+}
+
+.comparison-mobile-item.total-mass-item {
+  background: var(--bg-tint-soft);
+  border-top: 2px solid var(--border-tint-strong);
+}
+
+.comparison-mobile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comparison-mobile-label {
+  min-width: 0;
+  color: var(--text-heading);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.difference-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.difference-badge.positive {
+  background: var(--btn-green-bg);
+}
+
+.difference-badge.negative {
+  background: var(--danger-soft-bg);
+}
+
+.comparison-mobile-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparison-mobile-values strong {
+  color: var(--text-body);
+  font-weight: 700;
+}
+
+.comparison-mobile-arrow {
+  color: var(--text-faint);
 }
 
 .comparison-table-wrap {
@@ -1517,6 +1633,104 @@ h3 {
     gap: 8px;
     padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   }
+
+  .tab-label-desktop {
+    display: none;
+  }
+
+  .tab-label-mobile {
+    display: inline;
+  }
+
+  .comparison-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 3px;
+  }
+
+  .comparison-tabs button {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .compare-selects {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+    max-width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .compare-selects .field {
+    gap: 5px;
+  }
+
+  .compare-selects .field select {
+    min-height: 38px;
+    padding: 7px 6px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+  }
+
+  .compare-arrow {
+    height: 38px;
+    font-size: 12px;
+  }
+
+  .comparison-table-wrap {
+    display: none;
+  }
+
+  .comparison-mobile-list {
+    display: block;
+  }
+
+  .chart-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .chart-controls .select-field {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .chart-controls .select-field select {
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .period-select-mobile {
+    display: flex;
+  }
+
+  .chart-period-tabs {
+    display: none;
+  }
+
+  .period-tabs.comparison-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 3px;
+  }
+
+  .period-tabs.comparison-tabs button {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 7px 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1575,17 +1789,7 @@ h3 {
     font-size: 12px;
   }
 
-  .period-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-
-  .period-tabs button {
-    width: 100%;
-    padding: 9px 6px;
-    font-size: 10px;
-  }
+  
 
   .chart-summary {
     gap: 5px;
@@ -1613,11 +1817,7 @@ h3 {
     border-radius: 10px;
   }
 
-  .compare-selects {
-    grid-template-columns: 1fr;
-    gap: 13px;
-    margin-bottom: 17px;
-  }
+  
 
   .comparison-table {
     min-width: 430px;
