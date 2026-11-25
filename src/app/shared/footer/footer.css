@@ -1,7 +1,7 @@
+/* **** Base y zona de activación **** */
+
 :host {
-  --footer-height: 38px;
-  --footer-green: #24583c;
-  --footer-muted: #78867a;
+  --footer-height: 44px;
 
   position: fixed;
   inset: auto 0 0;
@@ -23,18 +23,23 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 60px;
+  height: 58px;
   pointer-events: auto;
 }
+
 .hover-footer {
   position: absolute;
   inset: 0 0 auto;
   height: var(--footer-height);
-  background: rgba(255, 255, 255, 0.97);
-  border-top: 1px solid #e2eade;
-  box-shadow: 0 -4px 18px rgba(44, 76, 49, 0.06);
+  background: var(--bg-surface);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border-main);
+  box-shadow:
+    inset 0 1px 0 var(--line-light),
+    0 -6px 22px rgba(0, 0, 0, 0.08);
   transform: translateY(100%);
-  transition: transform 220ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
 }
 
@@ -54,64 +59,100 @@
   gap: 12px;
 }
 
+/* **** Marca y enlaces **** */
+
 .footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--footer-green);
-  font-size: 10px;
+  gap: 7px;
+  color: var(--text-heading);
+  font-size: 11px;
   font-weight: 850;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
+  text-decoration: none;
   white-space: nowrap;
 }
 
 .brand-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #57976b;
+  background: var(--accent-amber);
+  box-shadow: 0 0 0 3px var(--accent-amber-soft);
 }
 
 .footer-copy {
-  color: var(--footer-muted);
-  font-size: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
   white-space: nowrap;
+}
+
+.footer-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-link {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.footer-link:hover {
+  color: var(--text-heading);
 }
 
 .contact-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 27px;
-  padding: 0 10px;
-  border: 1px solid #dce5dc;
-  border-radius: 7px;
-  background: #f8faf7;
-  color: var(--footer-green);
-  font-size: 10px;
+  gap: 6px;
+  min-height: 29px;
+  padding: 0 11px;
+  border: 1px solid var(--btn-green-border);
+  border-radius: 8px;
+  background: var(--btn-green-bg);
+  color: var(--btn-green-text);
+  font-size: 11px;
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.contact-button svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
 }
 
 .contact-button:hover {
-  background: #edf4eb;
-  border-color: #bdcfbd;
+  background: var(--btn-green-hover);
+  border-color: var(--btn-green-text);
 }
 
+.contact-button:hover svg {
+  transform: translateX(2px);
+}
+
+.footer-brand:focus-visible,
+.footer-link:focus-visible,
 .contact-button:focus-visible {
-  outline: 2px solid #57976b;
+  outline: 2px solid var(--brand-focus-ring);
   outline-offset: 2px;
 }
+
+/* **** Media queries **** */
 
 @media (max-width: 768px) {
   :host {
     position: static;
-    pointer-events: auto; 
+    height: auto;
+    pointer-events: auto;
   }
 
   .footer-reveal-zone {
@@ -121,8 +162,8 @@
   .hover-footer {
     position: static;
     transform: translateY(0);
-    box-shadow: none; 
-    height: 50px; /* Un poco más de altura para mejor área de toque en mobile */
+    box-shadow: none;
+    height: 52px;
   }
 
   .footer-content {

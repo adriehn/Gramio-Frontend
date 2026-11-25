@@ -1,12 +1,13 @@
-/* Heredamos la paleta de colores y variables del Home */
+/* **** Base y cabecera **** */
+
 :host {
   display: block;
   min-height: calc(100vh - 76px);
-  color: #263b2d;
+  color: var(--text-main);
   font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
   background:
-    radial-gradient(ellipse at 8% 4%, rgba(180, 220, 177, 0.2), transparent 32%),
-    #f4f7f0;
+    radial-gradient(ellipse at 8% 4%, var(--bg-page-glow), transparent 32%),
+    var(--bg-page);
 }
 
 :host *,
@@ -15,7 +16,6 @@
   box-sizing: border-box;
 }
 
-/* Contenedor principal similar al del Home */
 .wrap {
   width: 100%;
   max-width: 1200px;
@@ -25,13 +25,10 @@
 
 .display {
   font-weight: 800;
-  line-height: 1.15; 
+  line-height: 1.15;
   letter-spacing: -1px;
 }
 
-/* =====================================================
-   HEADER
-   ===================================================== */
 .faq-page {
   padding: clamp(3rem, 6vw, 5rem) 0;
 }
@@ -43,7 +40,7 @@
 .eyebrow {
   display: block;
   margin-bottom: 8px;
-  color: #32764b;
+  color: var(--brand-kicker);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -52,7 +49,7 @@
 
 .faq-header h1 {
   margin: 0 0 16px;
-  color: #24583c;
+  color: var(--text-heading);
   font-size: clamp(2.5rem, 5vw, 4rem);
   letter-spacing: -1.5px;
 }
@@ -60,14 +57,13 @@
 .faq-header p {
   max-width: 600px;
   margin: 0;
-  color: #536655;
+  color: var(--text-muted);
   font-size: 1.1rem;
   line-height: 1.6;
 }
 
-/* =====================================================
-   LAYOUT A DOS COLUMNAS
-   ===================================================== */
+/* **** Layout a dos columnas y preguntas frecuentes **** */
+
 .faq-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -75,9 +71,6 @@
   align-items: start;
 }
 
-/* =====================================================
-   COLUMNA IZQUIERDA (PREGUNTAS)
-   ===================================================== */
 .faq-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -87,10 +80,10 @@
 
 .faq-tabs button {
   padding: 10px 18px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--border-main);
   border-radius: 30px;
-  background: transparent;
-  color: #455747;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -99,40 +92,44 @@
 }
 
 .faq-tabs button:hover {
-  background: #e9f0e8;
-  border-color: #c0d1c0;
+  background: var(--bg-hover);
+  border-color: var(--border-tint-strong);
+  color: var(--text-heading);
 }
 
 .faq-tabs button.is-active {
-  background: #32764b;
-  border-color: #32764b;
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
   color: #fff;
 }
 
 .faq-item {
   margin-bottom: 12px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--border-main);
   border-radius: 12px;
-  background: #fff;
+  background: var(--bg-surface);
+  box-shadow: inset 0 1px 0 var(--line-light);
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .faq-item[open] {
-  border-color: #32764b;
-  box-shadow: 0 4px 15px rgba(50, 118, 75, 0.08);
+  border-color: var(--border-active);
+  background: var(--bg-surface-solid);
+  box-shadow: var(--shadow-meal-open);
 }
 
 .faq-question {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 18px 20px;
-  color: #24432e;
+  color: var(--text-subheading);
   font-size: 15px;
   font-weight: 750;
   cursor: pointer;
-  list-style: none; /* Oculta la flecha nativa */
+  list-style: none;
 }
 
 .faq-question::-webkit-details-marker {
@@ -143,7 +140,7 @@
   content: '+';
   font-size: 20px;
   font-weight: 400;
-  color: #32764b;
+  color: var(--accent-amber);
   transition: transform 0.2s ease;
 }
 
@@ -154,7 +151,7 @@
 
 .faq-answer {
   padding: 0 20px 20px;
-  color: #536655;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -176,9 +173,8 @@
   margin-bottom: 8px;
 }
 
-/* =====================================================
-   COLUMNA DERECHA (FORMULARIO)
-   ===================================================== */
+/* **** Formulario de contacto **** */
+
 .faq-contact {
   position: sticky;
   top: 24px;
@@ -186,22 +182,22 @@
 
 .contact-card {
   padding: 32px;
-  border: 1px solid #e2eade;
+  border: 1px solid var(--border-main);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 8px 30px rgba(44, 76, 49, 0.05);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .contact-card h2 {
   margin: 0 0 8px;
-  color: #24583c;
+  color: var(--text-heading);
   font-size: 20px;
   font-weight: 800;
 }
 
 .contact-card > p {
   margin: 0 0 24px;
-  color: #78867a;
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -219,7 +215,7 @@
 }
 
 .form-field label {
-  color: #365b40;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 750;
 }
@@ -229,10 +225,10 @@
 .form-field textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--border-input);
   border-radius: 10px;
-  background: #fcfcfc;
-  color: #2e4535;
+  background: var(--bg-input);
+  color: var(--text-body);
   font: inherit;
   font-size: 13px;
   transition: all 0.2s ease;
@@ -246,41 +242,40 @@
 .form-field select:focus,
 .form-field textarea:focus {
   outline: none;
-  border-color: #57976b;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(87, 151, 107, 0.12);
+  border-color: var(--border-active);
+  background: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px var(--brand-focus-ring);
 }
 
 .field-error {
-  color: #b34c43;
+  color: var(--danger-text);
   font-size: 11px;
 }
 
-/* ESTILOS BOTÓN TIPO HOME */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0 1.6rem;
-  border: 2px solid #263b2d;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 750;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-primary {
-  background: #32764b;
-  border-color: #32764b;
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #24583c;
-  border-color: #24583c;
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
 }
 
 .btn-primary:disabled {
@@ -289,14 +284,15 @@
 }
 
 .btn-light {
-  background: transparent;
-  border-color: #dce5dc;
-  color: #32764b;
+  background: var(--btn-green-bg);
+  border-color: var(--btn-green-border);
+  color: var(--btn-green-text);
   margin-top: 15px;
 }
 
 .btn-light:hover {
-  background: #f0f5ef;
+  background: var(--btn-green-hover);
+  border-color: var(--btn-green-text);
 }
 
 .success-message {
@@ -310,8 +306,8 @@
   height: 48px;
   place-items: center;
   border-radius: 50%;
-  background: #e8f3e6;
-  color: #32764b;
+  background: var(--btn-green-bg);
+  color: var(--btn-green-text);
   font-size: 24px;
   font-weight: 800;
   margin-bottom: 12px;
@@ -319,23 +315,22 @@
 
 .success-message h3 {
   margin: 0 0 8px;
-  color: #24583c;
+  color: var(--text-heading);
   font-size: 18px;
 }
 
 .success-message p {
-  color: #78867a;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
-/* =====================================================
-   RESPONSIVE
-   ===================================================== */
+/* **** Media queries **** */
+
 @media (max-width: 900px) {
   .faq-layout {
     grid-template-columns: 1fr;
   }
-  
+
   .faq-contact {
     position: static;
   }
@@ -348,7 +343,7 @@
     padding: 8px 12px;
     font-size: 12px;
   }
-  
+
   .contact-card {
     padding: 24px 20px;
   }

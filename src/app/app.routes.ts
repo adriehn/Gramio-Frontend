@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { premiumGuard } from './core/guards/premium.guard'; // <-- IMPORTAR GUARD
-import { RegisterComponent } from '@features/auth/register/register';
-import { ContactComponent } from './shared/contact/contact';
+import { premiumGuard } from './core/guards/premium.guard';
 
 export const routes: Routes = [
   {
@@ -15,13 +13,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then(m => m.Login)
   },
   {
+    path: 'registro',
+    loadComponent: () => import('./features/auth/register/register').then(m => m.RegisterComponent)
+  },
+  {
     path: 'perfil',
     canActivate: [authGuard],
     loadComponent: () => import('./features/metabolic-profile/metabolic-profile').then(m => m.MetabolicProfile)
-  },
-  {
-    path: 'registro',
-    component: RegisterComponent
   },
   {
     path: 'nutricion',
@@ -30,20 +28,18 @@ export const routes: Routes = [
   },
   {
     path: 'historial-semanal',
-    canActivate: [authGuard, premiumGuard('weekly_history')], 
-    loadComponent: () => import('./features/weekly-history/weekly-history').then(m => m.WeeklyHistoryComponent),
+    canActivate: [authGuard, premiumGuard('weekly_history')],
+    loadComponent: () => import('./features/weekly-history/weekly-history').then(m => m.WeeklyHistoryComponent)
   },
   {
     path: 'tdee-observado',
-    canActivate: [authGuard, premiumGuard('observed_tdee')], 
+    canActivate: [authGuard, premiumGuard('observed_tdee')],
     loadComponent: () => import('./features/observed-tdee/observed-tdee').then(m => m.ObservedTdeeComponent)
   },
   {
     path: 'progreso-corporal',
-    canActivate: [authGuard, premiumGuard('body_measurements')], 
-    loadComponent: () =>
-      import('./features/body-measurements/body-measurements')
-        .then(m => m.BodyMeasurements)
+    canActivate: [authGuard, premiumGuard('body_measurements')],
+    loadComponent: () => import('./features/body-measurements/body-measurements').then(m => m.BodyMeasurements)
   },
   {
     path: 'planes',
@@ -51,7 +47,7 @@ export const routes: Routes = [
   },
   {
     path: 'contacto',
-    component: ContactComponent,
+    loadComponent: () => import('./shared/contact/contact').then(m => m.ContactComponent)
   },
   {
     path: '**',

@@ -1,4 +1,3 @@
-
 import {
   Component,
   computed,
@@ -31,6 +30,7 @@ export class PremiumAccessModal {
       additional_recipes: 'Recetas personalizadas',
       recipes: 'Recetas personalizadas',
       custom_foods: 'Alimentos personalizados',
+      ai_assistant: 'Asistente nutricional IA',
     };
 
     return titles[feature ?? ''] ?? 'Esta función';
@@ -54,6 +54,8 @@ export class PremiumAccessModal {
         'Creá y administrá tus recetas personalizadas sin límites.',
       custom_foods:
         'Creá y administrá tus propios alimentos a partir de la información nutricional de sus etiquetas. Esta función está disponible con Gramio Premium.',
+      ai_assistant:
+        'Recibí sugerencias personalizadas de comidas y combinaciones reales en base a los macros que te faltan completar en el día.',
     };
 
     return descriptions[feature ?? ''] ??

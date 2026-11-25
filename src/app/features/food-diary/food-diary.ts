@@ -1227,9 +1227,18 @@ export class FoodDiary {
       });
   }
 
-  askAI(): void {
+ askAI(): void {
     const progress = this.macroProgress();
     if (!progress || this.isAILoading()) return;
+
+    if (!this.ensureSubscriptionLoaded(() => this.askAI())) {
+      return;
+    }
+
+    if (!this.subscription.hasPremiumAccess()) {
+      this.subscription.openPremiumModal('ai_assistant');
+      return;
+    }
 
     const missing = {
       missingKcal: Math.max(0, progress.kcal.max - progress.kcal.current),

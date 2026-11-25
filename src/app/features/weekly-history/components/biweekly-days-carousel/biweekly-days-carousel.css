@@ -1,6 +1,9 @@
+/* **** Encabezado y controles del carrusel **** */
+
 :host {
   display: block;
   margin-top: 27px;
+  color: var(--text-main);
   font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
@@ -14,14 +17,14 @@
 
 .section-heading h2 {
   margin: 0;
-  color: #2b4e35;
+  color: var(--text-subheading);
   font-size: 18px;
   font-weight: 800;
 }
 
 .section-heading p {
   margin: 6px 0 0;
-  color: #78867a;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -29,8 +32,8 @@
   display: inline-flex;
   padding: 4px;
   border-radius: 12px;
-  background: #eaf1e6;
-  border: 1px solid #dce6d7;
+  background: var(--bg-input);
+  border: 1px solid var(--border-main);
   gap: 4px;
   flex-shrink: 0;
 }
@@ -40,16 +43,17 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #5b705e;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .view-tabs button.active {
-  background: #fff;
-  color: #24583c;
-  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
+  background: var(--bg-surface-solid);
+  color: var(--text-heading);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 var(--line-light);
 }
 
 .carousel-toolbar {
@@ -62,13 +66,19 @@
 
 .pager-btn {
   padding: 7px 12px;
-  border: 1px solid #dce5dc;
+  border: 1px solid var(--btn-green-border);
   border-radius: 10px;
-  background: #f8faf7;
-  color: #32764b;
+  background: var(--btn-green-bg);
+  color: var(--btn-green-text);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+  border-color: var(--btn-green-text);
+  background: var(--btn-green-hover);
 }
 
 .pager-btn:disabled {
@@ -87,15 +97,17 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #cbd8ca;
+  background: var(--border-tint-strong);
   cursor: pointer;
   transition: width 0.2s ease, background-color 0.2s ease;
 }
 
 .dot.active {
   width: 22px;
-  background: #32764b;
+  background: var(--brand-primary);
 }
+
+/* **** Pista y diapositivas **** */
 
 .carousel-track {
   display: flex;
@@ -117,7 +129,6 @@
   scroll-snap-align: start;
 }
 
-/* Quitamos el margin-top interno del componente embebido */
 .carousel-slide app-weekly-days-table {
   margin-top: 0;
 }

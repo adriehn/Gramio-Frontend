@@ -528,3 +528,151 @@
   height: 20px;
   flex-shrink: 0;
 }
+
+/* Botón de tema en desktop */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  background: #fff;
+  color: #4b6252;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle-btn:hover {
+  border-color: #c4d7c4;
+  background: #f0f6ef;
+  color: #24583c;
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 3px solid rgba(87, 151, 107, 0.4);
+  outline-offset: 3px;
+}
+
+/* Separador y botón dentro del panel mobile */
+.mobile-menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: #e2eade;
+}
+
+.mobile-theme-btn {
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* En mobile cuando está autenticado, ocultar el de la barra superior (queda en el menú) */
+@media (max-width: 1040px) {
+  .theme-toggle-btn.hide-on-mobile-auth {
+    display: none;
+  }
+
+  .theme-toggle-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* =========================================
+   MODO OSCURO DEL NAVBAR
+   ========================================= */
+:host-context(.dark-theme) .gramio-navbar {
+  background: rgba(15, 18, 17, 0.94);
+  border-bottom: 1px solid #050706;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+:host-context(.dark-theme) .brand-name {
+  color: #ffffff;
+}
+
+:host-context(.dark-theme) .navbar-link {
+  color: #9fa8a3;
+}
+
+:host-context(.dark-theme) .navbar-link:hover,
+:host-context(.dark-theme) .navbar-link.active {
+  color: #ffffff;
+}
+
+:host-context(.dark-theme) .navbar-link.active::after {
+  background: #fbbf24;
+}
+
+:host-context(.dark-theme) .plans-action {
+  border-color: #2f4938;
+  background: #1d2e23;
+  color: #7cc493;
+}
+
+:host-context(.dark-theme) .plans-action:hover,
+:host-context(.dark-theme) .plans-action.active {
+  border-color: #446b51;
+  background: #253b2d;
+  color: #98d8ac;
+}
+
+:host-context(.dark-theme) .theme-toggle-btn,
+:host-context(.dark-theme) .logout-button,
+:host-context(.dark-theme) .register-button {
+  border-color: #2e3b33;
+  background: #1b221e;
+  color: #c5d1c8;
+}
+
+:host-context(.dark-theme) .theme-toggle-btn:hover,
+:host-context(.dark-theme) .logout-button:hover,
+:host-context(.dark-theme) .register-button:hover {
+  border-color: #43594b;
+  background: #232d27;
+  color: #8fd1a4;
+}
+
+:host-context(.dark-theme) .menu-toggle {
+  border-color: #2e3b33;
+  background: #1b221e;
+  color: #7cc493;
+}
+
+:host-context(.dark-theme) .mobile-menu-panel {
+  border-color: #2e3b33;
+  background: #181f1b;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+:host-context(.dark-theme) .mobile-menu-divider {
+  background: #2a362e;
+}
+
+:host-context(.dark-theme) .mobile-link {
+  color: #aebcb2;
+}
+
+:host-context(.dark-theme) .mobile-link:hover {
+  background: #222b26;
+  color: #7cc493;
+}
+
+:host-context(.dark-theme) .mobile-link.active {
+  border-color: #34523f;
+  background: #1f3327;
+  color: #8fd1a4;
+}

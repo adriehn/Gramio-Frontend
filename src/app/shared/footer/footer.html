@@ -2,19 +2,25 @@
 
 <footer class="hover-footer">
   <div class="footer-content">
-    <span class="footer-brand">
-      <span class="brand-dot"></span>
-      GRAMIO
-    </span>
+    <a class="footer-brand" routerLink="/" aria-label="Gramio Inicio">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>GRAMIO</span>
+    </a>
 
     <span class="footer-copy">
       Nutrición y progreso, con criterio.
     </span>
 
-    <a class="contact-button" routerLink="/contacto" aria-label="Ir a la página de contacto">
-      Contacto
-      <span aria-hidden="true">↗</span>
-    </a>
-
+    <nav class="footer-nav" aria-label="Enlaces legales y soporte">
+      <a class="footer-link" routerLink="/planes">Planes</a>
+      <a class="contact-button" routerLink="/contacto" aria-label="Ir a la página de contacto">
+        <span>Contacto y FAQ</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </a>
+    </nav>
   </div>
 </footer>

@@ -1,7 +1,9 @@
+/* **** Encabezado y pestañas de vista **** */
+
 :host {
   display: block;
   min-width: 0;
-  color: #263b2d;
+  color: var(--text-main);
   font-family: 'Inter', 'Segoe UI', sans-serif;
   margin-top: 27px;
 }
@@ -25,7 +27,7 @@
 
 .section-heading h2 {
   margin: 5px 0 0;
-  color: #2b4e35;
+  color: var(--text-subheading);
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.35px;
@@ -33,20 +35,50 @@
 }
 
 .section-heading p {
-  color: #78867a;
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.65;
   margin: 8px 0 20px;
 }
 
+.view-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-main);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-tabs button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-tabs button.active {
+  background: var(--bg-surface-solid);
+  color: var(--text-heading);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 var(--line-light);
+}
+
+/* **** Tabla semanal **** */
+
 .table-wrapper {
   width: 100%;
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid #e2eade;
+  border: 1px solid var(--border-main);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -61,13 +93,13 @@ table {
 }
 
 thead {
-  background: #f3f8ee;
+  background: var(--bg-tint-soft);
 }
 
 th {
   padding: 14px 13px;
-  border-bottom: 1px solid #dfe9da;
-  color: #526a55;
+  border-bottom: 1px solid var(--line-dark);
+  color: var(--text-secondary);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.45px;
@@ -77,23 +109,32 @@ th {
 
 td {
   padding: 15px 13px;
-  border-bottom: 1px solid #edf1e9;
-  color: #526454;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
   vertical-align: middle;
 }
 
 tbody tr {
-  background: #f9fbf7;
+  background: var(--bg-surface-solid);
 }
 
-tbody tr:not(:last-child) td,
-tbody tr:not(:last-child) th {
-  border-bottom: 1px solid #edf1e9;
+tbody tr:last-child td,
+tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+tbody tr.clickable-day {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+tbody tr.clickable-day:hover {
+  background: var(--bg-hover);
 }
 
 .day-name {
   display: block;
-  color: #354e39;
+  color: var(--text-subheading);
   font-size: 12px;
   font-weight: 800;
   text-transform: capitalize;
@@ -102,40 +143,40 @@ tbody tr:not(:last-child) th {
 .day-date {
   display: block;
   margin-top: 4px;
-  color: #879387;
+  color: var(--text-faint);
   font-size: 10px;
 }
 
 .nutrient-cell {
   white-space: nowrap;
-  color: #354e39;
+  color: var(--text-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .target-value {
-  color: #879387;
+  color: var(--text-faint);
   font-size: 11px;
   font-weight: 500;
 }
 
 .empty-day {
-  background: #fbfcfa;
+  background: var(--bg-surface-soft);
 }
 
 .empty-day .day-name {
-  color: #8d998e;
+  color: var(--text-muted);
 }
 
 .muted {
-  color: #879387;
+  color: var(--text-faint);
   font-size: 10px;
 }
 
 .notes-cell {
   max-width: 230px;
   min-width: 160px;
-  color: #617264;
+  color: var(--text-secondary);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -143,82 +184,24 @@ tbody tr:not(:last-child) th {
 .empty-message {
   padding: 25px;
   text-align: center;
-  color: #879387;
+  color: var(--text-faint);
 }
 
 .table-footnote {
   padding-top: 18px;
   margin: 13px 0 0;
-  color: #859085;
+  color: var(--text-faint);
   font-size: 10px;
   line-height: 1.6;
 }
 
-@media (max-width: 480px) {
-  .table-wrapper {
-    border-radius: 15px;
-  }
-
-  .section-heading {
-    align-items: flex-start;
-    gap: 9px;
-    margin-bottom: 15px;
-  }
-
-  .section-heading h2 {
-    font-size: 16px;
-  }
-
-  th,
-  td {
-    padding: 12px 10px;
-  }
-}
-/* Hover para que el usuario sepa que es clickeable */
-tbody tr.clickable-day {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-tbody tr.clickable-day:hover {
-  background: #f0f6ec;
-}
-/* ==========================================
-   PESTAÑAS Y GRÁFICO DE 3 BARRAS POR DÍA
-   ========================================== */
-.view-tabs {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 12px;
-  background: #eaf1e6;
-  border: 1px solid #dce6d7;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.view-tabs button {
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #5b705e;
-  font-size: 12px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.view-tabs button.active {
-  background: #fff;
-  color: #24583c;
-  box-shadow: 0 2px 6px rgba(36, 88, 60, 0.1);
-}
+/* **** Gráfico de 3 barras por día **** */
 
 .macro-bars-card {
-  border: 1px solid #e2eade;
+  border: 1px solid var(--border-main);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 5px 22px rgba(44, 76, 49, 0.045);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   padding: 20px 16px 16px;
 }
 
@@ -230,7 +213,7 @@ tbody tr.clickable-day:hover {
   margin-bottom: 18px;
   font-size: 11px;
   font-weight: 700;
-  color: #526a55;
+  color: var(--text-secondary);
 }
 
 .macro-legend span {
@@ -272,16 +255,17 @@ tbody tr.clickable-day:hover {
   align-items: center;
   gap: 10px;
   padding: 12px 6px;
-  border: 1px solid #edf2ea;
+  border: 1px solid var(--border-main);
   border-radius: 14px;
-  background: #fbfcf9;
+  background: var(--bg-surface-soft);
+  box-shadow: inset 0 1px 0 var(--line-light);
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .day-bar-col:not(:disabled):hover {
-  background: #f2f8ee;
-  border-color: #c8dec2;
+  background: var(--bg-hover);
+  border-color: var(--border-tint-strong);
   transform: translateY(-2px);
 }
 
@@ -298,14 +282,14 @@ tbody tr.clickable-day:hover {
   height: 125px;
   width: 100%;
   padding-top: 6px;
-  border-bottom: 1px dashed #dce6d7;
+  border-bottom: 1px dashed var(--border-input);
 }
 
 .v-track {
   width: 10px;
   height: 100%;
   border-radius: 999px;
-  background: #eef3eb;
+  background: var(--bg-muted);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -317,42 +301,6 @@ tbody tr.clickable-day:hover {
   transition: height 0.35s ease;
 }
 
-.col-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 2px;
-}
-
-.col-day {
-  font-size: 12px;
-  font-weight: 800;
-  color: #2b4e35;
-  text-transform: capitalize;
-}
-
-.col-date {
-  font-size: 10px;
-  color: #879387;
-}
-
-.col-kcal {
-  margin-top: 3px;
-  font-size: 10px;
-  font-weight: 750;
-  color: #32764b;
-  white-space: nowrap;
-}
-
-.bars-hint {
-  margin: 14px 0 0;
-  text-align: center;
-  font-size: 11px;
-  color: #78867a;
-}
-
-/* Efecto brillante / flúor cuando supera el 100% del objetivo */
 .v-fill.protein.over-target {
   background: linear-gradient(180deg, #18e066 0%, #27b85c 100%);
   box-shadow: 0 0 8px rgba(24, 224, 102, 0.65);
@@ -367,6 +315,44 @@ tbody tr.clickable-day:hover {
   background: linear-gradient(180deg, #ff991f 0%, #eb7515 100%);
   box-shadow: 0 0 8px rgba(255, 153, 31, 0.65);
 }
+
+.col-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.col-day {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-subheading);
+  text-transform: capitalize;
+}
+
+.col-date {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.col-kcal {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 750;
+  color: var(--accent-amber);
+  white-space: nowrap;
+}
+
+.bars-hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* **** Media queries **** */
+
 @media (max-width: 600px) {
   .macro-bars-card {
     padding: 16px 8px 14px;
@@ -393,5 +379,26 @@ tbody tr.clickable-day:hover {
   .col-kcal {
     font-size: 9px;
     letter-spacing: -0.3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .table-wrapper {
+    border-radius: 15px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 15px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+
+  th,
+  td {
+    padding: 12px 10px;
   }
 }

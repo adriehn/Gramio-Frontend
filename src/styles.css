@@ -1,1 +1,172 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  /* Fondos */
+  --bg-page: #f4f7f0;
+  --bg-page-glow: rgba(180, 220, 177, 0.2);
+  --bg-surface: rgba(255, 255, 255, 0.96);
+  --bg-surface-solid: #ffffff;
+  --bg-surface-soft: #f6faf4;
+  --bg-modal: #fffdf7;
+  --bg-modal-warm: #fffefa;
+  --bg-input: #f8faf7;
+  --bg-input-focus: #ffffff;
+  --bg-tint: #f0f7ec;
+  --bg-tint-hover: #e6f2e1;
+  --bg-tint-soft: #f5f9f2;
+  --bg-muted: #f0f2ee;
+  --bg-hover: #f1f7ed;
+
+  /* Textos */
+  --text-main: #263b2d;
+  --text-heading: #24583c;
+  --text-subheading: #2b4e35;
+  --text-body: #344d39;
+  --text-secondary: #617264;
+  --text-muted: #78867a;
+  --text-faint: #879387;
+  --text-placeholder: #9aa79a;
+
+  /* Bordes y líneas */
+  --border-main: #e2eade;
+  --border-subtle: #edf1ea;
+  --border-input: #dce5dc;
+  --border-tint: #dcebd7;
+  --border-tint-strong: #cadbc5;
+  --border-active: #6ea57e;
+  --line-dark: #dce5dc;
+  --line-light: rgba(255, 255, 255, 0.8);
+
+  /* Acentos */
+  --brand-primary: #32764b;
+  --brand-primary-hover: #28643e;
+  --brand-kicker: #47805a;
+  --accent-amber: #24583c;
+  --accent-amber-soft: #f0f7ec;
+  --accent-amber-border: #dcebd7;
+  --brand-focus-ring: rgba(87, 151, 107, 0.22);
+
+  /* Estados y alertas */
+  --notice-bg: #fbfaef;
+  --notice-border: #e5e8d5;
+  --notice-text: #7b7047;
+
+  --danger-bg: #b42318;
+  --danger-bg-hover: #991b1b;
+  --danger-soft-bg: #fff3f1;
+  --danger-soft-hover: #fce7e4;
+  --danger-border: #f0d9d5;
+  --danger-text: #a83c3c;
+
+  /* Sombras y overlays */
+  --shadow-card: 0 5px 22px rgba(44, 76, 49, 0.045);
+  --shadow-meal: 0 1px 3px rgba(36, 88, 60, 0.10), 0 6px 16px rgba(44, 76, 49, 0.10);
+  --shadow-meal-open: 0 2px 5px rgba(36, 88, 60, 0.12), 0 8px 20px rgba(50, 118, 75, 0.15);
+  --shadow-modal: 0 24px 70px rgba(30, 55, 35, 0.22);
+  --backdrop-overlay: rgba(20, 30, 24, 0.65);
+
+  /* Botones secundarios y acciones de edición */
+  --btn-green-bg: #f0f7ec;
+  --btn-green-hover: #e3f1dc;
+  --btn-green-border: #c5dec0;
+  --btn-green-text: #28643e;
+
+  /* Split button secundario ("Ver mis recetas" + desplegable) */
+  --split-sand-bg: #f0f7ec;
+  --split-sand-hover: #e3f1dc;
+  --split-sand-border: #c5dec0;
+  --split-sand-text: #28643e;
+}
+
+html.dark-theme {
+  color-scheme: dark;
+
+  /* Fondos neutros carbón/grafito con luz ambiental sutil */
+  --bg-page: #0d100f;
+  --bg-page-glow: rgba(251, 191, 36, 0.06);
+  --bg-surface: #171b19;
+  --bg-surface-solid: #1d2220;
+  --bg-surface-soft: #151917;
+  --bg-modal: #191d1b;
+  --bg-modal-warm: #1d2220;
+  --bg-input: #111413;
+  --bg-input-focus: #222825;
+  --bg-tint: #212724;
+  --bg-tint-hover: #2a322e;
+  --bg-tint-soft: #1c211f;
+  --bg-muted: #242927;
+  --bg-hover: #232926;
+
+  /* Textos blancos y grises limpios (sin tinte verde) */
+  --text-main: #f3f5f4;
+  --text-heading: #ffffff;
+  --text-subheading: #e5e9e7;
+  --text-body: #d1d7d4;
+  --text-secondary: #9fa8a3;
+  --text-muted: #848e89;
+  --text-faint: #6c7570;
+  --text-placeholder: #58615c;
+
+  /* Contraste de líneas blancas y negras */
+  --border-main: rgba(255, 255, 255, 0.11);
+  --border-subtle: #090b0a;
+  --border-input: rgba(255, 255, 255, 0.15);
+  --border-tint: rgba(255, 255, 255, 0.13);
+  --border-tint-strong: rgba(255, 255, 255, 0.22);
+  --border-active: #b98a24;
+  --line-dark: #070908;
+  --line-light: rgba(255, 255, 255, 0.16);
+
+  /* Acentos: Verde esmeralda para acción + Amarillo cálido para foco/iluminación */
+  --brand-primary: #2e8555;
+  --brand-primary-hover: #389c65;
+  --brand-kicker: #b98a24;
+  --accent-amber: #b98a24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.1);
+  --accent-amber-border: rgba(251, 191, 36, 0.32);
+  --brand-focus-ring: rgba(251, 191, 36, 0.25);
+
+  /* Estados y alertas */
+  --notice-bg: rgba(251, 191, 36, 0.08);
+  --notice-border: rgba(251, 191, 36, 0.28);
+  --notice-text: #fde68a;
+
+  --danger-bg: #dc2626;
+  --danger-bg-hover: #ef4444;
+  --danger-soft-bg: rgba(220, 38, 38, 0.14);
+  --danger-soft-hover: rgba(220, 38, 38, 0.22);
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --danger-text: #fca5a5;
+
+  /* Botones secundarios en verde claro luminoso*/
+  --btn-green-bg: rgba(74, 222, 128, 0.14);
+  --btn-green-hover: rgba(74, 222, 128, 0.22);
+  --btn-green-border: rgba(134, 239, 172, 0.35);
+  --btn-green-text: #86efac;
+
+  /* Split button "Ver mis recetas" + desplegable  */
+  --split-sand-bg: #c7f0d2;
+  --split-sand-hover: #96cfa6;
+  --split-sand-border: #b4d4bd;
+  --split-sand-text: #1c442a;
+
+  /* Sombras con borde superior iluminado en blanco */
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 10px 30px rgba(0, 0, 0, 0.55);
+  --shadow-meal:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-meal-open:
+    inset 0 1px 0 rgba(251, 191, 36, 0.28),
+    0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-modal:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 70px rgba(0, 0, 0, 0.78);
+  --backdrop-overlay: rgba(5, 7, 6, 0.8);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}

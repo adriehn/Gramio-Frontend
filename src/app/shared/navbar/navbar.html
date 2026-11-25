@@ -14,8 +14,9 @@
     <a routerLink="/perfil" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="navbar-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+        <circle cx="10" cy="8" r="4" />
+        <path d="M3 21v-2a7 7 0 0 1 10-6.3" />
+        <path d="M14 18h2l1.5-3 2 6 1.5-3h2" />
       </svg>
       <span>Perfil metabólico</span>
     </a>
@@ -24,10 +25,9 @@
       class="navbar-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3v18" />
-        <path d="M5 7h14" />
-        <path d="M7 7c0 4 2 6 5 6s5-2 5-6" />
-        <path d="M7 13c0 4 2 6 5 6s5-2 5-6" />
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        <path d="M9 7h6" />
+        <path d="M9 11h4" />
       </svg>
       <span>Diario nutricional</span>
     </a>
@@ -82,22 +82,22 @@
       <a routerLink="/perfil" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="mobile-link"
         (click)="mobileMenu.open = false">
         <span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-            <path d="M9 8h6M12 5v6" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="8" r="4" />
+            <path d="M3 21v-2a7 7 0 0 1 10-6.3" />
+            <path d="M14 18h2l1.5-3 2 6 1.5-3h2" />
           </svg> Perfil metabólico</span>
       </a>
 
       <a routerLink="/nutricion" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
         class="mobile-link" (click)="mobileMenu.open = false">
-        <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22V12" />
-            <path d="M12 12C5 12 3 7 3 3c6 0 9 3 9 9Z" />
-            <path d="M12 16c0-5 3-8 9-8 0 5-3 8-9 8Z" />
-          </svg> Diario nutricional</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="M9 7h6" />
+            <path d="M9 11h4" />
+          </svg>Diario nutricional</span>
       </a>
 
       <a routerLink="/historial-semanal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
@@ -112,11 +112,9 @@
 
       <a routerLink="/progreso-corporal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
         class="mobile-link" (click)="mobileMenu.open = false">
-        <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v18h18" />
-            <path d="m7 14 4-4 4 3 6-7" />
-            <path d="M16 6h5v5" />
+        <span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h4l3-8 4 16 3-8h4" />
           </svg>Progreso corporal</span>
       </a>
 
@@ -131,10 +129,48 @@
           </svg>Gasto energético</span>
       </a>
     </div>
+    <div class="mobile-menu-divider"></div>
+
+    <button type="button" class="mobile-link mobile-theme-btn" (click)="theme.toggle()">
+      <span>
+        @if (theme.isDark()) {
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        Modo claro
+        } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        Modo oscuro
+        }
+      </span>
+    </button>
   </details>
   }
 
   <div class="navbar-actions">
+    <button type="button" (click)="theme.toggle()" class="theme-toggle-btn"
+      [class.hide-on-mobile-auth]="auth.isAuthenticated()"
+      [attr.aria-label]="theme.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [title]="theme.isDark() ? 'Modo claro' : 'Modo oscuro'">
+      @if (theme.isDark()) {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </svg>
+      } @else {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+      }
+    </button>
     @if (auth.isAuthenticated()) {
     <a routerLink="/planes" routerLinkActive="active" class="plans-action">Mi suscripción</a>
     <button type="button" (click)="logout()" class="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">
