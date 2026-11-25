@@ -12,6 +12,13 @@
   box-sizing: border-box;
 }
 
+:host-context(.dark-theme) .swatch.moderate,
+:host-context(.dark-theme) .day-cell.moderate {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber-border);
+  color: var(--accent-amber);
+}
+
 .section-heading {
   display: flex;
   align-items: center;
@@ -216,9 +223,9 @@
 
 .swatch.moderate,
 .day-cell.moderate {
-  background: var(--accent-amber-soft);
-  border-color: var(--accent-amber-border);
-  color: var(--accent-amber);
+  background: #fdf3dc;
+  border-color: #ebd094;
+  color: #8a5a14;
 }
 
 .swatch.off-target,
