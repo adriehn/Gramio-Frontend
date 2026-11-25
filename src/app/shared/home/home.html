@@ -1,480 +1,446 @@
 <div #pageRoot class="home">
-
   <!-- ======================================
-       HERO
+       HERO (Asimétrico en Desktop / Centrado en Mobile)
   ======================================= -->
-
   <section class="hero wrap">
+    <div class="hero-grid">
+    <div class="hero-copy">
+        <span class="kicker">GRAMIO · NUTRICIÓN Y SEGUIMIENTO REAL</span>
 
-    <h1 class="hero-title display">
-      <span class="line"><span class="line-in">Tu progreso</span></span>
-      <span class="line"><span class="line-in">no se adivina.</span></span>
-      <span class="line"><span class="line-in">Se comprende.</span></span>
-    </h1>
+        <h1 class="hero-title">
+          Tu progreso no se adivina.
+          <span class="accent">Se comprende.</span>
+        </h1>
 
-    <div class="hero-foot">
+        <p class="hero-description">
+          Registrá tus comidas, calculá tu gasto energético real, seguí tu evolución
+          corporal con InBody o antropometría y apoyate en IA para cerrar tus macros del día.
+        </p>
 
-      <p class="hero-description">
-        Conocé tu gasto energético real, organizá tu nutrición y entendé
-        cómo responde tu cuerpo a lo largo del tiempo. Decisiones respaldadas
-        por tus propios datos.
-      </p>
+        @if (!isMobile()) {
+          <div class="hero-actions">
+            @if (auth.isAuthenticated()) {
+              <a routerLink="/perfil" class="btn btn-primary">Ir a mi perfil metabólico</a>
+              <a routerLink="/diario" class="btn btn-secondary">Abrir diario</a>
+            } @else {
+              <a routerLink="/registro" class="btn btn-primary">Comenzar ahora</a>
+              <a routerLink="/login" class="btn btn-secondary">Ya tengo cuenta</a>
+            }
+          </div>
 
-      <div class="hero-actions">
-        @if (auth.isAuthenticated()) {
-          <a routerLink="/perfil" class="btn btn-primary">Ver mi perfil metabólico</a>
-        } @else {
-          <a routerLink="/registro" class="btn btn-primary">Comenzar ahora</a>
-          <a routerLink="/login" class="btn btn-secondary">Ya tengo cuenta</a>
+          <ul class="hero-highlights">
+            <li>Gasto energético observado</li>
+            <li>Peso, medidas, InBody y Antropometría</li>
+            <li>Asistente IA para completar el día</li>
+          </ul>
         }
       </div>
 
-    </div>
+      <!-- En Desktop: Totales acumulados en el Hero (Modelo A) -->
+      @if (!isMobile()) {
+        <div class="hero-visual">
+          <article class="app-card" aria-label="Vista previa de totales diarios de Gramio">
+            <div class="card-kicker">03 · TU DÍA</div>
+            <h2 class="card-title">Totales acumulados</h2>
+            <p class="card-sub">Progreso respecto a tu perfil metabólico.</p>
 
-    <!-- GRÁFICO PRINCIPAL: pesaje diario vs. tendencia -->
-
-    <figure class="chart-box">
-
-      <div class="chart-cell">
-
-        <figcaption class="chart-head">
-          <strong>Peso diario y tendencia</strong>
-          <span class="legend">
-            <span><i class="key key-dot"></i>Pesaje del día</span>
-            <span><i class="key key-line"></i>Tendencia</span>
-            <span><i class="key key-bar"></i>Ingesta</span>
-          </span>
-        </figcaption>
-
-        <div class="chart-body">
-
-          <div class="y-axis" aria-hidden="true">
-            @for (tick of demo.yTicks; track tick.label) {
-              <span [style.top.%]="tick.top">{{ tick.label }}</span>
-            }
-          </div>
-
-          <div class="plot">
-
-            @for (tick of demo.yTicks; track tick.label) {
-              <i class="grid-line" [style.top.%]="tick.top"></i>
-            }
-
-            <div class="chart-reveal">
-              <svg
-                class="plot-svg"
-                viewBox="0 0 1000 400"
-                preserveAspectRatio="none"
-                role="img"
-                [attr.aria-label]="demo.ariaLabel"
-              >
-                <path class="dots" [attr.d]="demo.dotsPath" />
-                <path class="trend" [attr.d]="demo.trendPath" />
-              </svg>
-            </div>
-
-            <span
-              class="end-marker"
-              [style.left.%]="demo.end.left"
-              [style.top.%]="demo.end.top"
-            ></span>
-
-            <div
-              class="chart-note"
-              [class.is-flipped]="demo.note.flip"
-              [class.is-dimmed]="hoverInfo()"
-              [style.left.%]="demo.note.left"
-              [style.top.%]="demo.note.top"
-            >
-              <span>{{ demo.note.text }}</span>
-            </div>
-
-            @if (hoverInfo(); as h) {
-              <i class="cursor-line" [style.left.%]="h.left"></i>
-              <i class="cursor-dot cursor-dot-weight" [style.left.%]="h.left" [style.top.%]="h.weightTop"></i>
-              <i class="cursor-dot cursor-dot-trend" [style.left.%]="h.left" [style.top.%]="h.trendTop"></i>
-
-              <div class="tip" [class.is-flipped]="h.flip" [style.left.%]="h.left">
-                <b>{{ h.day.date }}</b>
-                <span>Pesaje <em>{{ h.day.weightLabel }} kg</em></span>
-                <span>Tendencia <em>{{ h.day.trendLabel }} kg</em></span>
-                <span>Ingesta <em>{{ h.day.intakeLabel }} kcal</em></span>
+            <div class="kcal-box">
+              <div class="kcal-numbers">
+                <strong>1.640</strong>
+                <span>/ 2.158 <small>kcal</small></span>
               </div>
-            }
-
-            <div
-              class="hit"
-              tabindex="0"
-              role="group"
-              aria-label="Explorar el gráfico día por día con las flechas del teclado"
-              (pointermove)="onChartPointer($event)"
-              (pointerdown)="onChartPointer($event)"
-              (pointerleave)="onChartLeave()"
-              (blur)="onChartLeave()"
-              (keydown)="onChartKey($event)"
-            ></div>
-
-          </div>
-
-          <div class="intake-label" aria-hidden="true">kcal</div>
-
-          <div class="intake">
-            <div class="chart-reveal">
-              <svg viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
-                <path class="bars" [attr.d]="demo.barsPath" />
-              </svg>
+              <div class="bar-track"><i class="bar-fill fill-amber" style="width: 76%"></i></div>
             </div>
-            @if (hoverInfo(); as h) {
-              <i class="cursor-line" [style.left.%]="h.left"></i>
-            }
-          </div>
 
-          <div class="x-axis" aria-hidden="true">
-            @for (tick of demo.xTicks; track tick.label) {
-              <span [style.left.%]="tick.left" [style.transform]="'translateX(' + tick.shift + ')'">{{ tick.label }}</span>
-            }
-          </div>
+            <ul class="macro-rows">
+              <li>
+                <div class="macro-head"><span><i class="dot dot-p"></i>Proteínas</span><b>132 / 164 g</b></div>
+                <div class="bar-track"><i class="bar-fill fill-p" style="width: 80%"></i></div>
+              </li>
+              <li>
+                <div class="macro-head"><span><i class="dot dot-c"></i>Carbohidratos</span><b>168 / 228 g</b></div>
+                <div class="bar-track"><i class="bar-fill fill-c" style="width: 74%"></i></div>
+              </li>
+              <li>
+                <div class="macro-head"><span><i class="dot dot-f"></i>Grasas</span><b>48 / 66 g</b></div>
+                <div class="bar-track"><i class="bar-fill fill-f" style="width: 72%"></i></div>
+              </li>
+              <li>
+                <div class="macro-head"><span><i class="dot dot-fib"></i>Fibra</span><b>22 / 30 g</b></div>
+                <div class="bar-track"><i class="bar-fill fill-fib" style="width: 73%"></i></div>
+              </li>
+            </ul>
 
+            <div class="ai-preview-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+              </svg>
+              <span>¿Qué como para completar el día?</span>
+            </div>
+          </article>
+
+          <div class="hero-float-pill">
+            <span class="pill-label">Gasto observado</span>
+            <strong>2.680 kcal/día</strong>
+          </div>
         </div>
-
-      </div>
-
-      <!-- Resultado, con el formato de una etiqueta nutricional -->
-
-      <aside class="label-cell" aria-label="Cálculo del gasto energético observado">
-
-        <h2 class="label-title display">Tu gasto energético</h2>
-        <p class="label-sub">Últimos 28 días, datos ilustrativos</p>
-
-        <i class="rule rule-thick"></i>
-
-        <dl class="label-rows">
-          <div>
-            <dt>Ingesta media</dt>
-            <dd>{{ demo.stats.avgIntake }} kcal</dd>
-          </div>
-          <div>
-            <dt>Cambio en la tendencia</dt>
-            <dd>{{ demo.stats.delta }} kg</dd>
-          </div>
-          <div>
-            <dt>Energía que aportó tu cuerpo</dt>
-            <dd>{{ demo.stats.fromBody }} kcal</dd>
-          </div>
-        </dl>
-
-        <i class="rule rule-mid"></i>
-
-        <div class="label-total">
-          <span>Gasto observado</span>
-          <strong class="display">{{ demo.stats.tdee }}</strong>
-          <small>kcal por día</small>
-        </div>
-
-        <p class="label-foot">
-          Tendencia de peso: {{ demo.stats.weekly }} kg por semana.
-        </p>
-
-      </aside>
-
-    </figure>
-
-  </section>
-
-
-  <!-- ======================================
-       INTRODUCCIÓN
-  ======================================= -->
-
-  <section class="intro">
-    <div class="wrap intro-grid">
-
-      <h2 class="intro-title display">
-        No necesitás más suposiciones.
-      </h2>
-
-      <p class="intro-text">
-        Las fórmulas ofrecen un punto de partida. Tus registros permiten
-        entender qué sucede realmente. Gramio conecta alimentación,
-        actividad y evolución corporal para convertir información en
-        conocimiento.
-      </p>
-
+      }
     </div>
   </section>
 
-
   <!-- ======================================
-       STORYTELLING
+       CONTENIDO PRINCIPAL: DESKTOP (MODELO A) vs MOBILE (MODELO B)
   ======================================= -->
-
-  <section class="story">
-    <div class="story-stage wrap">
-
-      <div class="story-progress-wrap" aria-hidden="true">
-        <div class="progress-track"><i class="progress-bar"></i></div>
-        <ol class="story-progress">
-          <li class="is-active"><b>1</b> Registrá</li>
-          <li><b>2</b> Analizá</li>
-          <li><b>3</b> Evolucioná</li>
-        </ol>
+  @if (!isMobile()) {
+    <!-- DESKTOP: SHOWCASE CON TABS -->
+    <section class="showcase wrap">
+      <div class="section-head reveal-block">
+        <span class="kicker">ASÍ SE VE POR DENTRO</span>
+        <h2 class="section-title">Tus datos, claros de un vistazo.</h2>
+        <p class="section-sub">Explorá tu progreso corporal, tus promedios y tu diario real.</p>
       </div>
 
-      <div class="story-steps">
+      <div class="showcase-shell reveal-block">
+        <div class="tabs-bar" role="tablist" aria-label="Pantallas de Gramio">
+          <button type="button" role="tab" class="tab-btn" [class.is-active]="activeTab() === 'progreso'" (click)="setTab('progreso')">
+            Progreso corporal
+          </button>
+          <button type="button" role="tab" class="tab-btn" [class.is-active]="activeTab() === 'historial'" (click)="setTab('historial')">
+            Historial y promedios
+          </button>
+          <button type="button" role="tab" class="tab-btn" [class.is-active]="activeTab() === 'diario'" (click)="setTab('diario')">
+            Diario + Asistencia IA
+          </button>
+        </div>
 
-        <!-- PASO 1 -->
-
-        <article class="story-step">
-
-          <div class="step-copy">
-            <h2 class="display">Cada comida cuenta.</h2>
-            <p>
-              Organizá tus alimentos, creá recetas y registrá tus consumos.
-              Construí un historial nutricional que puedas analizar.
-            </p>
-          </div>
-
-          <div class="sheet">
-            <h3 class="sheet-title display">Diario del miércoles</h3>
-            <p class="sheet-sub">5 comidas registradas, ejemplo ilustrativo</p>
-
-            <i class="rule rule-thick"></i>
-
-            <ul class="sheet-rows">
-              <li><span><b>Desayuno</b>Avena con banana y nueces</span><em>438 kcal</em></li>
-              <li><span><b>Almuerzo</b>Milanesa de pollo al horno con ensalada</span><em>488 kcal</em></li>
-              <li><span><b>Merienda</b>Yogur griego con frutas</span><em>221 kcal</em></li>
-              <li><span><b>Cena</b>Bife con puré de calabaza</span><em>522 kcal</em></li>
-              <li><span><b>Colación</b>Mix de frutos secos</span><em>182 kcal</em></li>
-            </ul>
-
-            <i class="rule rule-mid"></i>
-
-            <div class="sheet-total">
-              <span>Total del día</span>
-              <strong class="display">1.851 <small>kcal</small></strong>
-            </div>
-
-            <div class="macro-bar" aria-hidden="true">
-              <i class="m-protein" style="width: 29%"></i>
-              <i class="m-carbs" style="width: 38%"></i>
-              <i class="m-fats" style="width: 33%"></i>
-            </div>
-
-            <ul class="macro-list">
-              <li><i class="swatch m-protein"></i>Proteínas<b>134 g</b></li>
-              <li><i class="swatch m-carbs"></i>Carbohidratos<b>178 g</b></li>
-              <li><i class="swatch m-fats"></i>Grasas<b>67 g</b></li>
-            </ul>
-          </div>
-
-        </article>
-
-        <!-- PASO 2 -->
-
-        <article class="story-step">
-
-          <div class="step-copy">
-            <h2 class="display">Entendé tu metabolismo.</h2>
-            <p>
-              Configurá tus objetivos y compará las estimaciones del TDEE y
-              los macronutrientes con la respuesta que observás en tus
-              registros a lo largo del tiempo.
-            </p>
-          </div>
-
-          <div class="sheet">
-            <h3 class="sheet-title display">Gasto energético</h3>
-            <p class="sheet-sub">Fórmula frente a tus registros, ejemplo ilustrativo</p>
-
-            <i class="rule rule-thick"></i>
-
-            <div class="compare">
-
-              <div class="compare-row">
-                <div class="compare-head">
-                  <span>Estimado con fórmula</span>
-                  <b>{{ demo.stats.estimated }} kcal</b>
-                </div>
-                <div class="track"><i class="bar bar-est" [style.width.%]="demo.stats.estWidth"></i></div>
+        @if (activeTab() === 'progreso') {
+          <div class="panel" role="tabpanel">
+            <div class="panel-top">
+              <div>
+                <span class="card-kicker">TENDENCIA</span>
+                <h3 class="panel-title">Evolución en el tiempo</h3>
+                <p class="panel-desc">
+                  Punto seleccionado: <strong class="text-heading">{{ activeNode().date }} · {{ activeNode().valueLabel }}</strong>
+                </p>
               </div>
-
-              <div class="compare-row">
-                <div class="compare-head">
-                  <span>Observado en tus registros</span>
-                  <b>{{ demo.stats.tdee }} kcal</b>
-                </div>
-                <div class="track"><i class="bar bar-obs" [style.width.%]="demo.stats.obsWidth"></i></div>
+              <div class="pill-group" role="group" aria-label="Rango del gráfico">
+                <button type="button" class="seg-btn" [class.is-active]="progressRange() === '3m'" (click)="setProgressRange('3m')">3 meses</button>
+                <button type="button" class="seg-btn" [class.is-active]="progressRange() === '6m'" (click)="setProgressRange('6m')">6 meses</button>
+                <button type="button" class="seg-btn" [class.is-active]="progressRange() === '1y'" (click)="setProgressRange('1y')">1 año</button>
               </div>
-
             </div>
 
-            <i class="rule rule-mid"></i>
-
-            <div class="sheet-total">
-              <span>Diferencia</span>
-              <strong class="display">{{ demo.stats.diff }} <small>kcal por día</small></strong>
+            <div class="mini-kpis">
+              <div class="mini-kpi"><span>Último valor</span><strong>{{ progressChart().lastValue }}</strong></div>
+              <div class="mini-kpi"><span>Cambio en el período</span><strong class="text-positive">{{ progressChart().change }}</strong></div>
+              <div class="mini-kpi"><span>Registros graficados</span><strong>{{ progressChart().count }}</strong></div>
             </div>
 
-            <p class="sheet-foot">
-              La fórmula es el punto de partida. Tus registros muestran
-              cuánto gastás en realidad.
-            </p>
-          </div>
+            <div class="spark-box spark-lg">
+              <svg class="spark-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gramioAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--brand-primary)" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <path [attr.d]="progressChart().areaPath" fill="url(#gramioAreaGrad)" />
+                <path class="spark-line" [attr.d]="progressChart().linePath" vector-effect="non-scaling-stroke" />
+              </svg>
 
-        </article>
+              <div class="spark-dots">
+                @for (pt of progressChart().coords; track pt.date; let i = $index) {
+                  <button
+                    type="button"
+                    class="spark-dot"
+                    [class.is-active]="activeNode().date === pt.date"
+                    [style.left.%]="pt.x"
+                    [style.top.%]="pt.y"
+                    [attr.aria-label]="pt.date + ': ' + pt.valueLabel"
+                    (mouseenter)="selectedNodeIdx.set(i)"
+                    (click)="selectedNodeIdx.set(i)"
+                  ></button>
+                }
+              </div>
+            </div>
 
-        <!-- PASO 3 -->
-
-        <article class="story-step">
-
-          <div class="step-copy">
-            <h2 class="display">Tu progreso tiene contexto.</h2>
-            <p>
-              Seguí la evolución de tu peso, observá tendencias y evaluá si
-              tus objetivos están alineados con los resultados obtenidos.
-            </p>
-          </div>
-
-          <div class="sheet">
-            <h3 class="sheet-title display">Variación semanal</h3>
-            <p class="sheet-sub">Tendencia de peso en 8 semanas, ejemplo ilustrativo</p>
-
-            <i class="rule rule-thick"></i>
-
-            <div class="weeks" aria-hidden="true">
-              @for (week of demo.weeks; track week.name) {
-                <div class="week">
-                  <span class="week-value">{{ week.label }}</span>
-                  <i class="week-bar" [class.is-up]="week.up" [style.height.rem]="week.height"></i>
-                  <span class="week-name">{{ week.name }}</span>
-                </div>
+            <div class="spark-axis">
+              @for (pt of progressChart().coords; track pt.date) {
+                <span [class.is-active]="activeNode().date === pt.date">{{ pt.date }}</span>
               }
             </div>
 
-            <i class="rule rule-mid"></i>
+            <div class="measurement-badges">
+              <span class="badge-chip">+ Peso diario</span>
+              <span class="badge-chip">+ Medidas corporales</span>
+              <span class="badge-chip">+ InBody</span>
+              <span class="badge-chip">+ Antropometría</span>
+            </div>
+          </div>
+        }
 
-            <div class="sheet-total">
-              <span>Variación del período</span>
-              <strong class="display">{{ demo.stats.period }} <small>kg</small></strong>
+        @if (activeTab() === 'historial') {
+          <div class="panel" role="tabpanel">
+            <div class="panel-top">
+              <div>
+                <span class="card-kicker">HISTORIAL NUTRICIONAL</span>
+                <h3 class="panel-title">Promedios {{ currentHistory().period.toLowerCase() }}</h3>
+                <p class="panel-desc">Compará tu consumo real contra tus objetivos históricos.</p>
+              </div>
+              <div class="pill-group" role="group" aria-label="Período del historial">
+                <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'semanal'" (click)="setHistoryRange('semanal')">Semanal</button>
+                <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'quincenal'" (click)="setHistoryRange('quincenal')">15 días</button>
+                <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'mensual'" (click)="setHistoryRange('mensual')">Mensual</button>
+              </div>
             </div>
 
-            <p class="sheet-foot">
-              Un pesaje aislado no cambia la tendencia. Mirá períodos completos.
-            </p>
+            <div class="history-grid">
+              @for (kpi of currentHistory().kpis; track kpi.label) {
+                <article class="kpi-card">
+                  <span class="kpi-label">{{ kpi.label }}</span>
+                  <div class="kpi-value"><strong>{{ kpi.value }}</strong><small>{{ kpi.unit }}</small></div>
+                  <span class="kpi-target">{{ kpi.target }}</span>
+                  <span class="kpi-delta" [class.is-positive]="kpi.positive">{{ kpi.delta }}</span>
+                </article>
+              }
+              <article class="kpi-card">
+                <span class="kpi-label">Constancia de registro</span>
+                <div class="kpi-value"><strong>{{ currentHistory().daysLogged }}</strong></div>
+                <span class="kpi-target">Días con datos nutricionales</span>
+                <div class="bar-track kpi-bar"><i class="bar-fill fill-p" [style.width.%]="currentHistory().progressPct"></i></div>
+              </article>
+            </div>
           </div>
+        }
 
-        </article>
+        @if (activeTab() === 'diario') {
+          <div class="panel" role="tabpanel">
+            <div class="diary-split">
+              <div class="diary-meals">
+                <span class="card-kicker">02 · ORGANIZACIÓN</span>
+                <h3 class="panel-title">Grupos de comidas</h3>
 
+                <div class="meal-card">
+                  <div class="meal-head"><strong>Desayuno</strong><span class="status-pill">Finalizado</span></div>
+                  <div class="meal-meta"><span>P 28,6 g · C 60,1 g · G 6,8 g · Fib 5,3 g</span><b>418,1 kcal</b></div>
+                </div>
+                <div class="meal-card is-open">
+                  <div class="meal-head"><strong>Almuerzo</strong><span class="status-pill is-amber">En curso</span></div>
+                  <div class="meal-meta"><span>Pechuga a la plancha, arroz y tomate perita</span><b>612,0 kcal</b></div>
+                </div>
+                <div class="meal-card">
+                  <div class="meal-head"><strong>Merienda</strong><span class="status-pill">Finalizado</span></div>
+                  <div class="meal-meta"><span>Yogur griego casero + frutos secos</span><b>294,0 kcal</b></div>
+                </div>
+              </div>
+
+              <div class="ai-card">
+                <span class="ai-badge">ASISTENCIA POR IA</span>
+                <h4>¿Qué como para completar el día?</h4>
+                <p class="ai-context">Te faltan <strong>518 kcal · 32 g P · 60 g C · 18 g G</strong>.</p>
+                <ul class="ai-options">
+                  <li>
+                    <strong>Omelette de 3 claras + 1 huevo con tostadas integrales</strong>
+                    <span>495 kcal · P 31 g · C 54 g · G 16 g</span>
+                  </li>
+                  <li>
+                    <strong>Bowl de atún al natural, papa al horno y aceite de oliva</strong>
+                    <span>520 kcal · P 33 g · C 58 g · G 17 g</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- DESKTOP: PILARES BENTO -->
+    <section class="pillars wrap">
+      <div class="section-head reveal-block">
+        <span class="kicker">TODO CONECTADO</span>
+        <h2 class="section-title">Menos planillas. Más claridad.</h2>
       </div>
 
-    </div>
-  </section>
-
-
-  <!-- ======================================
-       FUNCIONALIDADES
-  ======================================= -->
-
-  <section class="features">
-    <div class="wrap">
-
-      <h2 class="features-title display">
-        Todo conectado. Un solo objetivo.
-      </h2>
-
-      <p class="features-intro">
-        Herramientas que trabajan en conjunto para ayudarte a interpretar
-        tu evolución.
-      </p>
-
-      <div class="feature-list">
-
-        <article class="feature-row">
-          <h3 class="display">Gasto energético observado</h3>
-          <div>
-            <p>
-              Relacioná tu ingesta calórica con la evolución de tu peso para
-              estimar tu gasto energético a partir de datos registrados.
-            </p>
-            <p class="io"><b>Entra</b> ingesta y peso <b>Sale</b> tu gasto energético</p>
-          </div>
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <h3>Gasto energético real</h3>
+          <p>Cruzá tu ingesta con tu tendencia de peso para conocer tu gasto observado, sin depender solo de fórmulas.</p>
         </article>
-
-        <article class="feature-row">
-          <h3 class="display">Diario y recetas</h3>
-          <div>
-            <p>
-              Registrá tus comidas, gestioná alimentos, creá recetas propias
-              y mantené un historial nutricional organizado.
-            </p>
-            <p class="io"><b>Entra</b> comidas y recetas <b>Sale</b> un historial para analizar</p>
-          </div>
+        <article class="pillar-card">
+          <h3>Seguimiento corporal completo</h3>
+          <p>Cargá peso diario, medidas corporales, estudios <strong>InBody</strong> y <strong>antropometría</strong> para ver tu evolución real.</p>
         </article>
-
-        <article class="feature-row">
-          <h3 class="display">Perfiles metabólicos</h3>
-          <div>
-            <p>
-              Definí tus objetivos de calorías y macronutrientes y usá
-              referencias cuantitativas para evaluar tu planificación.
-            </p>
-            <p class="io"><b>Entra</b> tus objetivos <b>Sale</b> referencias para evaluar tu plan</p>
-          </div>
+        <article class="pillar-card">
+          <h3>Asistente IA para cerrar el día</h3>
+          <p>Cuando te sobran calorías o te falta proteína, pedí sugerencias concretas según los macros exactos que te restan.</p>
         </article>
-
+        <article class="pillar-card">
+          <h3>Diario, recetas e historial</h3>
+          <p>Guardá tus recetas propias y evaluá tu constancia con promedios semanales, quincenales y mensuales.</p>
+        </article>
       </div>
+    </section>
+  } @else {
+    <!-- MOBILE: BENTO DASHBOARD COMPACTO (MODELO B) -->
+    <section class="mobile-bento wrap">
+      <!-- 1. Progreso corporal táctil -->
+      <article class="bento-card">
+        <div class="panel-top">
+          <div>
+            <span class="kicker">PROGRESO CORPORAL</span>
+            <h2 class="card-title">Evolución en el tiempo</h2>
+          </div>
+          <span class="badge-chip">{{ progressChart().change }}</span>
+        </div>
 
-    </div>
-  </section>
+        <p class="card-sub">
+          Tocá un punto: <strong class="text-heading">{{ activeNode().date }} · {{ activeNode().valueLabel }}</strong>
+        </p>
 
+        <div class="spark-box">
+          <svg class="spark-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="mobileAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--brand-primary)" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="var(--brand-primary)" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path [attr.d]="progressChart().areaPath" fill="url(#mobileAreaGrad)" />
+            <path class="spark-line" [attr.d]="progressChart().linePath" vector-effect="non-scaling-stroke" />
+          </svg>
 
-  <!-- ======================================
-       FILOSOFÍA
-  ======================================= -->
+          <div class="spark-dots">
+            @for (pt of progressChart().coords; track pt.date; let i = $index) {
+              <button
+                type="button"
+                class="spark-dot"
+                [class.is-active]="activeNode().date === pt.date"
+                [style.left.%]="pt.x"
+                [style.top.%]="pt.y"
+                [attr.aria-label]="pt.date + ': ' + pt.valueLabel"
+                (click)="selectedNodeIdx.set(i)"
+              ></button>
+            }
+          </div>
+        </div>
 
-  <section class="philosophy">
-    <div class="wrap">
+        <div class="spark-axis">
+          <span>{{ progressChart().coords[0].date }}</span>
+          <span>{{ progressChart().coords[2].date }}</span>
+          <span>{{ progressChart().coords[progressChart().coords.length - 1].date }}</span>
+        </div>
 
-      <h2 class="philosophy-quote display">
-        La información no cambia tus resultados. Las decisiones que tomás
-        con ella, sí.
-      </h2>
+        <div class="measurement-badges">
+          <span class="badge-chip">Peso</span>
+          <span class="badge-chip">Medidas</span>
+          <span class="badge-chip">InBody</span>
+          <span class="badge-chip">Antropometría</span>
+        </div>
+      </article>
 
-      <p class="philosophy-text">
-        Entender tu cuerpo es un proceso. Gramio te brinda herramientas
-        para observarlo con mayor claridad.
-      </p>
+      <!-- 2. Totales acumulados -->
+      <article class="bento-card">
+        <span class="kicker">DIARIO NUTRICIONAL</span>
+        <h2 class="card-title">Totales acumulados</h2>
 
-    </div>
-  </section>
+        <div class="kcal-box">
+          <div class="kcal-numbers">
+            <strong>1.640</strong>
+            <span>/ 2.158 <small>kcal</small></span>
+          </div>
+          <div class="bar-track"><i class="bar-fill fill-amber" style="width: 76%"></i></div>
+        </div>
 
+        <ul class="macro-rows">
+          <li>
+            <div class="macro-head"><span><i class="dot dot-p"></i>Proteínas</span><b>132 / 164 g</b></div>
+            <div class="bar-track"><i class="bar-fill fill-p" style="width: 80%"></i></div>
+          </li>
+          <li>
+            <div class="macro-head"><span><i class="dot dot-c"></i>Carbohidratos</span><b>168 / 228 g</b></div>
+            <div class="bar-track"><i class="bar-fill fill-c" style="width: 74%"></i></div>
+          </li>
+          <li>
+            <div class="macro-head"><span><i class="dot dot-f"></i>Grasas</span><b>48 / 66 g</b></div>
+            <div class="bar-track"><i class="bar-fill fill-f" style="width: 72%"></i></div>
+          </li>
+          <li>
+            <div class="macro-head"><span><i class="dot dot-fib"></i>Fibra</span><b>22 / 30 g</b></div>
+            <div class="bar-track"><i class="bar-fill fill-fib" style="width: 73%"></i></div>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 3. Historial compacto con selector -->
+      <article class="bento-card">
+        <div class="panel-top">
+          <div>
+            <span class="kicker">HISTORIAL</span>
+            <h2 class="card-title">Promedios reales</h2>
+          </div>
+          <div class="pill-group" role="group" aria-label="Período">
+            <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'semanal'" (click)="setHistoryRange('semanal')">7d</button>
+            <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'quincenal'" (click)="setHistoryRange('quincenal')">15d</button>
+            <button type="button" class="seg-btn" [class.is-active]="historyRange() === 'mensual'" (click)="setHistoryRange('mensual')">30d</button>
+          </div>
+        </div>
+
+        <div class="mobile-kpi-pair">
+          @for (kpi of currentHistory().kpis.slice(0, 2); track kpi.label) {
+            <div class="kpi-card">
+              <span class="kpi-label">{{ kpi.shortLabel }}</span>
+              <div class="kpi-value"><strong>{{ kpi.value }}</strong><small>{{ kpi.unit }}</small></div>
+              <span class="kpi-delta" [class.is-positive]="kpi.positive">{{ kpi.delta }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="mobile-consistency">
+          <div class="macro-head"><span>Constancia</span><b>{{ currentHistory().daysLogged }} días</b></div>
+          <div class="bar-track"><i class="bar-fill fill-p" [style.width.%]="currentHistory().progressPct"></i></div>
+        </div>
+      </article>
+
+      <!-- 4. Asistencia IA + Gasto observado -->
+      <article class="bento-card">
+        <span class="kicker">ASISTENCIA POR IA</span>
+        <h2 class="card-title">¿Qué como para completar el día?</h2>
+        <p class="card-sub">Sugerencias concretas según los macros exactos que te faltan.</p>
+
+        <div class="ai-mobile-box">
+          <span class="ai-mobile-tag">Faltan 518 kcal · 32 g P · 60 g C</span>
+          <strong>Omelette de 3 claras + 1 huevo con tostadas integrales</strong>
+          <small>495 kcal · P 31 g · C 54 g · G 16 g</small>
+        </div>
+
+        <div class="tdee-inline">
+          <span>Gasto energético observado</span>
+          <strong>2.680 kcal/día</strong>
+        </div>
+      </article>
+    </section>
+  }
 
   <!-- ======================================
        CIERRE
   ======================================= -->
-
-  <section class="closing">
-    <div class="wrap closing-grid">
-
-      <h2 class="closing-title display">
-        Dejá de adivinar. Empezá a comprender.
-      </h2>
-
-      <div class="closing-side">
-        <p>
-          Construí tu historial, conocé tus tendencias y tomá decisiones
-          con información.
-        </p>
-
-        @if (auth.isAuthenticated()) {
-          <a routerLink="/perfil" class="btn btn-light">Ir a mi perfil metabólico</a>
-        } @else {
-          <a routerLink="/registro" class="btn btn-light">Comenzar con Gramio</a>
-        }
+  <section class="closing wrap">
+    <div class="closing-card reveal-block">
+      <div>
+        <span class="kicker">EMPEZÁ HOY</span>
+        <h2 class="closing-title">Dejá de adivinar. Empezá a comprender.</h2>
+        <p class="closing-text">Construí tu historial nutricional y tomá decisiones con datos propios.</p>
       </div>
 
+      <div class="closing-actions">
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/perfil" class="btn btn-primary">Ir a mi perfil metabólico</a>
+        } @else {
+          <a routerLink="/registro" class="btn btn-primary">Crear cuenta en Gramio</a>
+          <a routerLink="/login" class="btn btn-secondary">Iniciar sesión</a>
+        }
+      </div>
     </div>
   </section>
-
 </div>
