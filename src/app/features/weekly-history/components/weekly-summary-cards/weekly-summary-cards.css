@@ -119,7 +119,10 @@
   background: linear-gradient(90deg, var(--brand-primary), var(--btn-green-text));
   transition: width 0.25s ease;
 }
-
+/* En modo oscuro la barra de dias es violeta */
+:host-context(.dark-theme) .progress-fill {
+  background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+}
 /* **** Media queries **** */
 
 @media (max-width: 1000px) {

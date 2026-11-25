@@ -1,7 +1,9 @@
 <section class="table-section">
-  @if (!embedded()) { <div class="section-heading">
+  @if (!embedded()) {
+  <div class="section-heading">
     <div>
       <h2>Detalle diario</h2>
+      <p>Consumo registrado frente a los objetivos de cada jornada.</p>
     </div>
 
     <div class="view-tabs" role="tablist" aria-label="Formato de visualización">
@@ -14,8 +16,8 @@
         Tabla
       </button>
     </div>
-  </div> }
-
+  </div>
+  }
 
   @if (activeViewMode() === 'bars') {
   <div class="macro-bars-card">
@@ -66,6 +68,7 @@
     <p class="bars-hint">Tocá un día con registros para ver el detalle de comidas.</p>
   </div>
   } @else {
+  <!-- VISTA DESKTOP (INTACTA) -->
   <div class="table-wrapper">
     <table>
       <thead>
@@ -145,7 +148,78 @@
       </tbody>
     </table>
   </div>
+
+  <!-- VISTA MOBILE (SIN SCROLL HORIZONTAL) -->
+  <div class="days-mobile-list">
+    <div class="days-mobile-header">
+      <span>Jornada</span>
+      <span>Calorías · Proteína</span>
+    </div>
+
+    @for (day of days(); track day.date) {
+      @if (day.hasNutritionData) {
+      <button type="button" class="days-mobile-item clickable" (click)="onSelectDay(day)">
+        <div class="days-mobile-top">
+          <div class="days-mobile-day">
+            <strong class="mobile-day-name">{{ dayName(day.date) }}</strong>
+            <span class="mobile-day-date">{{ formatDate(day.date) }}</span>
+          </div>
+
+          <div class="days-mobile-summary">
+            <span class="mobile-kcal">
+              <strong>{{ format(day.kcal) }}</strong>
+              <small>/ {{ format(day.targetKcal) }} kcal</small>
+            </span>
+
+            <span class="status-badge" [class]="proteinStatusClass(day.proteinStatus)">
+              {{ statusLabel(day.proteinStatus) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="days-mobile-macros">
+          <div class="macro-cell">
+            <span class="macro-label">Prot</span>
+            <strong>{{ format(day.proteinG, 1) }}g</strong>
+            <small>/ {{ format(day.targetProteinG, 1) }}</small>
+          </div>
+          <div class="macro-cell">
+            <span class="macro-label">Carb</span>
+            <strong>{{ format(day.carbsG, 1) }}g</strong>
+            <small>/ {{ format(day.targetCarbsG, 1) }}</small>
+          </div>
+          <div class="macro-cell">
+            <span class="macro-label">Gras</span>
+            <strong>{{ format(day.fatG, 1) }}g</strong>
+            <small>/ {{ format(day.targetFatG, 1) }}</small>
+          </div>
+          <div class="macro-cell">
+            <span class="macro-label">Fibra</span>
+            <strong>{{ format(day.fiberG, 1) }}g</strong>
+            <small>/ {{ format(day.targetFiberG, 1) }}</small>
+          </div>
+        </div>
+
+        @if (day.trainingNotes) {
+        <p class="days-mobile-note">
+          <span>Nota:</span> {{ day.trainingNotes }}
+        </p>
+        }
+      </button>
+      } @else {
+      <div class="days-mobile-item empty-row">
+        <div class="days-mobile-day">
+          <span class="mobile-day-name muted-day">{{ dayName(day.date) }}</span>
+          <span class="mobile-day-date">{{ formatDate(day.date) }}</span>
+        </div>
+        <span class="empty-label">Sin registro</span>
+      </div>
+      }
+    } @empty {
+    <div class="days-mobile-empty">
+      No hay días para mostrar.
+    </div>
+    }
+  </div>
   }
-
-
 </section>
