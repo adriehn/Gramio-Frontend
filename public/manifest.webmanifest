@@ -1,9 +1,11 @@
 {
-  "name": "gramio-frontend",
-  "short_name": "gramio-frontend",
+  "name": "Gramio",
+  "short_name": "Gramio",
+  "theme_color": "#29563e",
+  "background_color": "#29563e",
   "display": "standalone",
-  "scope": "./",
-  "start_url": "./",
+  "scope": "/",
+  "start_url": "/",
   "launch_handler": {
     "client_mode": "focus-existing"
   },
