@@ -18,6 +18,7 @@ export class ThemeService {
         root.classList.remove('dark-theme');
         localStorage.setItem(this.STORAGE_KEY, 'light');
       }
+      this.updateThemeColorMeta(dark);
     });
   }
 
@@ -30,5 +31,12 @@ export class ThemeService {
     if (saved === 'dark') return true;
     if (saved === 'light') return false;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  }
+
+  private updateThemeColorMeta(isDark: boolean): void {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#0f1211' : '#ffffff');
+    }
   }
 }
