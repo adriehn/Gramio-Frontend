@@ -1200,7 +1200,7 @@ h3 {
 }
 
 .measurement-modal > .panel-heading,
-.study-modal .education-header,
+.education-modal .education-header,
 .notes-modal-header {
   flex: 0 0 auto;
   display: flex;
@@ -1213,15 +1213,17 @@ h3 {
 }
 
 .measurement-modal > .panel-heading h2,
-.study-modal .education-header h2,
+.education-modal .education-header h2,
 .notes-modal-header h2 {
   margin-bottom: 4px;
   font-size: 19px;
 }
 
 .measurement-modal > .panel-heading p,
-.study-modal .education-header p,
+.education-modal .education-header p,
 .notes-modal-header p {
+  margin-bottom: 0;
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -1730,6 +1732,14 @@ h3 {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .measurement-modal > .panel-heading,
+  .education-modal .education-header {
+    padding: 14px 16px 12px;
+  }
+
+  .education-modal .education-header h2 {
+    font-size: 1.3rem;
   }
 }
 

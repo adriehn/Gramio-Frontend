@@ -44,9 +44,9 @@
   }
 
   @if (formVisible) {
-  <div class="measurement-backdrop" (click)="cancelForm()">
+  <div class="measurement-backdrop">
     <section class="measurement-modal" [class.weight-only-modal]="formMode === 'weight'" role="dialog" aria-modal="true"
-      aria-labelledby="measurement-form-title" (click)="$event.stopPropagation()">
+      aria-labelledby="measurement-form-title" >
 
       <div class="panel-heading">
         <div>
@@ -894,8 +894,8 @@
 </main>
 
 @if (showGuideImages) {
-<div class="education-backdrop" (click)="closeGuide()">
-  <section class="education-modal images-modal" (click)="$event.stopPropagation()">
+<div class="education-backdrop" >
+  <section class="education-modal images-modal" >
     <header class="education-header">
       <div>
         <h2>Cómo tomar tus medidas</h2>
