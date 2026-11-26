@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, tap, finalize, switchMap } from 'rxjs';
-
+import { catchError, finalize, from, map, Observable, of, switchMap, tap } from 'rxjs';
+import { SupabaseService } from './supabase.service';
 import { environment } from '../../../environments/environment';
 import {
   CancelSubscriptionResponse,
@@ -17,7 +17,7 @@ import {
 export class SubscriptionService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/api/subscriptions`;
-
+  private readonly supabase = inject(SupabaseService).client;
   // Estado de suscripción disponible para toda la aplicación.
   readonly subscriptionState = signal<UserSubscriptionState | null>(null);
   readonly hasPremiumAccess = signal(false);
@@ -78,7 +78,7 @@ export class SubscriptionService {
             status,
             subscription,
             planDetails: data.planDetails ?? null,
-            trial: data.trial 
+            trial: data.trial
           };
         }), tap((state) => {
           this.subscriptionState.set(state);
@@ -88,16 +88,13 @@ export class SubscriptionService {
   }
 
 
-  /** Inicia la prueba gratuita de 7 días. */
+  /** Inicia la prueba gratuita de 7 días y refresca el JWT de inmediato. */
   startFreeTrial(): Observable<UserSubscriptionState> {
     return this.http
-      .post<SubscriptionApiResponse<any>>(
-        `${this.baseUrl}/trial/start`,
-        {}
-      )
+      .post<SubscriptionApiResponse<any>>(`${this.baseUrl}/trial/start`, {})
       .pipe(
-        // Si tiene éxito, recargamos el estado completo automáticamente
-        switchMap(() => this.refreshSubscription())
+        switchMap(() => this.refreshAuthSession()),
+        switchMap(() => this.refreshSubscription()),
       );
   }
   /** Crea una suscripción pendiente y devuelve la URL de Mercado Pago. */
@@ -119,8 +116,7 @@ export class SubscriptionService {
         }),
       );
   }
-
-  /** Cancela la renovación automática de la suscripción actual. */
+  /** Cancela la renovación automática y refresca el JWT con la fecha premium_until. */
   cancelSubscription(): Observable<CancelSubscriptionResponse> {
     return this.http
       .post<SubscriptionApiResponse<CancelSubscriptionResponse>>(
@@ -134,9 +130,11 @@ export class SubscriptionService {
               response?.message || 'No se pudo cancelar la renovación.',
             );
           }
-
           return response.data;
         }),
+        switchMap((result) =>
+          this.refreshAuthSession().pipe(map(() => result)),
+        ),
       );
   }
 
@@ -167,5 +165,37 @@ export class SubscriptionService {
     this.subscriptionState.set(null);
     this.hasPremiumAccess.set(false);
     this.subscriptionLoading.set(false);
+  }
+
+  /**
+     * Llamar en la pantalla de retorno exitoso de Mercado Pago.
+     * 1) Consulta /me (lo cual dispara la reconciliación con MP en el backend si el webhook aún no llegó).
+     * 2) Refresca el JWT en Supabase para traer is_premium: true de inmediato.
+     */
+  syncAfterPayment(): Observable<UserSubscriptionState> {
+    this.subscriptionLoading.set(true);
+
+    return this.getMySubscription().pipe(
+      switchMap((state) =>
+        this.refreshAuthSession().pipe(map(() => state)),
+      ),
+      finalize(() => this.subscriptionLoading.set(false)),
+    );
+  }
+  /**
+   * Fuerza a Supabase a emitir un nuevo JWT con los app_metadata actualizados.
+   */
+  private refreshAuthSession(): Observable<void> {
+    return from(this.supabase.auth.refreshSession()).pipe(
+      map(({ error }) => {
+        if (error) {
+          console.error('[Auth Session Refresh Error]:', error.message);
+        }
+      }),
+      catchError((err) => {
+        console.error('[Auth Session Refresh Unexpected Error]:', err);
+        return of(undefined);
+      }),
+    );
   }
 }

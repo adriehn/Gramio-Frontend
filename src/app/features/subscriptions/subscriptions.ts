@@ -129,7 +129,8 @@ export class SubscriptionsComponent implements OnInit {
             return of(null);
           }
 
-          return this.subscriptionService.getMySubscription().pipe(
+          // Reemplaza getMySubscription() por syncAfterPayment()
+          return this.subscriptionService.syncAfterPayment().pipe(
             finalize(() => this.isAccountLoading.set(false)),
           );
         }),
