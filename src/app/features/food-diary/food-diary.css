@@ -540,9 +540,7 @@ input:disabled {
     min-width: 0;
 }
 
-.food-result:hover {
-    background: var(--bg-hover);
-}
+
 
 .food-result:hover {
     background: var(--bg-hover);
