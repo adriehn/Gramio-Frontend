@@ -1,5 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, from, throwError } from 'rxjs';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Observable, from, of, throwError } from 'rxjs';
 import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { SupabaseService } from './supabase.service';
 import { environment } from '../../../environments/environment';
@@ -14,21 +14,41 @@ import {
     DiaryEntry,
     FoodHistoryItem
 } from '../models/food-diary.model';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class FoodDiaryService {
     private readonly supabase = inject(SupabaseService);
-
+    private readonly authService = inject(AuthService);
+    private cachedUserId: string | null = null;
     readonly session = signal<DiarySession | null>(null);
     readonly groups = signal<MealGroup[]>([]);
     readonly entries = signal<DiaryEntry[]>([]);
     readonly loading = signal(false);
     readonly error = signal<string | null>(null);
 
-    // Caché de etiquetas personalizadas.
+    // Caché en memoria de etiquetas personalizadas y recetas.
     customFoodsCacheUpdatedAt = 0;
-    customFoodsCacheTtlMs = 60_000;
+    customFoodsCacheTtlMs = 300_000; // 5 minutos
     myCustomFoods = signal<FoodItem[]>([]);
+    constructor() {
+        effect(() => {
+            const currentUserId = this.authService.userProfile()?.id ?? null;
+
+            if (currentUserId !== this.cachedUserId) {
+                this.cachedUserId = currentUserId;
+                this.session.set(null);
+                this.groups.set([]);
+                this.entries.set([]);
+                this.myCustomFoods.set([]);
+                this.customFoodsCacheUpdatedAt = 0;
+                this.myRecipesCache.set([]);
+                this.myRecipesCacheUpdatedAt = 0;
+            }
+        });
+    }
+    private myRecipesCacheUpdatedAt = 0;
+    private readonly myRecipesCache = signal<FoodItem[]>([]);
 
     readonly activeGroup = computed(
         () => this.groups().find(group => group.status === 'open') ?? null
@@ -46,6 +66,24 @@ export class FoodDiaryService {
             { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
         )
     );
+
+    // Obtener el userId desde la sesión activa o el token local sin hacer request extra a Auth.
+    private resolveUserId(): Observable<string> {
+        const activeUserId = this.session()?.user_id;
+        if (activeUserId) {
+            return of(activeUserId);
+        }
+
+        return from(this.supabase.client.auth.getSession()).pipe(
+            map(({ data, error }) => {
+                const userId = data.session?.user?.id;
+                if (error || !userId) {
+                    throw new Error('No se pudo verificar tu sesión.');
+                }
+                return userId;
+            })
+        );
+    }
 
     // Buscar alimentos ignorando tildes y mayúsculas/minúsculas.
     searchFoods(term: string): Observable<FoodItem[]> {
@@ -223,36 +261,27 @@ export class FoodDiaryService {
         this.loading.set(true);
         this.error.set(null);
 
-        return from(this.supabase.client.auth.getUser()).pipe(
-            switchMap(({ data, error }) => {
-                if (error || !data.user) {
-                    throw new Error(
-                        'Tu sesión de usuario no está disponible. Iniciá sesión nuevamente.'
-                    );
-                }
+        const factor = grams / 100;
+        const round = (value: number) =>
+            Math.round((value || 0) * factor * 10) / 10;
 
-                const factor = grams / 100;
-                const round = (value: number) =>
-                    Math.round((value || 0) * factor * 10) / 10;
-
-                return from(
-                    this.supabase.client.from('daily_logs').insert({
-                        user_id: data.user.id,
-                        session_id: session.id,
-                        meal_group_id: group.id,
-                        log_date: this.localDate(),
-                        entry_type: 'food',
-                        food_id: food.id,
-                        name: food.name,
-                        quantity_g: grams,
-                        kcal: round(food.kcal_100),
-                        protein_g: round(food.protein_100),
-                        carbs_g: round(food.carbs_100),
-                        fat_g: round(food.fat_100),
-                        fiber_g: round(food.fiber_100)
-                    })
-                );
-            }),
+        return from(
+            this.supabase.client.from('daily_logs').insert({
+                user_id: session.user_id,
+                session_id: session.id,
+                meal_group_id: group.id,
+                log_date: this.localDate(),
+                entry_type: 'food',
+                food_id: food.id,
+                name: food.name,
+                quantity_g: grams,
+                kcal: round(food.kcal_100),
+                protein_g: round(food.protein_100),
+                carbs_g: round(food.carbs_100),
+                fat_g: round(food.fat_100),
+                fiber_g: round(food.fiber_100)
+            })
+        ).pipe(
             map(({ error }) => {
                 if (error) {
                     throw error;
@@ -343,7 +372,7 @@ export class FoodDiaryService {
                     );
                 }
             }),
-            switchMap(() => this.reloadSessionData()),
+            switchMap(() => this.reloadEntries(session.id)),
             catchError(error => this.handleError(error)),
             finalize(() => this.loading.set(false))
         );
@@ -403,7 +432,7 @@ export class FoodDiaryService {
                     );
                 }
             }),
-            switchMap(() => this.reloadSessionData()),
+            switchMap(() => this.reloadEntries(session.id)),
             catchError(error => this.handleError(error)),
             finalize(() => this.loading.set(false))
         );
@@ -508,6 +537,7 @@ export class FoodDiaryService {
                         }
 
                         const recipe = body.data;
+                        this.myRecipesCacheUpdatedAt = 0;
 
                         return {
                             id: recipe.food_id,
@@ -571,6 +601,8 @@ export class FoodDiaryService {
                         }
 
                         const recipe = body.data;
+                        this.myRecipesCacheUpdatedAt = 0;
+
                         return {
                             id: recipe.food_id,
                             name: recipe.name,
@@ -730,7 +762,9 @@ export class FoodDiaryService {
         return from(
             this.supabase.client
                 .from('daily_logs')
-                .select('*')
+                .select(
+                    'id, session_id, meal_group_id, log_date, entry_type, food_id, name, quantity_g, kcal, protein_g, carbs_g, fat_g, fiber_g, created_at'
+                )
                 .eq('session_id', sessionId)
                 .order('created_at')
         ).pipe(
@@ -810,58 +844,66 @@ export class FoodDiaryService {
                         if (!response.ok || !body?.success) {
                             throw new Error(body?.message || 'No se pudo eliminar la receta.');
                         }
+
+                        this.myRecipesCacheUpdatedAt = 0;
                     })
                 );
             })
         );
     }
 
-    // Obtener todas las recetas personalizadas del usuario
-    getMyRecipes(): Observable<FoodItem[]> {
-        return from(this.supabase.client.auth.getUser()).pipe(
-            switchMap(({ data, error }) => {
-                if (error || !data.user) {
-                    throw new Error('No se pudo verificar tu sesión.');
-                }
+    // Obtener todas las recetas personalizadas del usuario (con caché de 5 min)
+    getMyRecipes(forceRefresh = false): Observable<FoodItem[]> {
+        const now = Date.now();
+        if (
+            !forceRefresh &&
+            this.myRecipesCacheUpdatedAt > 0 &&
+            now - this.myRecipesCacheUpdatedAt < this.customFoodsCacheTtlMs
+        ) {
+            return of(this.myRecipesCache());
+        }
 
-                return from(
+        return this.resolveUserId().pipe(
+            switchMap(userId =>
+                from(
                     this.supabase.client
                         .from('foods')
                         .select('id,name,brand,category,kcal_100,protein_100,carbs_100,fat_100,fiber_100,user_id')
                         .eq('is_archived', false)
                         .eq('category', 'recipe')
-                        .eq('user_id', data.user.id)
+                        .eq('user_id', userId)
                         .order('name')
-                );
-            }),
+                )
+            ),
             map(({ data, error }) => {
                 if (error) {
                     throw new Error(`No se pudieron cargar tus recetas: ${error.message}`);
                 }
 
-                return (data ?? []).map(item => ({
+                const recipes = (data ?? []).map(item => ({
                     ...item,
                     is_custom: true
                 })) as FoodItem[];
+
+                this.myRecipesCache.set(recipes);
+                this.myRecipesCacheUpdatedAt = Date.now();
+
+                return recipes;
             })
         );
     }
 
     // Obtener el historial/ranking de comidas del usuario
     getFoodHistory(): Observable<FoodHistoryItem[]> {
-        return from(this.supabase.client.auth.getUser()).pipe(
-            switchMap(({ data, error }) => {
-                if (error || !data.user) {
-                    throw new Error('No se pudo verificar tu sesión para cargar el historial.');
-                }
-
-                return from(
+        return this.resolveUserId().pipe(
+            switchMap(userId =>
+                from(
                     this.supabase.client
                         .from('daily_logs')
                         .select('name, quantity_g, food_id')
-                        .eq('user_id', data.user.id)
-                );
-            }),
+                        .eq('user_id', userId)
+                )
+            ),
             map(({ data, error }) => {
                 if (error) {
                     throw new Error(`Error al cargar el historial: ${error.message}`);
@@ -976,6 +1018,9 @@ export class FoodDiaryService {
             fat_100: number;
             fiber_100: number;
         }>('/custom-foods', 'POST', payload).pipe(
+            tap(() => {
+                this.customFoodsCacheUpdatedAt = 0;
+            }),
             map((food) => ({
                 id: food.food_id || food.id,
                 name: food.name,
@@ -1008,7 +1053,16 @@ export class FoodDiaryService {
         );
     }
 
-    getMyCustomFoods(): Observable<FoodItem[]> {
+    getMyCustomFoods(forceRefresh = false): Observable<FoodItem[]> {
+        const now = Date.now();
+        if (
+            !forceRefresh &&
+            this.customFoodsCacheUpdatedAt > 0 &&
+            now - this.customFoodsCacheUpdatedAt < this.customFoodsCacheTtlMs
+        ) {
+            return of(this.myCustomFoods());
+        }
+
         return this.nutritionApiRequest<any[]>(
             '/custom-foods'
         ).pipe(
@@ -1027,7 +1081,11 @@ export class FoodDiaryService {
                     is_custom: true,
                     is_custom_food: true,
                 } as FoodItem))
-            )
+            ),
+            tap((items) => {
+                this.myCustomFoods.set(items);
+                this.customFoodsCacheUpdatedAt = Date.now();
+            })
         );
     }
 
@@ -1040,6 +1098,9 @@ export class FoodDiaryService {
             'PUT',
             payload
         ).pipe(
+            tap(() => {
+                this.customFoodsCacheUpdatedAt = 0;
+            }),
             map((food) => ({
                 id: food.food_id || food.id,
                 name: food.name,
@@ -1058,6 +1119,10 @@ export class FoodDiaryService {
         return this.nutritionApiRequest<boolean>(
             `/custom-foods/${encodeURIComponent(foodId)}`,
             'DELETE'
+        ).pipe(
+            tap(() => {
+                this.customFoodsCacheUpdatedAt = 0;
+            })
         );
     }
 
