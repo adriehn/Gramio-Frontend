@@ -544,6 +544,25 @@ input:disabled {
     background: var(--bg-hover);
 }
 
+.food-result:hover {
+    background: var(--bg-hover);
+}
+
+.food-result-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.user-origin-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-amber);
+    box-shadow: 0 0 0 3px var(--brand-focus-ring);
+}
+
 .food-result>span:first-child {
     flex: 1;
 }

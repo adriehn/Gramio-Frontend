@@ -120,7 +120,14 @@
                     <button type="button" class="food-result" role="option"
                         [attr.aria-selected]="selectedFood()?.id === food.id" (click)="selectFood(food)">
                         <span>
-                            <strong>{{ food.name }}</strong>
+                            <span class="food-result-title-row">
+                                <strong>{{ food.name }}</strong>
+                                @if (food.category === 'recipe' || food.is_recipe) {
+                                <span class="user-origin-dot" title="Mi receta" aria-label="Mi receta"></span>
+                                } @else if (food.is_custom_food || food.user_id) {
+                                <span class="user-origin-dot" title="Mi etiqueta" aria-label="Mi etiqueta"></span>
+                                }
+                            </span>
                             @if (food.brand) {
                             <small>{{ food.brand }}</small>
                             }
@@ -381,7 +388,8 @@
             <div class="daily-calories daily-calories-progress">
                 <div class="calorie-header">
                     <div class="values">
-                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max) }}</strong>
+                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max)
+                            }}</strong>
                         <small>kcal</small>
                     </div>
                 </div>
@@ -397,7 +405,8 @@
                             <span class="macro-dot protein"></span>
                             <span>Proteínas</span>
                         </div>
-                        <strong>{{ formatNumber(progress.protein.current) }} / {{ formatNumber(progress.protein.max) }} g</strong>
+                        <strong>{{ formatNumber(progress.protein.current) }} / {{ formatNumber(progress.protein.max) }}
+                            g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill protein" [style.width.%]="progress.protein.pct"></div>
@@ -410,7 +419,8 @@
                             <span class="macro-dot carbs"></span>
                             <span>Carbohidratos</span>
                         </div>
-                        <strong>{{ formatNumber(progress.carbs.current) }} / {{ formatNumber(progress.carbs.max) }} g</strong>
+                        <strong>{{ formatNumber(progress.carbs.current) }} / {{ formatNumber(progress.carbs.max) }}
+                            g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill carbs" [style.width.%]="progress.carbs.pct"></div>
@@ -423,7 +433,8 @@
                             <span class="macro-dot fat"></span>
                             <span>Grasas</span>
                         </div>
-                        <strong>{{ formatNumber(progress.fat.current) }} / {{ formatNumber(progress.fat.max) }} g</strong>
+                        <strong>{{ formatNumber(progress.fat.current) }} / {{ formatNumber(progress.fat.max) }}
+                            g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill fat" [style.width.%]="progress.fat.pct"></div>
@@ -436,7 +447,8 @@
                             <span class="macro-dot fiber"></span>
                             <span>Fibra</span>
                         </div>
-                        <strong>{{ formatNumber(progress.fiber.current) }} / {{ formatNumber(progress.fiber.max) }} g</strong>
+                        <strong>{{ formatNumber(progress.fiber.current) }} / {{ formatNumber(progress.fiber.max) }}
+                            g</strong>
                     </div>
                     <div class="progress-track">
                         <div class="progress-fill fiber" [style.width.%]="progress.fiber.pct"></div>
@@ -1001,13 +1013,11 @@
             </p>
 
             <div class="history-filters" style="display: flex; gap: 8px; margin-bottom: 15px;">
-                <button type="button" [class.active]="historyFilter() === 'count'"
-                    (click)="historyFilter.set('count')"
+                <button type="button" [class.active]="historyFilter() === 'count'" (click)="historyFilter.set('count')"
                     style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #d4e4d0; background: #f0f7ec; color: #32764b; font-weight: 750; font-size: 11px;">
                     Por cantidad de veces
                 </button>
-                <button type="button" [class.active]="historyFilter() === 'grams'"
-                    (click)="historyFilter.set('grams')"
+                <button type="button" [class.active]="historyFilter() === 'grams'" (click)="historyFilter.set('grams')"
                     style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #d4e4d0; background: #f0f7ec; color: #32764b; font-weight: 750; font-size: 11px;">
                     Por cantidad de gramos
                 </button>
@@ -1023,7 +1033,8 @@
                     style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid #dcebd7; border-radius: 12px; background: #fff;">
                     <div>
                         <strong style="font-size: 13px; color: #2b4e35; display: block;">{{ item.name }}</strong>
-                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado' }}</small>
+                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado'
+                            }}</small>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 12px; font-weight: 800; color: #32764b; display: block;">

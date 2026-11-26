@@ -85,7 +85,6 @@ export class FoodDiaryService {
         );
     }
 
-    // Buscar alimentos ignorando tildes y mayúsculas/minúsculas.
     searchFoods(term: string): Observable<FoodItem[]> {
         const query = term.trim();
 
@@ -93,31 +92,48 @@ export class FoodDiaryService {
             return from([[] as FoodItem[]]);
         }
 
+        const currentUserId =
+            this.authService.userProfile()?.id ??
+            this.session()?.user_id ??
+            null;
+
         return from(
-            this.supabase.client
-                .rpc('search_foods', {
-                    p_term: query
-                })
+            this.supabase.client.rpc('search_foods', {
+                p_term: query
+            })
         ).pipe(
             map(({ data, error }) => {
                 if (error) {
-                    throw new Error(
-                        `No se pudieron buscar alimentos: ${error.message}`
-                    );
+                    throw new Error(`No se pudieron buscar alimentos: ${error.message}`);
                 }
 
-                const items = (data ?? []).map((item: FoodItem) => ({
-                    ...item,
-                    is_custom: item.category === 'recipe'
-                })) as FoodItem[];
+                const items = (data ?? []).map((item: FoodItem) => {
+                    const isOwnedByUser = Boolean(
+                        currentUserId && item.user_id === currentUserId
+                    );
+                    const isRecipe = item.category === 'recipe' && isOwnedByUser;
+                    const isCustomFood =
+                        !isRecipe && (isOwnedByUser || Boolean(item.is_custom_food));
+
+                    return {
+                        ...item,
+                        is_recipe: isRecipe,
+                        is_custom_food: isCustomFood,
+                        is_custom: isRecipe || isCustomFood
+                    };
+                }) as FoodItem[];
 
                 return items.slice(0, 10);
             })
         );
     }
 
-    // Obtener un alimento concreto para abrir el modal de edición.
     getFoodById(foodId: string): Observable<FoodItem> {
+        const currentUserId =
+            this.authService.userProfile()?.id ??
+            this.session()?.user_id ??
+            null;
+
         return from(
             this.supabase.client
                 .from('foods')
@@ -129,19 +145,27 @@ export class FoodDiaryService {
         ).pipe(
             map(({ data, error }) => {
                 if (error) {
-                    throw new Error(
-                        `No se pudo recuperar el alimento: ${error.message}`
-                    );
+                    throw new Error(`No se pudo recuperar el alimento: ${error.message}`);
                 }
 
                 if (!data) {
                     throw new Error('No se encontró el alimento original.');
                 }
 
-                const item = data as FoodItem;
-                item.is_custom = item.category === 'recipe';
+                const rawItem = data as FoodItem;
+                const isOwnedByUser = Boolean(
+                    currentUserId && rawItem.user_id === currentUserId
+                );
+                const isRecipe = rawItem.category === 'recipe' && isOwnedByUser;
+                const isCustomFood =
+                    !isRecipe && (isOwnedByUser || Boolean(rawItem.is_custom_food));
 
-                return item;
+                return {
+                    ...rawItem,
+                    is_recipe: isRecipe,
+                    is_custom_food: isCustomFood,
+                    is_custom: isRecipe || isCustomFood
+                } as FoodItem;
             })
         );
     }
