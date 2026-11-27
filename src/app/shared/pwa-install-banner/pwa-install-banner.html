@@ -1,0 +1,34 @@
+@if (pwa.shouldShowBanner()) {
+  <aside class="pwa-banner" role="dialog" aria-label="Instalar aplicación de Gramio">
+    <div class="pwa-banner-content">
+      <img src="icons/icon-192x192.png" alt="Gramio" class="pwa-banner-icon" />
+
+      <div class="pwa-banner-text">
+        <strong>Instalá Gramio en tu celular</strong>
+
+        @if (pwa.canInstallNative()) {
+          <span>Acceso directo en pantalla completa, sin barra del navegador.</span>
+        } @else if (pwa.isIos()) {
+          <span>Tocá <b>Compartir</b> en Safari y elegí <b>"Agregar a inicio"</b>.</span>
+        } @else {
+          <span>Abrí el menú del navegador (⋮) y tocá <b>"Instalar aplicación"</b>.</span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="pwa-close-btn"
+        (click)="pwa.dismiss()"
+        aria-label="Cerrar aviso de instalación"
+      >
+        ✕
+      </button>
+    </div>
+
+    @if (pwa.canInstallNative()) {
+      <button type="button" class="pwa-install-btn" (click)="onInstallClick()">
+        Instalar app
+      </button>
+    }
+  </aside>
+}
