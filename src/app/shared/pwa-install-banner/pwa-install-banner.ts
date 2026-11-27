@@ -9,6 +9,7 @@ import { PwaInstallService } from '../../core/services/pwa-install.service';
 })
 export class PwaInstallBanner {
   readonly pwa = inject(PwaInstallService);
+  
 
   async onInstallClick(): Promise<void> {
     await this.pwa.install();

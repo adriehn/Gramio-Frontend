@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/app",
+      "destination": "/?instalar=1",
+      "permanent": false
+    }
+  ]
+}

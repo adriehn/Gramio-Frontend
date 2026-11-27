@@ -4,18 +4,17 @@
       <img src="icons/icon-192x192.png" alt="Gramio" class="pwa-banner-icon" />
 
       <div class="pwa-banner-text">
-        @if (pwa.isIos()) {
-          <strong>Cómo instalar Gramio en iPhone</strong>
+        @if (pwa.isInAppBrowser()) {
+          <strong>Instalá Gramio desde Chrome</strong>
           <span>
-            1. Tocá <b>Compartir</b> (cuadrado con flecha ↑) abajo en Safari.<br />
-            2. Elegí <b>"Agregar a inicio"</b>.
+            Tocá <b>⋮</b> arriba a la derecha y elegí <b>"Abrir en el navegador externo"</b> para instalar la app.
           </span>
         } @else if (pwa.canInstallNative()) {
           <strong>Instalá Gramio en tu celular</strong>
           <span>Acceso directo en pantalla completa, sin barra del navegador.</span>
         } @else {
           <strong>Instalá Gramio en tu celular</strong>
-          <span>Abrí el menú del navegador (⋮) y tocá <b>"Instalar aplicación"</b>.</span>
+          <span>Abrí el menú de Chrome (⋮) y tocá <b>"Instalar aplicación"</b>.</span>
         }
       </div>
 

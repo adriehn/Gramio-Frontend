@@ -5,6 +5,12 @@ interface BeforeInstallPromptEvent extends Event {
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __deferredPwaPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -12,29 +18,37 @@ export class PwaInstallService {
   private readonly DISMISS_KEY = 'gramio-pwa-install-dismissed';
   private deferredPrompt: BeforeInstallPromptEvent | null = null;
 
+  readonly isAndroid = signal<boolean>(this.checkIfAndroid());
   readonly isInstalled = signal<boolean>(this.checkIfInstalled());
-  readonly isIos = signal<boolean>(this.checkIfIos());
+  readonly isInAppBrowser = signal<boolean>(this.checkInAppBrowser());
   readonly canInstallNative = signal<boolean>(false);
   readonly openedFromQr = signal<boolean>(this.checkQrParam());
   readonly dismissed = signal<boolean>(this.checkDismissed());
 
   readonly shouldShowBanner = computed(() => {
-    if (this.isInstalled()) return false;
+    if (!this.isAndroid() || this.isInstalled()) return false;
     if (this.dismissed() && !this.openedFromQr()) return false;
-    return this.canInstallNative() || this.isIos() || this.openedFromQr();
+    return this.canInstallNative() || this.isInAppBrowser() || this.openedFromQr();
   });
 
   constructor() {
     if (typeof window === 'undefined') return;
 
+    if (window.__deferredPwaPrompt) {
+      this.deferredPrompt = window.__deferredPwaPrompt;
+      this.canInstallNative.set(true);
+    }
+
     window.addEventListener('beforeinstallprompt', (event: Event) => {
       event.preventDefault();
       this.deferredPrompt = event as BeforeInstallPromptEvent;
+      window.__deferredPwaPrompt = this.deferredPrompt;
       this.canInstallNative.set(true);
     });
 
     window.addEventListener('appinstalled', () => {
       this.deferredPrompt = null;
+      window.__deferredPwaPrompt = null;
       this.canInstallNative.set(false);
       this.isInstalled.set(true);
     });
@@ -48,6 +62,7 @@ export class PwaInstallService {
 
     if (outcome === 'accepted') {
       this.deferredPrompt = null;
+      window.__deferredPwaPrompt = null;
       this.canInstallNative.set(false);
     }
 
@@ -60,16 +75,19 @@ export class PwaInstallService {
     sessionStorage.setItem(this.DISMISS_KEY, '1');
   }
 
-  private checkIfInstalled(): boolean {
-    if (typeof window === 'undefined') return false;
-    const standaloneMatch = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
-    const iosStandalone = (window.navigator as { standalone?: boolean }).standalone === true;
-    return standaloneMatch || iosStandalone;
+  private checkIfAndroid(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    return /Android/i.test(navigator.userAgent);
   }
 
-  private checkIfIos(): boolean {
+  private checkIfInstalled(): boolean {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia?.('(display-mode: standalone)').matches ?? false;
+  }
+
+  private checkInAppBrowser(): boolean {
     if (typeof navigator === 'undefined') return false;
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    return /Instagram|FBAN|FBAV|TikTok/i.test(navigator.userAgent);
   }
 
   private checkQrParam(): boolean {
