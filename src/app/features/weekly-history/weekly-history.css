@@ -109,7 +109,7 @@ input:focus-visible {
   box-shadow: var(--shadow-card);
 }
 
-.week-navigation > .nav-button {
+.week-navigation>.nav-button {
   justify-self: start;
 }
 
@@ -380,6 +380,81 @@ input:focus-visible {
   color: var(--danger-text);
 }
 
+/* **** Modal de carga **** */
+
+.loading-backdrop {
+  z-index: 1100;
+}
+
+.loading-modal {
+  width: min(100%, 320px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: var(--bg-modal);
+  border: 1px solid var(--border-tint);
+  box-shadow: var(--shadow-modal);
+  text-align: center;
+  animation: loading-modal-in 0.2s ease-out both;
+}
+
+.loading-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.loading-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--brand-primary);
+  color: #fff;
+  font-weight: 800;
+}
+
+.loading-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--border-main);
+  border-top-color: var(--brand-primary);
+  animation: loading-spin 0.75s linear infinite;
+}
+
+.loading-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loading-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* **** Media queries **** */
 
 @media (max-width: 850px) {
@@ -484,7 +559,7 @@ input:focus-visible {
     display: none;
   }
 
-  .detail-items-list li > div:first-child {
+  .detail-items-list li>div:first-child {
     width: 100%;
     display: flex;
     justify-content: space-between;
@@ -521,6 +596,7 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

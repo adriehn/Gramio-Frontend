@@ -3,16 +3,16 @@
     <h1>Historial</h1>
 
     <div class="period-tabs" role="tablist" aria-label="Período de historial">
-      <button type="button" role="tab" [attr.aria-selected]="period() === 'week'"
-        [class.active]="period() === 'week'" (click)="setPeriod('week')">
+      <button type="button" role="tab" [attr.aria-selected]="period() === 'week'" [class.active]="period() === 'week'"
+        (click)="setPeriod('week')">
         Semanal
       </button>
       <button type="button" role="tab" [attr.aria-selected]="period() === 'biweekly'"
         [class.active]="period() === 'biweekly'" (click)="setPeriod('biweekly')">
         15 días
       </button>
-      <button type="button" role="tab" [attr.aria-selected]="period() === 'month'"
-        [class.active]="period() === 'month'" (click)="setPeriod('month')">
+      <button type="button" role="tab" [attr.aria-selected]="period() === 'month'" [class.active]="period() === 'month'"
+        (click)="setPeriod('month')">
         Mensual
       </button>
     </div>
@@ -47,8 +47,24 @@
   </section>
 
   @if (loading) {
-  <div class="feedback" role="status">
-    Cargando historial...
+  <div class="modal-backdrop loading-backdrop" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-modal">
+      <div class="loading-brand">
+        <span class="loading-brand-mark" aria-hidden="true">G</span>
+        <span class="loading-brand-name">Gramio</span>
+      </div>
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p class="loading-text">Cargando historial...</p>
+    </div>
+  </div>
+  }
+
+  @if (errorMessage) {
+  <div class="feedback error" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="nav-button" (click)="loadSummary()">
+      Reintentar
+    </button>
   </div>
   } @else if (errorMessage) {
   <div class="feedback error" role="alert">
@@ -58,19 +74,15 @@
     </button>
   </div>
   } @else if (summary) {
-  <app-weekly-summary-cards
-    [averages]="summary.averages"
-    [registeredDays]="summary.progress.registeredDays"
-    [totalDays]="summary.progress.totalDays"
-    [periodLabel]="progressCardTitle()"
-  />
+  <app-weekly-summary-cards [averages]="summary.averages" [registeredDays]="summary.progress.registeredDays"
+    [totalDays]="summary.progress.totalDays" [periodLabel]="progressCardTitle()" />
 
   @if (period() === 'week') {
-    <app-weekly-days-table [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  <app-weekly-days-table [days]="summary.days" (daySelected)="openDayDetail($event)" />
   } @else if (period() === 'biweekly') {
-    <app-biweekly-days-carousel [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  <app-biweekly-days-carousel [days]="summary.days" (daySelected)="openDayDetail($event)" />
   } @else {
-    <app-monthly-overview [days]="summary.days" (daySelected)="openDayDetail($event)" />
+  <app-monthly-overview [days]="summary.days" (daySelected)="openDayDetail($event)" />
   }
   }
 
@@ -102,7 +114,8 @@
         <article class="detail-group-card">
           <div class="detail-group-header">
             <h3>{{ group.label }}</h3>
-            <span>{{ group.totals.kcal }} kcal · P {{ group.totals.protein }}g · C {{ group.totals.carbs }}g · G {{ group.totals.fat }}g</span>
+            <span>{{ group.totals.kcal }} kcal · P {{ group.totals.protein }}g · C {{ group.totals.carbs }}g · G {{
+              group.totals.fat }}g</span>
           </div>
 
           <ul class="detail-items-list">
