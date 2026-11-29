@@ -20,7 +20,7 @@ import {
   OBSERVED_TDEE_EDUCATION,
   ObservedTdeeModalTopic
 } from './observed-tdee-education';
-import { GoalType } from '../../core/models/nutrition.model';
+import { GoalType } from '../../core/models/profile.model';
 @Component({
   selector: 'app-observed-tdee',
   standalone: true,
@@ -140,7 +140,8 @@ export class ObservedTdeeComponent implements OnInit {
     const weights = result.weightTrend.measurementsCount ?? 0;
     const pct = this.completionPct(result);
 
-    if (result.status !== 'available') return 'Datos en construcción';
+    if (result.status === 'insufficient_data') return 'Datos en construcción';
+    if (result.status === 'review_required') return 'Fiabilidad baja';
     if (result.periodDays === 28 && pct >= 80 && weights >= 8) return 'Fiabilidad alta';
     if (pct >= 70 && weights >= 4) return 'Fiabilidad media';
     return 'Fiabilidad inicial';

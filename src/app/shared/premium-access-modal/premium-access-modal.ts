@@ -30,7 +30,7 @@ export class PremiumAccessModal {
       additional_recipes: 'Recetas personalizadas',
       recipes: 'Recetas personalizadas',
       custom_foods: 'Alimentos personalizados',
-      ai_assistant: 'Asistente nutricional IA',
+      ai_assistant: 'Gramio IA',
     };
 
     return titles[feature ?? ''] ?? 'Esta función';

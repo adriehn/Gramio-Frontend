@@ -1,4 +1,4 @@
-import { BmrFormula, FatMode, FiberMode, GoalType, ProteinMode } from './nutrition.model';
+import { BmrFormula, FatMode, FiberMode, GoalType, ProteinMode } from './profile.model';
 
 export interface MetabolicTargetRecord {
   id?: string;

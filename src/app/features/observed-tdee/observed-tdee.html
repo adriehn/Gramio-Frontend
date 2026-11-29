@@ -124,8 +124,7 @@
           </div>
         </div>
 
-        @if (result.status === 'available' && result.estimatedTdeeKcal !== null) {
-          <!-- TARJETA HERO DE VEREDICTO EN LENGUAJE SIMPLE -->
+@if (result.status !== 'insufficient_data' && result.estimatedTdeeKcal !== null) {          <!-- TARJETA HERO DE VEREDICTO EN LENGUAJE SIMPLE -->
           @let summary = balanceSummary(result);
           <div class="verdict-banner" [ngClass]="'verdict-' + summary.tone">
             <div class="verdict-main">

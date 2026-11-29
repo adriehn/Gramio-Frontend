@@ -6,7 +6,7 @@ import { SupabaseService } from './supabase.service';
 import { MetabolicTargetRecord } from '../models/target.model';
 import { normalizeAppError } from '../utils/error-handler.util';
 import { AppError } from '../models/app-error.model';
-import { Sex } from '../models/nutrition.model';
+import { Sex } from '../models/profile.model';
 
 export interface UserProfile {
   sex: Sex;
@@ -129,8 +129,13 @@ export class ProfileService {
       })
     );
   }
+  
   updatePersonalData(displayName: string, birthDate: string): Observable<boolean> {
-    return defer(() => from(this.supabase.auth.getUser())).pipe(
+    return defer(() => {
+      this.isLoading.set(true);
+      this.error.set(null);
+      return from(this.supabase.auth.getUser());
+    }).pipe(
       switchMap(({ data: { user }, error: authError }) => {
         if (authError || !user) throw authError || new Error('unauthorized');
 
@@ -153,7 +158,8 @@ export class ProfileService {
       catchError((err: unknown) => {
         this.error.set(normalizeAppError(err, 'No se pudieron guardar los datos personales.'));
         return of(false);
-      })
+      }),
+      finalize(() => this.isLoading.set(false))
     );
   }
 
@@ -211,9 +217,8 @@ export class ProfileService {
   }
 
   /**
-   * Desactiva el objetivo anterior y guarda el nuevo.
-   * Mantiene el orden de las operaciones mediante switchMap.
-   */
+     * Desactiva el objetivo anterior y guarda el nuevo de forma atómica vía RPC.
+     */
   saveTarget(
     target: Omit<
       MetabolicTargetRecord,
@@ -224,53 +229,41 @@ export class ProfileService {
       this.isLoading.set(true);
       this.error.set(null);
 
-      return from(this.supabase.auth.getUser());
+      return from(
+        this.supabase.rpc('save_metabolic_target', {
+          p_weight_kg: target.weight_kg,
+          p_body_fat_pct: target.body_fat_pct,
+          p_age_years: target.age_years,
+          p_activity_factor: target.activity_factor,
+          p_bmr_formula: target.bmr_formula,
+          p_goal_type: target.goal_type,
+          p_kcal_adjustment: target.kcal_adjustment,
+          p_protein_per_kg: target.protein_per_kg,
+          p_fat_mode: target.fat_mode,
+          p_fat_value: target.fat_value,
+          p_fiber_mode: target.fiber_mode,
+          p_fiber_value: target.fiber_value,
+          p_bmr_kcal: target.bmr_kcal,
+          p_tdee_kcal: target.tdee_kcal,
+          p_target_kcal: target.target_kcal,
+          p_protein_g: target.protein_g,
+          p_fat_g: target.fat_g,
+          p_carbs_g: target.carbs_g,
+          p_fiber_g: target.fiber_g
+        })
+      );
     }).pipe(
-      switchMap(({ data: { user }, error: authError }) => {
-        if (authError) {
-          throw authError;
+      map(({ data, error }) => {
+        if (error) {
+          throw error;
         }
 
-        if (!user) {
-          throw new Error('unauthorized');
+        if (!data) {
+          throw new Error('No se recibió el objetivo guardado.');
         }
 
-        return from(
-          this.supabase
-            .from('metabolic_targets')
-            .update({ is_active: false })
-            .eq('user_id', user.id)
-            .eq('is_active', true)
-        ).pipe(
-          switchMap(({ error: deactivateError }) => {
-            if (deactivateError) {
-              throw deactivateError;
-            }
-
-            return from(
-              this.supabase
-                .from('metabolic_targets')
-                .insert([{
-                  ...target,
-                  user_id: user.id,
-                  is_active: true
-                }])
-                .select()
-                .single()
-            );
-          }),
-          map(({ data, error: insertError }) => {
-            if (insertError) {
-              throw insertError;
-            }
-
-            this.activeTarget.set(
-              data as MetabolicTargetRecord
-            );
-
-            return true;
-          })
-        );
+        this.activeTarget.set(data as MetabolicTargetRecord);
+        return true;
       }),
       catchError((err: unknown) => {
         this.error.set(

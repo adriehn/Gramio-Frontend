@@ -148,7 +148,7 @@ select:focus-visible {
   padding: 25px;
 }
 
-.form-section+.form-section {
+.form-section + .form-section {
   margin-top: 27px;
   padding-top: 25px;
   border-top: 1px solid var(--line-dark);
@@ -204,12 +204,6 @@ select:focus-visible {
   background: var(--btn-green-hover);
 }
 
-.info-button-small {
-  width: 23px;
-  height: 23px;
-  font-size: 11px;
-}
-
 .fields-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -242,8 +236,7 @@ select:focus-visible {
 
 .field input,
 .field select,
-.nutrient-setting input,
-.nutrient-setting select {
+.nutrient-setting input {
   display: block;
   width: 100%;
   min-width: 0;
@@ -258,29 +251,32 @@ select:focus-visible {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.field input:hover,
-.field select:hover,
-.nutrient-setting input:hover,
-.nutrient-setting select:hover {
+.field input:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.nutrient-setting input:hover:not(:disabled) {
   border-color: var(--border-tint-strong);
 }
 
 .field input:focus,
 .field select:focus,
-.nutrient-setting input:focus,
-.nutrient-setting select:focus {
+.nutrient-setting input:focus {
   border-color: var(--border-active);
   background: var(--bg-input-focus);
   box-shadow: 0 0 0 3px var(--brand-focus-ring);
   outline: none;
 }
 
+.field input:disabled,
+.field select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .field input::placeholder {
   color: var(--text-placeholder);
 }
 
-.field select option,
-.nutrient-setting select option {
+.field select option {
   color: var(--text-body);
   background: var(--bg-surface-solid);
 }
@@ -306,9 +302,9 @@ select:focus-visible {
   gap: 6px;
   padding: 5px;
   margin-bottom: 24px;
+  border: 1px solid var(--border-main);
   border-radius: 13px;
   background: var(--bg-input);
-  border: 1px solid var(--border-main);
 }
 
 .mode-switcher button {
@@ -321,7 +317,7 @@ select:focus-visible {
   font-size: 13px;
   font-weight: 750;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mode-switcher button.active {
@@ -364,12 +360,6 @@ select:focus-visible {
   font-size: 12px;
 }
 
-.nutrient-setting select {
-  margin-bottom: 8px;
-  padding: 9px 7px;
-  font-size: 11px;
-}
-
 .input-with-unit {
   display: flex;
   align-items: center;
@@ -383,7 +373,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.input-with-unit>span {
+.input-with-unit > span {
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: 10px;
@@ -420,44 +410,6 @@ select:focus-visible {
 
 .fiber-dot {
   background: #8a6bb3;
-}
-
-.learning-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 19px;
-  padding: 14px;
-  border: 1px solid var(--border-tint);
-  border-radius: 12px;
-  background: var(--bg-tint-soft);
-}
-
-.learning-note-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  border-radius: 8px;
-  background: var(--btn-green-bg);
-  color: var(--btn-green-text);
-  font-size: 15px;
-}
-
-.learning-note p {
-  flex: 1;
-  margin: 1px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.learning-note .inline-info {
-  flex-shrink: 0;
-  align-self: center;
-  font-size: 11px;
 }
 
 /* **** Panel resumen calculado **** */
@@ -503,11 +455,6 @@ select:focus-visible {
   text-transform: uppercase;
 }
 
-.info-button-inverse {
-  width: 22px;
-  height: 22px;
-}
-
 .calorie-number {
   margin: 9px 0 15px;
   color: var(--accent-amber);
@@ -519,7 +466,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.calorie-number>span {
+.calorie-number > span {
   display: block;
   margin-top: 4px;
   color: var(--text-muted);
@@ -536,16 +483,16 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.calorie-context>div {
+.calorie-context > div {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
-  flex-wrap: wrap;
 }
 
-.calorie-context>div+div {
+.calorie-context > div + div {
   border-left: 1px solid var(--line-dark);
 }
 
@@ -576,25 +523,6 @@ select:focus-visible {
   height: 7px;
   border-radius: 50%;
   background: var(--brand-primary);
-}
-
-.macro-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 23px 0 12px;
-}
-
-.macro-heading h3 {
-  margin: 0;
-  color: var(--text-subheading);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.macro-heading .inline-info {
-  font-size: 10px;
 }
 
 .macro-list {
@@ -631,11 +559,11 @@ select:focus-visible {
   font-weight: 650;
 }
 
-.macro-name>span:nth-child(2) {
+.macro-name > span:nth-child(2) {
   overflow-wrap: anywhere;
 }
 
-.macro-row>strong {
+.macro-row > strong {
   flex-shrink: 0;
   color: var(--text-body);
   font-family: 'SFMono-Regular', Consolas, monospace;
@@ -677,7 +605,7 @@ select:focus-visible {
   font-size: 17px;
 }
 
-.distribution-card>span:nth-child(2) {
+.distribution-copy {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -705,7 +633,7 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.summary-footer>p {
+.summary-footer > p {
   margin: 0 0 13px;
   color: var(--text-faint);
   font-size: 10px;
@@ -742,10 +670,11 @@ select:focus-visible {
   box-shadow: none;
 }
 
-/* **** Mensajes de estado **** */
+/* **** Mensajes de estado y avisos **** */
 
 .error-message,
-.success-message {
+.success-message,
+.warning-message {
   margin-top: 15px;
   padding: 13px;
   border-radius: 10px;
@@ -773,11 +702,80 @@ select:focus-visible {
   font-weight: 650;
 }
 
+.personal-data-banner {
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.warning-message {
+  border: 1px solid var(--accent-amber-border);
+  background: var(--accent-amber-soft);
+  color: var(--text-body);
+}
+
+.warning-message strong {
+  display: block;
+  color: var(--accent-amber);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.warning-message ul {
+  margin: 7px 0 0;
+  padding-left: 16px;
+}
+
+.warning-message li + li {
+  margin-top: 5px;
+}
+
 .service-error {
   overflow-wrap: anywhere;
 }
 
-/* **** Modal educativo **** */
+.google-auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--accent-amber-border);
+  border-radius: 10px;
+  background: var(--accent-amber-soft);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.google-auth-notice-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1px solid var(--accent-amber-border);
+  border-radius: 50%;
+  color: var(--accent-amber);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.google-auth-notice strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--accent-amber);
+  font-size: 12px;
+}
+
+.google-auth-notice p {
+  margin: 0;
+}
+
+/* **** Modales **** */
 
 .modal-backdrop {
   position: fixed;
@@ -858,6 +856,10 @@ select:focus-visible {
   -webkit-overflow-scrolling: touch;
 }
 
+.modal-body.fields-grid {
+  align-content: start;
+}
+
 .modal-intro {
   margin: 0 0 18px;
   color: var(--text-secondary);
@@ -876,13 +878,13 @@ select:focus-visible {
   background: var(--accent-amber-soft);
 }
 
-.modal-metric>span {
+.modal-metric > span {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 750;
 }
 
-.modal-metric>strong {
+.modal-metric > strong {
   color: var(--accent-amber);
   font-size: clamp(22px, 4vw, 29px);
   font-weight: 850;
@@ -891,7 +893,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.modal-metric>small {
+.modal-metric > small {
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.6;
@@ -983,25 +985,25 @@ select:focus-visible {
   font-size: 12px;
 }
 
-.energy-reference-row>span {
+.energy-reference-row > span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.energy-reference-row>strong {
+.energy-reference-row > strong {
   flex-shrink: 0;
   color: var(--text-subheading);
 }
 
-.energy-reference>p,
+.energy-reference > p,
 .modal-disclaimer {
   color: var(--text-faint);
   font-size: 10px;
   line-height: 1.7;
 }
 
-.energy-reference>p {
+.energy-reference > p {
   margin: 12px 0 0;
 }
 
@@ -1146,14 +1148,9 @@ select:focus-visible {
     flex-wrap: wrap;
   }
 
-  .nutrient-setting-heading label,
-  .learning-note p {
+  .nutrient-setting-heading label {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .learning-note {
-    flex-wrap: wrap;
   }
 
   .calorie-number {
@@ -1168,7 +1165,7 @@ select:focus-visible {
     min-width: 0;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     overflow-wrap: anywhere;
     text-align: right;
   }
@@ -1191,13 +1188,6 @@ select:focus-visible {
   .modal-header,
   .modal-body {
     padding: 20px;
-  }
-
-  .modal-body {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   .modal-footer {
@@ -1229,7 +1219,7 @@ select:focus-visible {
     padding: 16px 13px;
   }
 
-  .form-section+.form-section {
+  .form-section + .form-section {
     margin-top: 22px;
     padding-top: 21px;
   }
@@ -1250,8 +1240,8 @@ select:focus-visible {
   }
 
   .mode-switcher button {
-    font-size: 12px;
     padding: 8px 6px;
+    font-size: 12px;
   }
 
   .fields-grid,
@@ -1267,8 +1257,7 @@ select:focus-visible {
 
   .field input,
   .field select,
-  .nutrient-setting input,
-  .nutrient-setting select {
+  .nutrient-setting input {
     min-height: 44px;
     padding: 9px 8px;
     font-size: 12px;
@@ -1306,20 +1295,6 @@ select:focus-visible {
     width: 100%;
   }
 
-  .learning-note {
-    gap: 9px;
-    padding: 12px;
-  }
-
-  .learning-note p {
-    flex: 1 1 180px;
-    font-size: 11px;
-  }
-
-  .learning-note .inline-info {
-    margin-left: 34px;
-  }
-
   .summary-card {
     gap: 19px;
     padding: 18px 13px;
@@ -1347,7 +1322,7 @@ select:focus-visible {
     gap: 5px;
   }
 
-  .calorie-context>div {
+  .calorie-context > div {
     flex-wrap: wrap;
     gap: 4px;
   }
@@ -1355,11 +1330,6 @@ select:focus-visible {
   .calorie-context span,
   .calorie-context strong {
     font-size: 10px;
-  }
-
-  .macro-heading {
-    flex-wrap: wrap;
-    margin-top: 20px;
   }
 
   .macro-row {
@@ -1371,7 +1341,7 @@ select:focus-visible {
     font-size: 11px;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     font-size: 11px;
   }
 
@@ -1435,7 +1405,7 @@ select:focus-visible {
     padding: 13px;
   }
 
-  .modal-metric>strong {
+  .modal-metric > strong {
     font-size: 24px;
   }
 
@@ -1499,7 +1469,7 @@ select:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .calorie-context>div+div {
+  .calorie-context > div + div {
     padding-top: 8px;
     border-top: 1px solid var(--line-dark);
     border-left: 0;
@@ -1510,14 +1480,13 @@ select:focus-visible {
     flex-wrap: wrap;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     max-width: 100%;
     margin-left: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {

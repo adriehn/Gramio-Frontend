@@ -7,16 +7,19 @@
         Entendé tu gasto energético y configurá objetivos adaptados a tus necesidades.
       </p>
     </div>
-    <button type="button" class="education-link" (click)="isPersonalDataModalOpen.set(true)">
+
+    <button type="button" class="education-link" aria-haspopup="dialog" (click)="openPersonalDataModal($event)">
       Modificar datos personales
     </button>
   </header>
+
   @if (personalDataMessage()) {
-  <div class="success-message" role="status" style="margin-bottom: 24px;">
+  <div class="success-message personal-data-banner" role="status">
     <span aria-hidden="true">✓</span>
     {{ personalDataMessage() }}
   </div>
   }
+
   <div class="profile-layout">
     <main class="settings-card">
       <!-- SELECTOR DE MODO -->
@@ -31,7 +34,7 @@
         </button>
       </div>
 
-      <!-- 01 · ANTROPOMETRÍA (Siempre visible; sin fórmula ni grasa en modo manual) -->
+      <!-- 01 · ANTROPOMETRÍA -->
       <section class="form-section" aria-labelledby="anthropometry-title">
         <div class="section-heading">
           <div>
@@ -59,28 +62,26 @@
           <div class="field">
             <label for="age">Edad (años)</label>
             <input id="age" name="age" type="number" min="14" max="120" step="1" inputmode="numeric" [ngModel]="age()"
-              (ngModelChange)="age.set(+$event)" />
+              (ngModelChange)="setNumericSignal(age, $event)" />
           </div>
 
           <div class="field">
             <label for="weight">Peso (kg)</label>
             <input id="weight" name="weight" type="number" min="20" max="500" step="0.1" inputmode="decimal"
-              [ngModel]="weightKg()" (ngModelChange)="weightKg.set(+$event)" />
+              [ngModel]="weightKg()" (ngModelChange)="setNumericSignal(weightKg, $event)" />
           </div>
 
           <div class="field">
             <label for="height">Altura (cm)</label>
             <input id="height" name="height" type="number" min="80" max="250" step="0.1" inputmode="decimal"
-              [ngModel]="heightCm()" (ngModelChange)="heightCm.set(+$event)" />
+              [ngModel]="heightCm()" (ngModelChange)="setNumericSignal(heightCm, $event)" />
           </div>
 
           @if (configMode() === 'formula') {
           <div class="field">
             <label for="bodyFat">Grasa corporal (%)</label>
-            <input id="bodyFat" name="bodyFat" type="number" min="1" max="75" step="0.1" inputmode="decimal"
-              placeholder="Opcional" [ngModel]="bodyFatPct() ?? null" (ngModelChange)="bodyFatPct.set(
-                  $event === '' || $event == null ? undefined : +$event
-                )" />
+            <input id="bodyFat" name="bodyFat" type="number" min="3" max="60" step="0.1" inputmode="decimal"
+              placeholder="Opcional" [ngModel]="bodyFatPct() ?? null" (ngModelChange)="onBodyFatChange($event)" />
             <span class="field-hint">
               Solo se utiliza cuando corresponde a la fórmula seleccionada.
             </span>
@@ -153,8 +154,8 @@
           <div class="field field-full">
             <label for="adjustment">Ajuste respecto del TDEE (kcal)</label>
 
-            <input id="adjustment" name="adjustment" type="number" step="50" inputmode="numeric"
-              [ngModel]="kcalAdjustment()" (ngModelChange)="onKcalAdjustmentChange(+$event)" />
+            <input id="adjustment" name="adjustment" type="number" step="50" inputmode="numeric" min="-3000" max="3000"
+              [ngModel]="kcalAdjustment()" (ngModelChange)="onKcalAdjustmentChange($event)" />
 
             <span class="field-hint">
               Negativo = déficit · 0 = mantenimiento · Positivo = superávit.
@@ -197,11 +198,12 @@
               <label for="manualProtein">Proteínas</label>
             </div>
             <div class="input-with-unit">
-              <input id="manualProtein" name="manualProtein" type="number" min="0" max="600" step="1"
-                inputmode="decimal" [ngModel]="manualProteinG()" (ngModelChange)="manualProteinG.set(+$event)" />
+              <input id="manualProtein" name="manualProtein" type="number" min="10" max="600" step="1"
+                inputmode="decimal" [ngModel]="manualProteinG()"
+                (ngModelChange)="setNumericSignal(manualProteinG, $event)" />
               <span>g / día</span>
             </div>
-            <p class="field-hint">{{ (manualProteinG() || 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
+            <p class="field-hint">{{ (manualProteinG() ?? 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
           </div>
 
           <!-- CARBOHIDRATOS -->
@@ -212,10 +214,10 @@
             </div>
             <div class="input-with-unit">
               <input id="manualCarbs" name="manualCarbs" type="number" min="0" max="1200" step="1" inputmode="decimal"
-                [ngModel]="manualCarbsG()" (ngModelChange)="manualCarbsG.set(+$event)" />
+                [ngModel]="manualCarbsG()" (ngModelChange)="setNumericSignal(manualCarbsG, $event)" />
               <span>g / día</span>
             </div>
-            <p class="field-hint">{{ (manualCarbsG() || 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
+            <p class="field-hint">{{ (manualCarbsG() ?? 0) * 4 | number:'1.0-0' }} kcal aportadas</p>
           </div>
 
           <!-- GRASAS -->
@@ -225,11 +227,11 @@
               <label for="manualFat">Grasas</label>
             </div>
             <div class="input-with-unit">
-              <input id="manualFat" name="manualFat" type="number" min="0" max="400" step="1" inputmode="decimal"
-                [ngModel]="manualFatG()" (ngModelChange)="manualFatG.set(+$event)" />
+              <input id="manualFat" name="manualFat" type="number" min="10" max="400" step="1" inputmode="decimal"
+                [ngModel]="manualFatG()" (ngModelChange)="setNumericSignal(manualFatG, $event)" />
               <span>g / día</span>
             </div>
-            <p class="field-hint">{{ (manualFatG() || 0) * 9 | number:'1.0-0' }} kcal aportadas</p>
+            <p class="field-hint">{{ (manualFatG() ?? 0) * 9 | number:'1.0-0' }} kcal aportadas</p>
           </div>
 
           <!-- FIBRA -->
@@ -240,7 +242,7 @@
             </div>
             <div class="input-with-unit">
               <input id="manualFiber" name="manualFiber" type="number" min="0" max="150" step="1" inputmode="decimal"
-                [ngModel]="manualFiberG()" (ngModelChange)="manualFiberG.set(+$event)" />
+                [ngModel]="manualFiberG()" (ngModelChange)="setNumericSignal(manualFiberG, $event)" />
               <span>g / día</span>
             </div>
             <p class="field-hint">Meta diaria de salud digestiva.</p>
@@ -261,9 +263,9 @@
             </div>
 
             <div class="input-with-unit">
-              <input id="proteinValue" name="proteinValue" type="number" min="0.1" step="0.1" inputmode="decimal"
-                aria-label="Proteínas en gramos por kilo" [ngModel]="proteinValue()"
-                (ngModelChange)="proteinValue.set(+$event)" />
+              <input id="proteinValue" name="proteinValue" type="number" min="0.8" max="3.5" step="0.1"
+                inputmode="decimal" aria-label="Proteínas en gramos por kilo" [ngModel]="proteinValue()"
+                (ngModelChange)="setNumericSignal(proteinValue, $event)" />
               <span aria-hidden="true">g/kg</span>
             </div>
 
@@ -278,8 +280,9 @@
             </div>
 
             <div class="input-with-unit">
-              <input id="fatValue" name="fatValue" type="number" min="0.1" step="0.1" inputmode="decimal"
-                aria-label="Grasas en gramos por kilo" [ngModel]="fatValue()" (ngModelChange)="fatValue.set(+$event)" />
+              <input id="fatValue" name="fatValue" type="number" min="0.4" max="2.5" step="0.1" inputmode="decimal"
+                aria-label="Grasas en gramos por kilo" [ngModel]="fatValue()"
+                (ngModelChange)="setNumericSignal(fatValue, $event)" />
               <span aria-hidden="true">g/kg</span>
             </div>
 
@@ -294,9 +297,9 @@
             </div>
 
             <div class="input-with-unit">
-              <input id="fiberValue" name="fiberValue" type="number" min="1" step="1" inputmode="decimal"
+              <input id="fiberValue" name="fiberValue" type="number" min="0" max="50" step="1" inputmode="decimal"
                 aria-label="Fibra por cada mil calorías" [ngModel]="fiberValue()"
-                (ngModelChange)="fiberValue.set(+$event)" />
+                (ngModelChange)="setNumericSignal(fiberValue, $event)" />
               <span aria-hidden="true">g/1.000 kcal</span>
             </div>
 
@@ -306,6 +309,7 @@
         }
       </section>
     </main>
+
     <!-- RESUMEN -->
     <aside class="summary-card" aria-label="Resumen nutricional calculado">
       <div class="summary-content">
@@ -357,13 +361,11 @@
             @if (configMode() === 'manual') {
             Meta cargada manualmente por macros
             } @else {
-            {{
-            goalType() === 'deficit'
-            ? 'Objetivo de déficit'
-            : goalType() === 'surplus'
-            ? 'Objetivo de superávit'
-            : 'Objetivo de mantenimiento'
-            }}
+            @switch (goalType()) {
+            @case ('deficit') { Objetivo de déficit }
+            @case ('surplus') { Objetivo de superávit }
+            @default { Objetivo de mantenimiento }
+            }
             }
           </div>
         </div>
@@ -385,7 +387,7 @@
             <div class="macro-name">
               <span class="nutrient-dot fat-dot" aria-hidden="true"></span>
               <span>Grasas</span>
-              <button type="button" class="metric-help macro-help" aria-label="Información sobre proteínas"
+              <button type="button" class="metric-help macro-help" aria-label="Información sobre grasas"
                 aria-haspopup="dialog" (click)="openModal('fat', $event)">
                 ?
               </button>
@@ -397,7 +399,7 @@
             <div class="macro-name">
               <span class="nutrient-dot carbs-dot" aria-hidden="true"></span>
               <span>Carbohidratos</span>
-              <button type="button" class="metric-help macro-help" aria-label="Información sobre proteínas"
+              <button type="button" class="metric-help macro-help" aria-label="Información sobre carbohidratos"
                 aria-haspopup="dialog" (click)="openModal('carbs', $event)">
                 ?
               </button>
@@ -409,7 +411,7 @@
             <div class="macro-name">
               <span class="nutrient-dot fiber-dot" aria-hidden="true"></span>
               <span>Fibra</span>
-              <button type="button" class="metric-help macro-help" aria-label="Información sobre proteínas"
+              <button type="button" class="metric-help macro-help" aria-label="Información sobre fibra"
                 aria-haspopup="dialog" (click)="openModal('fiber', $event)">
                 ?
               </button>
@@ -429,7 +431,7 @@
           </span>
           <span class="distribution-arrow" aria-hidden="true">→</span>
         </button>
-        } @else {
+        } @else if (!calcFeedback()) {
         <div class="error-message" role="status">
           <strong>Completá tus datos para ver el cálculo.</strong>
           <p>
@@ -437,6 +439,20 @@
             de los nutrientes. Si elegís Katch-McArdle, también necesitás
             ingresar el porcentaje de grasa corporal.
           </p>
+        </div>
+        }
+
+        @if (hasWarnings()) {
+        <div class="warning-message" role="status" aria-live="polite">
+          <strong>Para tener en cuenta</strong>
+          <ul>
+            @if (calcFeedback(); as feedback) {
+            <li>{{ feedback }}</li>
+            }
+            @for (warning of nutritionalWarnings(); track warning) {
+            <li>{{ warning }}</li>
+            }
+          </ul>
         </div>
         }
 
@@ -459,10 +475,12 @@
           Los resultados son estimaciones. La evolución real puede requerir ajustes.
         </p>
 
-        <button type="button" class="save-button" (click)="save()" [disabled]="isLoading() || !preview()"
-          [attr.aria-busy]="isLoading()">
+        <button type="button" class="save-button" (click)="save()"
+          [disabled]="isLoading() || isCalculating() || !preview()" [attr.aria-busy]="isLoading() || isCalculating()">
           @if (isLoading()) {
           Guardando...
+          } @else if (isCalculating()) {
+          Calculando...
           } @else {
           Guardar objetivo activo
           }
@@ -503,12 +521,10 @@
         @for (level of [
         { factor: 1.2, name: 'Sedentaria o baja', description: 'Mucho tiempo sentado y poco movimiento cotidiano.' },
         { factor: 1.375, name: 'Ligera', description: 'Algo de caminata y actividad física ligera.' },
-        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano
-        moderado-bajo.' },
+        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano moderado-bajo.' },
         { factor: 1.55, name: 'Moderada', description: 'Entrenamiento frecuente y una rutina generalmente activa.' },
         { factor: 1.725, name: 'Alta', description: 'Entrenamiento intenso frecuente o trabajo físicamente exigente.' },
-        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del
-        día.' }
+        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del día.' }
         ]; track level.factor) {
         <div class="energy-reference-row">
           <span>
@@ -521,9 +537,7 @@
 
         <div class="modal-metric">
           <span>Tu selección actual</span>
-          <strong>
-            {{ activityFactor() }}
-          </strong>
+          <strong>{{ activityFactor() }}</strong>
           <small>
             Este factor se utiliza para estimar tu gasto energético total.
           </small>
@@ -532,25 +546,22 @@
       }
 
       @if (preview(); as target) {
-      @if (topic === 'tmb') {
+      @switch (topic) {
+      @case ('tmb') {
       <div class="modal-metric">
         <span>Tu TMB estimada</span>
         <strong>{{ target.bmr | number:'1.0-0' }} kcal/día</strong>
         <small>Calculada con la fórmula que seleccionaste.</small>
       </div>
       }
-
-      @if (topic === 'tdee') {
+      @case ('tdee') {
       <div class="modal-metric">
         <span>Tu TDEE estimado</span>
         <strong>{{ target.tdee | number:'1.0-0' }} kcal/día</strong>
-        <small>
-          Incluye la estimación de actividad a partir de tu TMB.
-        </small>
+        <small>Incluye la estimación de actividad a partir de tu TMB.</small>
       </div>
       }
-
-      @if (topic === 'goal') {
+      @case ('goal') {
       <div class="modal-metric">
         <span>Tu objetivo actual</span>
         <strong>{{ target.targetKcal | number:'1.0-0' }} kcal/día</strong>
@@ -560,8 +571,7 @@
         </small>
       </div>
       }
-
-      @if (topic === 'distribution') {
+      @case ('distribution') {
       <div class="modal-metric">
         <span>Tu objetivo energético actual</span>
         <strong>{{ target.targetKcal | number:'1.0-0' }} kcal/día</strong>
@@ -573,11 +583,12 @@
       </div>
       }
       }
+      }
 
       <h3 class="modal-subheading">Lo importante</h3>
 
       <ul class="education-points">
-        @for (point of educationContent[topic].points; track $index) {
+        @for (point of educationContent[topic].points; track point) {
         <li>
           <span class="point-check" aria-hidden="true">✓</span>
           <span>{{ point }}</span>
@@ -639,19 +650,20 @@
     </footer>
   </section>
 </div>
+}
 
-
-}<!-- Modal editar datos personales -->
+<!-- MODAL EDITAR DATOS PERSONALES -->
 @if (isPersonalDataModalOpen()) {
-<div class="modal-backdrop">
-  <section class="education-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+<div class="modal-backdrop" (click)="closePersonalDataModal()">
+  <section #personalDataModalDialog class="education-modal" role="dialog" aria-modal="true"
+    aria-labelledby="personal-data-modal-title" tabindex="-1" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <div>
         <span class="section-kicker">TUS DATOS</span>
-        <h2>Datos Personales</h2>
+        <h2 id="personal-data-modal-title">Datos personales</h2>
       </div>
-      <button type="button" class="modal-close" aria-label="Cerrar edición"
-        (click)="isPersonalDataModalOpen.set(false)">
+      <button #personalDataCloseButton type="button" class="modal-close" aria-label="Cerrar edición"
+        (click)="closePersonalDataModal()">
         ×
       </button>
     </header>
@@ -659,21 +671,20 @@
     <div class="modal-body fields-grid">
       <div class="field field-full">
         <label for="editName">Nombre y apellido</label>
-        <input id="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
+        <input id="editName" name="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
       </div>
 
       <div class="field field-full">
         <label for="editEmail">Email</label>
-        <input id="editEmail" type="email" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)"
-          [disabled]="isGoogleAuth()" />
+        <input id="editEmail" name="editEmail" type="email" [ngModel]="editEmail()"
+          (ngModelChange)="editEmail.set($event)" [disabled]="isGoogleAuth()" />
 
         @if (isGoogleAuth()) {
-        <div class="notice"
-          style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; line-height: 1.5;">
-          <span aria-hidden="true" style="font-size: 14px; opacity: 0.8;"></span>
+        <div class="google-auth-notice" role="note">
+          <span class="google-auth-notice-icon" aria-hidden="true">i</span>
           <div>
-            <strong style="display: block; color: #5c5335; margin-bottom: 2px;">Cuenta gestionada por Google</strong>
-            Por seguridad, el correo asociado a tu cuenta de Google no puede modificarse desde Gramio.
+            <strong>Cuenta gestionada por Google</strong>
+            <p>Por seguridad, el correo asociado a tu cuenta de Google no puede modificarse desde Gramio.</p>
           </div>
         </div>
         }
@@ -681,10 +692,10 @@
 
       <div class="field field-full">
         <label for="editBirthDate">Fecha de nacimiento</label>
-        <input id="editBirthDate" type="date" [ngModel]="editBirthDate()" (ngModelChange)="editBirthDate.set($event)" />
+        <input id="editBirthDate" name="editBirthDate" type="date" [ngModel]="editBirthDate()"
+          (ngModelChange)="editBirthDate.set($event)" />
       </div>
 
-      <!-- NUEVO: Mostrar el error de validación/límite de Supabase dentro del modal -->
       @if (personalDataError()) {
       <div class="error-message field-full" role="alert">
         <p>{{ personalDataError() }}</p>
@@ -693,7 +704,8 @@
     </div>
 
     <footer class="modal-footer">
-      <button type="button" class="save-button modal-done" (click)="savePersonalData()" [disabled]="isLoading()">
+      <button type="button" class="save-button modal-done" (click)="savePersonalData()" [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()">
         @if (isLoading()) { Guardando... } @else { Guardar cambios }
       </button>
     </footer>
