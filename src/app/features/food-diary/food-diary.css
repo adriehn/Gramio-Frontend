@@ -954,6 +954,55 @@ input:disabled {
     margin-top: 10px;
 }
 
+/* Diabetes */
+.net-carbs-badge {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.net-carbs-badge strong {
+    color: inherit;
+    font-weight: 800;
+}
+
+.net-carbs-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+}
+
+.net-carbs-low {
+    background: var(--net-carbs-low-bg);
+    border: 1px solid var(--net-carbs-low-border);
+    color: var(--net-carbs-low-text);
+}
+
+.net-carbs-medium {
+    background: var(--net-carbs-medium-bg);
+    border: 1px solid var(--net-carbs-medium-border);
+    color: var(--net-carbs-medium-text);
+}
+
+.net-carbs-high {
+    background: var(--net-carbs-high-bg);
+    border: 1px solid var(--net-carbs-high-border);
+    color: var(--net-carbs-high-text);
+}
+
+
+
 /* **** Panel resumen y asistente IA **** */
 
 .summary-panel {

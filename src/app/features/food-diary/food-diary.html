@@ -361,6 +361,20 @@
                                 G {{ formatNumber(totalsForGroup(group.id).fat) }} g ·
                                 Fib {{ formatNumber(totalsForGroup(group.id).fiber) }} g
                             </small>
+
+                            @if (profileService.trackNetCarbs()) {
+                            @if (netCarbsByGroup()[group.id]; as nc) {
+                            <div class="net-carbs-badge" [class.net-carbs-low]="nc.level === 'low'"
+                                [class.net-carbs-medium]="nc.level === 'medium'"
+                                [class.net-carbs-high]="nc.level === 'high'"
+                                title="Estimación orientativa (Carbohidratos - Fibra). No reemplaza indicación médica.">
+                                <span class="net-carbs-dot" aria-hidden="true"></span>
+                                <span>
+                                    Carbs netos: <strong>{{ nc.netCarbs | number:'1.0-1' }} g</strong> · {{ nc.label }}
+                                </span>
+                            </div>
+                            }
+                            }
                         </div>
 
                         @if (group.status === 'open') {

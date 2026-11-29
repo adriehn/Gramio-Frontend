@@ -27,7 +27,8 @@ import {
   switchMap,
   tap,
   throwError,
-  timer
+  timer,
+  exhaustMap
 } from 'rxjs';
 
 import { NutritionApiService } from '../../core/services/nutrition-api.service';
@@ -75,6 +76,22 @@ export class MetabolicProfile implements OnInit {
   private readonly isSavingTarget = signal(false);
   private readonly isSavingPersonalData = signal(false);
 
+  //Si el usuario es Diabetico
+  private readonly diabetesModalDialog =
+    viewChild<ElementRef<HTMLElement>>('diabetesModalDialog');
+  private readonly diabetesModalCloseButton =
+    viewChild<ElementRef<HTMLButtonElement>>('diabetesModalCloseButton');
+
+  private readonly saveDiabetesPreference$ = new Subject<{
+    enabled: boolean;
+    closeModal: boolean;
+  }>();
+
+  readonly trackNetCarbs = this.profileService.trackNetCarbs;
+  readonly isDiabetesModalOpen = signal(false);
+  readonly isSavingDiabetesMode = signal(false);
+
+  //google
   readonly isGoogleAuth = toSignal(
     from(this.supabase.auth.getUser()).pipe(
       map(({ data }) => data?.user?.app_metadata?.provider === 'google'),
@@ -295,7 +312,24 @@ export class MetabolicProfile implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+    this.saveDiabetesPreference$
+      .pipe(
+        exhaustMap(({ enabled, closeModal }) => {
+          this.isSavingDiabetesMode.set(true);
 
+          return this.profileService.updateTrackNetCarbs(enabled).pipe(
+            tap(saved => {
+              if (saved && closeModal) {
+                this.isDiabetesModalOpen.set(false);
+                this.restoreFocus();
+              }
+            }),
+            finalize(() => this.isSavingDiabetesMode.set(false))
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
     forkJoin({
       profile: this.profileService.loadUserProfile(),
       target: this.profileService.loadActiveTarget()
@@ -393,21 +427,26 @@ export class MetabolicProfile implements OnInit {
   handleDocumentKeydown(event: KeyboardEvent): void {
     const isEducationOpen = Boolean(this.activeModal());
     const isPersonalOpen = this.isPersonalDataModalOpen();
-    if (!isEducationOpen && !isPersonalOpen) return;
+    const isDiabetesOpen = this.isDiabetesModalOpen();
+    if (!isEducationOpen && !isPersonalOpen && !isDiabetesOpen) return;
 
     if (event.key === 'Escape') {
       event.preventDefault();
       if (isEducationOpen) {
         this.closeModal();
-      } else {
+      } else if (isPersonalOpen) {
         this.closePersonalDataModal();
+      } else {
+        this.cancelDiabetesModal();
       }
       return;
     }
 
     const dialog = isEducationOpen
       ? this.modalDialog()?.nativeElement
-      : this.personalDataModalDialog()?.nativeElement;
+      : isPersonalOpen
+        ? this.personalDataModalDialog()?.nativeElement
+        : this.diabetesModalDialog()?.nativeElement;
 
     if (event.key !== 'Tab' || !dialog) return;
 
@@ -740,4 +779,45 @@ export class MetabolicProfile implements OnInit {
 
     return calculatedAge >= 0 && calculatedAge <= 120 ? calculatedAge : null;
   }
+
+  //Handlers de UI de diabetes
+  onDiabetesCheckboxChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    if (input.checked) {
+      input.checked = false;
+      this.lastFocusedElement = input;
+      this.isDiabetesModalOpen.set(true);
+      this.focusCloseButton(this.diabetesModalCloseButton);
+      return;
+    }
+
+    this.saveDiabetesPreference$.next({ enabled: false, closeModal: false });
+  }
+
+  confirmDiabetesMode(): void {
+    this.saveDiabetesPreference$.next({ enabled: true, closeModal: true });
+  }
+
+  cancelDiabetesModal(): void {
+    if (this.isSavingDiabetesMode()) return;
+    this.isDiabetesModalOpen.set(false);
+    this.restoreFocus();
+  }
+  onDiabetesCheckboxClick(event: MouseEvent): void {
+
+    event.preventDefault();
+
+    if (this.isSavingDiabetesMode()) return;
+
+    if (!this.trackNetCarbs()) {
+      this.lastFocusedElement = event.currentTarget as HTMLElement;
+      this.isDiabetesModalOpen.set(true);
+      this.focusCloseButton(this.diabetesModalCloseButton);
+      return;
+    }
+
+    this.saveDiabetesPreference$.next({ enabled: false, closeModal: false });
+  }
+
 }

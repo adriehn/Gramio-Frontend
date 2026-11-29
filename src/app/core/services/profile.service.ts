@@ -13,6 +13,7 @@ export interface UserProfile {
   heightCm: number;
   birthDate: string;
   displayName: string;
+  trackNetCarbs: boolean;
 }
 
 @Injectable({
@@ -24,6 +25,7 @@ export class ProfileService {
   readonly activeTarget = signal<MetabolicTargetRecord | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly error = signal<AppError | null>(null);
+  readonly trackNetCarbs = signal<boolean>(false);
 
   /**
    * Obtiene el perfil personal del usuario autenticado.
@@ -44,7 +46,7 @@ export class ProfileService {
         return from(
           this.supabase
             .from('profiles')
-            .select('sex, height_cm, birth_date, display_name')
+            .select('sex, height_cm, birth_date, display_name, track_net_carbs')
             .eq('id', user.id)
             .maybeSingle()
         ).pipe(
@@ -54,14 +56,19 @@ export class ProfileService {
             }
 
             if (!data) {
+              this.trackNetCarbs.set(false);
               return null;
             }
+
+            const trackNetCarbs = Boolean(data.track_net_carbs);
+            this.trackNetCarbs.set(trackNetCarbs);
 
             return {
               sex: data.sex as Sex,
               heightCm: Number(data.height_cm),
               birthDate: data.birth_date,
-              displayName: data.display_name
+              displayName: data.display_name,
+              trackNetCarbs
             };
           })
         );
@@ -129,7 +136,7 @@ export class ProfileService {
       })
     );
   }
-  
+
   updatePersonalData(displayName: string, birthDate: string): Observable<boolean> {
     return defer(() => {
       this.isLoading.set(true);
@@ -276,6 +283,50 @@ export class ProfileService {
         return of(false);
       }),
       finalize(() => this.isLoading.set(false))
+    );
+  }
+
+  /**
+ * Activa o desactiva el aviso orientativo de carbohidratos netos.
+ */
+  updateTrackNetCarbs(enabled: boolean): Observable<boolean> {
+    return defer(() => {
+      this.error.set(null);
+      return from(this.supabase.auth.getUser());
+    }).pipe(
+      switchMap(({ data: { user }, error: authError }) => {
+        if (authError || !user) {
+          throw authError || new Error('unauthorized');
+        }
+
+        return from(
+          this.supabase
+            .from('profiles')
+            .update({
+              track_net_carbs: enabled,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', user.id)
+        ).pipe(
+          map(({ error }) => {
+            if (error) {
+              throw error;
+            }
+
+            this.trackNetCarbs.set(enabled);
+            return true;
+          })
+        );
+      }),
+      catchError((err: unknown) => {
+        this.error.set(
+          normalizeAppError(
+            err,
+            'No se pudo actualizar la preferencia de carbohidratos netos.'
+          )
+        );
+        return of(false);
+      })
     );
   }
 }

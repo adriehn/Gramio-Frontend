@@ -97,6 +97,18 @@
           </div>
           }
         </div>
+        <div class="diabetes-toggle-box">
+          <label class="diabetes-checkbox-label" for="trackNetCarbs">
+            <input id="trackNetCarbs" name="trackNetCarbs" type="checkbox" [checked]="trackNetCarbs()"
+              [disabled]="isSavingDiabetesMode()" (click)="onDiabetesCheckboxClick($event)" />
+            <span class="diabetes-checkbox-copy">
+              <strong>Tengo diabetes / Activar aviso de carbohidratos netos</strong>
+              <span class="field-hint">
+                Muestra una estimación orientativa de carbohidratos netos por comida en tu Registro diario.
+              </span>
+            </span>
+          </label>
+        </div>
       </section>
 
       <!-- 02 · ACTIVIDAD Y OBJETIVO (Solo en modo fórmula) -->
@@ -521,10 +533,12 @@
         @for (level of [
         { factor: 1.2, name: 'Sedentaria o baja', description: 'Mucho tiempo sentado y poco movimiento cotidiano.' },
         { factor: 1.375, name: 'Ligera', description: 'Algo de caminata y actividad física ligera.' },
-        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano moderado-bajo.' },
+        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano
+        moderado-bajo.' },
         { factor: 1.55, name: 'Moderada', description: 'Entrenamiento frecuente y una rutina generalmente activa.' },
         { factor: 1.725, name: 'Alta', description: 'Entrenamiento intenso frecuente o trabajo físicamente exigente.' },
-        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del día.' }
+        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del
+        día.' }
         ]; track level.factor) {
         <div class="energy-reference-row">
           <span>
@@ -671,7 +685,8 @@
     <div class="modal-body fields-grid">
       <div class="field field-full">
         <label for="editName">Nombre y apellido</label>
-        <input id="editName" name="editName" type="text" [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
+        <input id="editName" name="editName" type="text" [ngModel]="editName()"
+          (ngModelChange)="editName.set($event)" />
       </div>
 
       <div class="field field-full">
@@ -707,6 +722,76 @@
       <button type="button" class="save-button modal-done" (click)="savePersonalData()" [disabled]="isLoading()"
         [attr.aria-busy]="isLoading()">
         @if (isLoading()) { Guardando... } @else { Guardar cambios }
+      </button>
+    </footer>
+  </section>
+</div>
+}
+
+
+
+<!-- MODAL: AVISO DE CARBOHIDRATOS NETOS -->
+@if (isDiabetesModalOpen()) {
+<div class="modal-backdrop" (click)="cancelDiabetesModal()">
+  <section #diabetesModalDialog class="education-modal" role="dialog" aria-modal="true"
+    aria-labelledby="diabetes-modal-title" tabindex="-1" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <span class="section-kicker">GRAMIO · HERRAMIENTA ORIENTATIVA</span>
+        <h2 id="diabetes-modal-title">Aviso de carbohidratos netos</h2>
+      </div>
+
+      <button #diabetesModalCloseButton type="button" class="modal-close"
+        aria-label="Cerrar aviso de carbohidratos netos" [disabled]="isSavingDiabetesMode()"
+        (click)="cancelDiabetesModal()">
+        ×
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <p class="modal-intro">
+        Al activar esta opción, cada grupo de comida en tu <strong>Registro diario</strong> mostrará los
+        carbohidratos netos estimados junto con una etiqueta orientativa de carga.
+      </p>
+
+      <h3 class="modal-subheading">¿Qué se estima y cómo?</h3>
+      <ul class="education-points">
+        <li>
+          <span class="point-check" aria-hidden="true">✓</span>
+          <span>
+            Se calcula restando la fibra a los carbohidratos totales cargados en los alimentos de cada comida
+            (<strong>Carbohidratos − Fibra</strong>, con mínimo en 0 g).
+          </span>
+        </li>
+        <li>
+          <span class="point-check" aria-hidden="true">✓</span>
+          <span>
+            Niveles orientativos por comida: <strong>Bajo</strong> (&lt; 25 g),
+            <strong>Medio</strong> (25–45 g) y <strong>Alto</strong> (&gt; 45 g).
+          </span>
+        </li>
+      </ul>
+
+      <div class="takeaway-card">
+        <span class="takeaway-label">AVISO IMPORTANTE</span>
+        <p>
+          Esta función es una <strong>herramienta educativa y orientativa</strong> basada únicamente en los datos
+          nutricionales cargados. La respuesta glucémica real varía según cada persona, la cocción, la combinación de
+          alimentos y la medicación. <strong>No reemplaza la indicación médica o nutricional ni sirve para calcular
+            dosis de insulina.</strong>
+        </p>
+      </div>
+    </div>
+
+    <footer class="modal-footer diabetes-modal-footer">
+      <button type="button" class="diabetes-cancel-button" [disabled]="isSavingDiabetesMode()"
+        (click)="cancelDiabetesModal()">
+        Cancelar
+      </button>
+
+      <button type="button" class="save-button modal-done" [disabled]="isSavingDiabetesMode()"
+        [attr.aria-busy]="isSavingDiabetesMode()" (click)="confirmDiabetesMode()">
+        @if (isSavingDiabetesMode()) { Activando... } @else { Entendido, activar }
       </button>
     </footer>
   </section>

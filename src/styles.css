@@ -75,6 +75,19 @@
   --split-sand-hover: #e3f1dc;
   --split-sand-border: #c5dec0;
   --split-sand-text: #28643e;
+
+  /* Diabetes */
+  --net-carbs-low-bg: rgba(22, 163, 74, 0.12);
+  --net-carbs-low-border: rgba(22, 163, 74, 0.28);
+  --net-carbs-low-text: #166534;
+
+  --net-carbs-medium-bg: rgba(217, 119, 6, 0.12);
+  --net-carbs-medium-border: rgba(217, 119, 6, 0.32);
+  --net-carbs-medium-text: #92400e;
+
+  --net-carbs-high-bg: rgba(220, 38, 38, 0.11);
+  --net-carbs-high-border: rgba(220, 38, 38, 0.3);
+  --net-carbs-high-text: #991b1b;
 }
 
 html.dark-theme {
@@ -163,7 +176,21 @@ html.dark-theme {
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 24px 70px rgba(0, 0, 0, 0.78);
   --backdrop-overlay: rgba(5, 7, 6, 0.8);
+
+  /*Diabetes*/
+  --net-carbs-low-bg: rgba(34, 197, 94, 0.14);
+  --net-carbs-low-border: rgba(34, 197, 94, 0.35);
+  --net-carbs-low-text: #86efac;
+
+  --net-carbs-medium-bg: rgba(245, 158, 11, 0.15);
+  --net-carbs-medium-border: rgba(245, 158, 11, 0.38);
+  --net-carbs-medium-text: #fcd34d;
+
+  --net-carbs-high-bg: rgba(239, 68, 68, 0.16);
+  --net-carbs-high-border: rgba(239, 68, 68, 0.4);
+  --net-carbs-high-text: #fca5a5;
 }
+
 html,
 body {
   margin: 0;

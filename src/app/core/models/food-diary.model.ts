@@ -1,4 +1,4 @@
-// food-diary.model.ts
+export type NetCarbsLevel = 'low' | 'medium' | 'high';
 
 export type MealType =
     | 'breakfast'
@@ -84,4 +84,10 @@ export interface CustomFoodPayload {
     carbs_100: number;
     fat_100: number;
     fiber_100: number;
+}
+
+export interface NetCarbsSummary {
+    netCarbs: number;
+    level: NetCarbsLevel;
+    label: 'Bajo' | 'Medio' | 'Alto';
 }

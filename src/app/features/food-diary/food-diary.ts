@@ -13,7 +13,8 @@ import {
   MealGroup,
   MealType,
   FoodHistoryItem,
-  CustomFoodPayload
+  CustomFoodPayload,
+  NetCarbsSummary
 } from '../../core/models/food-diary.model';
 
 type MealOption = 'breakfast' | 'lunch' | 'merienda' | 'colacion' | 'dinner' | 'other';
@@ -222,7 +223,14 @@ export class FoodDiary {
   constructor() {
     this.initializeDiary();
     this.initializeFoodSearch();
-    this.profileService.loadActiveTarget().subscribe();
+    this.profileService
+      .loadActiveTarget()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+    this.profileService
+      .loadUserProfile()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   // =========================================================
@@ -1097,15 +1105,15 @@ export class FoodDiary {
             foods.map(item =>
               item.id === food.id
                 ? {
-                    ...item,
-                    ...updatedFood,
-                    id: food.id,
-                    brand: food.brand,
-                    category: food.category,
-                    user_id: food.user_id,
-                    is_custom: true,
-                    is_custom_food: true
-                  }
+                  ...item,
+                  ...updatedFood,
+                  id: food.id,
+                  brand: food.brand,
+                  category: food.category,
+                  user_id: food.user_id,
+                  is_custom: true,
+                  is_custom_food: true
+                }
                 : item
             )
           );
@@ -1115,12 +1123,12 @@ export class FoodDiary {
             this.selectedFood.update(current =>
               current
                 ? {
-                    ...current,
-                    ...updatedFood,
-                    id: food.id,
-                    is_custom: true,
-                    is_custom_food: true
-                  }
+                  ...current,
+                  ...updatedFood,
+                  id: food.id,
+                  is_custom: true,
+                  is_custom_food: true
+                }
                 : null
             );
           }
@@ -1227,7 +1235,7 @@ export class FoodDiary {
       });
   }
 
- askAI(): void {
+  askAI(): void {
     const progress = this.macroProgress();
     if (!progress || this.isAILoading()) return;
 
@@ -1356,4 +1364,43 @@ export class FoodDiary {
 
     return fallback;
   }
+  
+  //Señales computalizadas
+
+  readonly netCarbsByGroup = computed<Record<string, NetCarbsSummary>>(() => {
+    const carbsFiberByGroup = new Map<string, { carbs: number; fiber: number }>();
+
+    for (const entry of this.diary.entries()) {
+      if (!entry.meal_group_id) continue;
+
+      const current = carbsFiberByGroup.get(entry.meal_group_id) ?? {
+        carbs: 0,
+        fiber: 0
+      };
+      current.carbs += Number(entry.carbs_g || 0);
+      current.fiber += Number(entry.fiber_g || 0);
+      carbsFiberByGroup.set(entry.meal_group_id, current);
+    }
+
+    const result: Record<string, NetCarbsSummary> = {};
+
+    for (const group of this.diary.groups()) {
+      const totals = carbsFiberByGroup.get(group.id) ?? { carbs: 0, fiber: 0 };
+      const netCarbs = Math.max(
+        0,
+        Math.round((totals.carbs - totals.fiber) * 10) / 10
+      );
+
+      if (netCarbs < 25) {
+        result[group.id] = { netCarbs, level: 'low', label: 'Bajo' };
+      } else if (netCarbs <= 45) {
+        result[group.id] = { netCarbs, level: 'medium', label: 'Medio' };
+      } else {
+        result[group.id] = { netCarbs, level: 'high', label: 'Alto' };
+      }
+    }
+
+    return result;
+  });
+
 }
