@@ -14,16 +14,22 @@ import { AppError } from '../models/app-error.model';
 import { normalizeAppError } from '../utils/error-handler.util';
 import { Subscription } from 'rxjs';
 import { SubscriptionService } from './subscription.service';
+import { Injector } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { ProfileService } from './profile.service';
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService implements OnDestroy {
   private readonly supabase = inject(SupabaseService).client;
-
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private authSubscription: { unsubscribe: () => void } | null = null;
   private authStateVersion = 0;
 
-  private resendCooldownInterval: ReturnType<typeof setInterval> | null = null;
+  private resendCooldownInterval: number | null = null;
 
   readonly session = signal<Session | null>(null);
   readonly userProfile = signal<UserProfile | null>(null);
@@ -148,12 +154,16 @@ export class AuthService implements OnDestroy {
     this.clearError();
 
     try {
-      const { error } = await this.supabase.auth.signInWithPassword(
+      const { data, error } = await this.supabase.auth.signInWithPassword(
         credentials
       );
 
       if (error) {
         throw error;
+      }
+
+      if (data.session) {
+        this.updateState(data.session);
       }
 
       return true;
@@ -230,7 +240,7 @@ export class AuthService implements OnDestroy {
 
     this.resendCooldown.set(60);
 
-    this.resendCooldownInterval = setInterval(() => {
+    this.resendCooldownInterval = window.setInterval(() => {
       const remaining = this.resendCooldown();
 
       if (remaining <= 1) {
@@ -243,8 +253,8 @@ export class AuthService implements OnDestroy {
   }
 
   private clearResendCooldown(): void {
-    if (this.resendCooldownInterval) {
-      clearInterval(this.resendCooldownInterval);
+    if (this.resendCooldownInterval !== null) {
+      window.clearInterval(this.resendCooldownInterval);
       this.resendCooldownInterval = null;
     }
 
@@ -391,5 +401,66 @@ export class AuthService implements OnDestroy {
     this.subscriptionRequest = null;
 
     this.clearResendCooldown();
+  }
+
+  /**
+   * Valida que una URL de retorno sea interna y segura.
+   */
+  sanitizeReturnUrl(url?: string | null): string | null {
+    if (!url || !url.startsWith('/') || url.startsWith('//')) {
+      return null;
+    }
+
+    if (url.startsWith('/login') || url.startsWith('/registro')) {
+      return null;
+    }
+
+    return url;
+  }
+
+  /**
+   * Decide el destino post-autenticación:
+   * - Primera vez (sin objetivo metabólico activo) -> /perfil
+   * - Usuario existente -> returnUrl válido o /nutricion
+   */
+  async resolvePostAuthDestination(
+    requestedUrl?: string | null,
+    fallback = '/nutricion'
+  ): Promise<string> {
+    const safeDestination = this.sanitizeReturnUrl(requestedUrl) ?? fallback;
+
+    try {
+      const profileService = this.injector.get(ProfileService);
+      await firstValueFrom(profileService.loadActiveTarget(), {
+        defaultValue: undefined
+      });
+
+      const activeTarget = profileService.activeTarget();
+      const hasError = Boolean(profileService.error());
+
+      if (!activeTarget && !hasError) {
+        return '/perfil';
+      }
+
+      return safeDestination;
+    } catch {
+      // Si falla la consulta, no forzamos el wizard a un usuario existente
+      return safeDestination;
+    }
+  }
+
+  /**
+   * Resuelve el destino post-login/registro y navega automáticamente.
+   */
+  async navigateAfterAuth(
+    requestedUrl?: string | null,
+    fallback = '/nutricion'
+  ): Promise<boolean> {
+    const destination = await this.resolvePostAuthDestination(
+      requestedUrl,
+      fallback
+    );
+
+    return this.router.navigateByUrl(destination);
   }
 }

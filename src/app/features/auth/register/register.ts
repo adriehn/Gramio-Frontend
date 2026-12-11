@@ -123,9 +123,8 @@ export class RegisterComponent implements OnInit {
           height_cm: Number(this.heightCm)
         });
 
-        await this.router.navigateByUrl(
-          this.getPostAuthDestination('/nutricion')
-        );
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        await this.auth.navigateAfterAuth(returnUrl);
         return;
       }
 
@@ -160,10 +159,12 @@ export class RegisterComponent implements OnInit {
 
   private getEmailConfirmationRedirect(): string {
     const redirectUrl = new URL('/login', window.location.origin);
-    const destination = this.getPostAuthDestination('/perfil');
+    const returnUrl = this.auth.sanitizeReturnUrl(
+      this.route.snapshot.queryParamMap.get('returnUrl')
+    );
 
-    if (destination !== '/perfil') {
-      redirectUrl.searchParams.set('returnUrl', destination);
+    if (returnUrl) {
+      redirectUrl.searchParams.set('returnUrl', returnUrl);
     }
 
     return redirectUrl.toString();
@@ -206,10 +207,11 @@ export class RegisterComponent implements OnInit {
     this.errorMessage.set('');
     this.auth.clearError();
     this.isSubmitting.set(true);
-
-    const success = await this.auth.signInWithGoogle(
-      this.getPostAuthDestination('/nutricion')
-    );
+    const returnUrl =
+      this.auth.sanitizeReturnUrl(
+        this.route.snapshot.queryParamMap.get('returnUrl')
+      ) ?? undefined;
+    const success = await this.auth.signInWithGoogle(returnUrl);
 
     if (!success) {
       this.errorMessage.set(
@@ -312,9 +314,8 @@ export class RegisterComponent implements OnInit {
           '¡Tu perfil fue completado correctamente!'
         );
 
-        await this.router.navigateByUrl(
-          this.getPostAuthDestination('/perfil')
-        );
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        await this.auth.navigateAfterAuth(returnUrl);
         return;
       }
 
@@ -346,9 +347,8 @@ export class RegisterComponent implements OnInit {
         '¡Tu cuenta fue creada correctamente!'
       );
 
-      await this.router.navigateByUrl(
-        this.getPostAuthDestination('/perfil')
-      );
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      await this.auth.navigateAfterAuth(returnUrl);
 
     } catch (error: unknown) {
       this.errorMessage.set(

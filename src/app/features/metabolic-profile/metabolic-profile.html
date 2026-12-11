@@ -1,4 +1,7 @@
-﻿<div class="profile-page">
+﻿<div class="profile-page"
+  [class.mobile-wizard-active]="isMobileWizardActive()"
+  [class.mobile-wizard-resolving]="!initialProfileResolved()"
+  [attr.data-wizard-step]="currentWizardStep().id">
   <header class="page-header">
     <div>
       <span class="eyebrow">GRAMIO · NUTRICIÓN PERSONALIZADA</span>
@@ -20,132 +23,179 @@
   </div>
   }
 
+  @if (!initialProfileResolved()) {
+  <div class="wizard-loading-card" role="status" aria-live="polite">
+    <strong>Preparando tu perfil metabólico...</strong>
+    <p>Estamos comprobando tu configuración guardada.</p>
+  </div>
+  }
+
+  @if (isMobileWizardActive()) {
+  <nav class="wizard-progress" aria-label="Pasos de configuración inicial">
+    <div class="wizard-progress-meta">
+      <span class="section-kicker">
+        PASO {{ currentWizardStepIndex() + 1 }} DE {{ wizardSteps().length }}
+      </span>
+      <strong>{{ currentWizardStep().title }}</strong>
+    </div>
+
+    <div class="wizard-progress-track" aria-hidden="true">
+      <div class="wizard-progress-fill" [style.width.%]="wizardProgressPct()"></div>
+    </div>
+
+    <div class="wizard-step-dots">
+      @for (step of wizardSteps(); track step.id; let idx = $index) {
+      <button type="button" class="wizard-step-dot"
+        [class.active]="idx === currentWizardStepIndex()"
+        [class.completed]="idx < currentWizardStepIndex()"
+        [disabled]="idx > currentWizardStepIndex()"
+        [attr.aria-current]="idx === currentWizardStepIndex() ? 'step' : null"
+        (click)="goToWizardStep(step.id)">
+        {{ step.shortLabel }}
+      </button>
+      }
+    </div>
+  </nav>
+  }
+
   <div class="profile-layout">
     <main class="settings-card">
       <!-- SELECTOR DE MODO -->
       <div class="mode-switcher" role="tablist" aria-label="Modo de configuración">
         <button type="button" role="tab" [attr.aria-selected]="configMode() === 'formula'"
-          [class.active]="configMode() === 'formula'" (click)="configMode.set('formula')">
+          [class.active]="configMode() === 'formula'" (click)="setConfigMode('formula')">
           Cálculo con fórmulas
         </button>
         <button type="button" role="tab" [attr.aria-selected]="configMode() === 'manual'"
-          [class.active]="configMode() === 'manual'" (click)="configMode.set('manual')">
+          [class.active]="configMode() === 'manual'" (click)="setConfigMode('manual')">
           Carga manual de macros
         </button>
       </div>
 
-      <!-- 01 · ANTROPOMETRÍA -->
-      <section class="form-section" aria-labelledby="anthropometry-title">
-        <div class="section-heading">
-          <div>
-            <span class="section-kicker">01 · TUS DATOS</span>
-            <h2 id="anthropometry-title">Antropometría</h2>
+      <!-- 01 · ANTROPOMETRÍA Y PREFERENCIAS -->
+      <section class="form-section wizard-section-anthropometry" aria-labelledby="anthropometry-title">
+        <div class="wizard-part-anthropometry">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">01 · TUS DATOS</span>
+              <h2 id="anthropometry-title">Antropometría</h2>
+            </div>
+
+            @if (configMode() === 'formula') {
+            <button type="button" class="info-button" aria-label="Información sobre las fórmulas metabólicas"
+              aria-haspopup="dialog" (click)="openModal('formula', $event)">
+              ?
+            </button>
+            }
           </div>
 
-          @if (configMode() === 'formula') {
-          <button type="button" class="info-button" aria-label="Información sobre las fórmulas metabólicas"
-            aria-haspopup="dialog" (click)="openModal('formula', $event)">
-            ?
-          </button>
-          }
-        </div>
+          <div class="fields-grid" [class.fields-grid-two]="configMode() === 'manual'">
+            <div class="field">
+              <label for="sex">Sexo</label>
+              <select id="sex" name="sex" [ngModel]="sex()" (ngModelChange)="sex.set($event)">
+                <option value="male">Masculino</option>
+                <option value="female">Femenino</option>
+              </select>
+            </div>
 
-        <div class="fields-grid" [class.fields-grid-two]="configMode() === 'manual'">
-          <div class="field">
-            <label for="sex">Sexo</label>
-            <select id="sex" name="sex" [ngModel]="sex()" (ngModelChange)="sex.set($event)">
-              <option value="male">Masculino</option>
-              <option value="female">Femenino</option>
-            </select>
-          </div>
+            <div class="field">
+              <label for="age">Edad (años)</label>
+              <input id="age" name="age" type="number" min="14" max="120" step="1" inputmode="numeric" [ngModel]="age()"
+                (ngModelChange)="setNumericSignal(age, $event)" />
+            </div>
 
-          <div class="field">
-            <label for="age">Edad (años)</label>
-            <input id="age" name="age" type="number" min="14" max="120" step="1" inputmode="numeric" [ngModel]="age()"
-              (ngModelChange)="setNumericSignal(age, $event)" />
-          </div>
+            <div class="field">
+              <label for="weight">Peso (kg)</label>
+              <input id="weight" name="weight" type="number" min="20" max="500" step="0.1" inputmode="decimal"
+                [ngModel]="weightKg()" (ngModelChange)="setNumericSignal(weightKg, $event)" />
+            </div>
 
-          <div class="field">
-            <label for="weight">Peso (kg)</label>
-            <input id="weight" name="weight" type="number" min="20" max="500" step="0.1" inputmode="decimal"
-              [ngModel]="weightKg()" (ngModelChange)="setNumericSignal(weightKg, $event)" />
-          </div>
+            <div class="field">
+              <label for="height">Altura (cm)</label>
+              <input id="height" name="height" type="number" min="80" max="250" step="0.1" inputmode="decimal"
+                [ngModel]="heightCm()" (ngModelChange)="setNumericSignal(heightCm, $event)" />
+            </div>
 
-          <div class="field">
-            <label for="height">Altura (cm)</label>
-            <input id="height" name="height" type="number" min="80" max="250" step="0.1" inputmode="decimal"
-              [ngModel]="heightCm()" (ngModelChange)="setNumericSignal(heightCm, $event)" />
-          </div>
-
-          @if (configMode() === 'formula') {
-          <div class="field">
-            <label for="bodyFat">Grasa corporal (%)</label>
-            <input id="bodyFat" name="bodyFat" type="number" min="3" max="60" step="0.1" inputmode="decimal"
-              placeholder="Opcional" [ngModel]="bodyFatPct() ?? null" (ngModelChange)="onBodyFatChange($event)" />
-            <span class="field-hint">
-              Solo se utiliza cuando corresponde a la fórmula seleccionada.
-            </span>
-          </div>
-
-          <div class="field">
-            <label for="formula">Fórmula de TMB</label>
-            <select id="formula" name="formula" [ngModel]="formula()" (ngModelChange)="formula.set($event)">
-              <option value="mifflin">Mifflin-St Jeor</option>
-              <option value="harris">Harris-Benedict</option>
-              <option value="katch">Katch-McArdle</option>
-            </select>
-          </div>
-          }
-        </div>
-
-        <div class="diabetes-toggle-box">
-          <label class="diabetes-checkbox-label" for="trackNetCarbs">
-            <input id="trackNetCarbs" name="trackNetCarbs" type="checkbox" [checked]="trackNetCarbs()"
-              [disabled]="isSavingDiabetesMode()" (click)="onDiabetesCheckboxClick($event)" />
-            <span class="diabetes-checkbox-copy">
-              <strong>Tengo diabetes / Activar aviso de carbohidratos netos</strong>
+            @if (configMode() === 'formula') {
+            <div class="field">
+              <label for="bodyFat">Grasa corporal (%)</label>
+              <input id="bodyFat" name="bodyFat" type="number" min="3" max="60" step="0.1" inputmode="decimal"
+                placeholder="Opcional" [ngModel]="bodyFatPct() ?? null" (ngModelChange)="onBodyFatChange($event)" />
               <span class="field-hint">
-                Muestra una estimación orientativa de carbohidratos netos por comida en tu Registro diario.
+                Solo se utiliza cuando corresponde a la fórmula seleccionada.
               </span>
-            </span>
-          </label>
+            </div>
+
+            <div class="field">
+              <label for="formula">Fórmula de TMB</label>
+              <select id="formula" name="formula" [ngModel]="formula()"
+                (ngModelChange)="formula.set($event); wizardStepError.set(null)">
+                <option value="mifflin">Mifflin-St Jeor</option>
+                <option value="harris">Harris-Benedict</option>
+                <option value="katch">Katch-McArdle</option>
+              </select>
+            </div>
+            }
+          </div>
         </div>
 
-        <div class="supplements-box" role="group" aria-label="Suplementación diaria">
-          <div class="supplements-heading">
-            <strong>Suplementación diaria</strong>
-            <span class="field-hint">
-              Si activás alguno, aparecerá un tilde al cerrar y guardar tu jornada en el Registro diario.
-            </span>
+        <div class="wizard-part-preferences">
+          <div class="section-heading wizard-only-heading">
+            <div>
+              <span class="section-kicker">PREFERENCIAS OPCIONALES</span>
+              <h2>Diabetes y suplementación</h2>
+            </div>
           </div>
 
-          <div class="supplements-grid">
-            <label class="diabetes-checkbox-label" for="trackProteinSupplement">
-              <input id="trackProteinSupplement" name="trackProteinSupplement" type="checkbox"
-                [checked]="trackProteinSupplement()" [disabled]="isSavingSupplements()"
-                (click)="onSupplementCheckboxClick('protein', $event)" />
+          <div class="diabetes-toggle-box">
+            <label class="diabetes-checkbox-label" for="trackNetCarbs">
+              <input id="trackNetCarbs" name="trackNetCarbs" type="checkbox" [checked]="trackNetCarbs()"
+                [disabled]="isSavingDiabetesMode()" (click)="onDiabetesCheckboxClick($event)" />
               <span class="diabetes-checkbox-copy">
-                <strong>Tomo proteína</strong>
-                <span class="field-hint">Habilita el tilde diario de proteína al cerrar el día.</span>
+                <strong>Tengo diabetes / Activar aviso de carbohidratos netos</strong>
+                <span class="field-hint">
+                  Muestra una estimación orientativa de carbohidratos netos por comida en tu Registro diario.
+                </span>
               </span>
             </label>
+          </div>
 
-            <label class="diabetes-checkbox-label" for="trackCreatineSupplement">
-              <input id="trackCreatineSupplement" name="trackCreatineSupplement" type="checkbox"
-                [checked]="trackCreatineSupplement()" [disabled]="isSavingSupplements()"
-                (click)="onSupplementCheckboxClick('creatine', $event)" />
-              <span class="diabetes-checkbox-copy">
-                <strong>Tomo creatina</strong>
-                <span class="field-hint">Habilita el tilde diario de creatina al cerrar el día.</span>
+          <div class="supplements-box" role="group" aria-label="Suplementación diaria">
+            <div class="supplements-heading">
+              <strong>Suplementación diaria</strong>
+              <span class="field-hint">
+                Si activás alguno, aparecerá un tilde al cerrar y guardar tu jornada en el Registro diario.
               </span>
-            </label>
+            </div>
+
+            <div class="supplements-grid">
+              <label class="diabetes-checkbox-label" for="trackProteinSupplement">
+                <input id="trackProteinSupplement" name="trackProteinSupplement" type="checkbox"
+                  [checked]="trackProteinSupplement()" [disabled]="isSavingSupplements()"
+                  (click)="onSupplementCheckboxClick('protein', $event)" />
+                <span class="diabetes-checkbox-copy">
+                  <strong>Tomo proteína</strong>
+                  <span class="field-hint">Habilita el tilde diario de proteína al cerrar el día.</span>
+                </span>
+              </label>
+
+              <label class="diabetes-checkbox-label" for="trackCreatineSupplement">
+                <input id="trackCreatineSupplement" name="trackCreatineSupplement" type="checkbox"
+                  [checked]="trackCreatineSupplement()" [disabled]="isSavingSupplements()"
+                  (click)="onSupplementCheckboxClick('creatine', $event)" />
+                <span class="diabetes-checkbox-copy">
+                  <strong>Tomo creatina</strong>
+                  <span class="field-hint">Habilita el tilde diario de creatina al cerrar el día.</span>
+                </span>
+              </label>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- 02 · ACTIVIDAD Y OBJETIVO (Solo en modo fórmula) -->
       @if (configMode() === 'formula') {
-      <section class="form-section" aria-labelledby="activity-title">
+      <section class="form-section wizard-section-activity" aria-labelledby="activity-title">
         <div class="section-heading">
           <div>
             <span class="section-kicker">02 · TU GASTO</span>
@@ -163,7 +213,7 @@
             <label for="activity">Nivel de actividad</label>
 
             <select id="activity" name="activity" [ngModel]="activityFactor()"
-              (ngModelChange)="activityFactor.set(+$event)">
+              (ngModelChange)="activityFactor.set(+$event); wizardStepError.set(null)">
               <option [ngValue]="1.2">Sedentaria o baja · 1,20</option>
               <option [ngValue]="1.375">Ligera · 1,375</option>
               <option [ngValue]="1.45">Ligera-moderada · 1,45</option>
@@ -211,7 +261,7 @@
       }
 
       <!-- 03 · MACRONUTRIENTES Y FIBRA -->
-      <section class="form-section" aria-labelledby="nutrients-title">
+      <section class="form-section wizard-section-nutrients" aria-labelledby="nutrients-title">
         <div class="section-heading">
           <div>
             <span class="section-kicker">
@@ -352,6 +402,28 @@
         </div>
         }
       </section>
+
+      @if (isMobileWizardActive()) {
+      <div class="wizard-footer">
+        @if (wizardStepError(); as stepErr) {
+        <div class="error-message wizard-step-error" role="alert">
+          {{ stepErr }}
+        </div>
+        }
+
+        <div class="wizard-nav" [class.single-action]="isFirstWizardStep()">
+          @if (!isFirstWizardStep()) {
+          <button type="button" class="wizard-back-button" (click)="prevWizardStep()">
+            Anterior
+          </button>
+          }
+
+          <button type="button" class="save-button wizard-next-button" (click)="nextWizardStep()">
+            {{ isBeforeSummaryStep() ? 'Finalizar' : 'Siguiente' }}
+          </button>
+        </div>
+      </div>
+      }
     </main>
 
     <!-- RESUMEN -->
@@ -364,10 +436,10 @@
           Una estimación inicial que podés ajustar según tu evolución.
         </p>
 
-        @if (isLoading() && !activeTarget() && !preview()) {
+        @if ((isLoading() || isCalculating()) && !preview()) {
         <div class="error-message" role="status" aria-live="polite">
-          <strong>Cargando tu perfil...</strong>
-          <p>Estamos recuperando tus datos y preparando el cálculo.</p>
+          <strong>{{ isCalculating() ? 'Calculando tu objetivo...' : 'Cargando tu perfil...' }}</strong>
+          <p>Estamos preparando tu TDEE estimado y tus macronutrientes.</p>
         </div>
         } @else if (preview(); as target) {
         <div class="calorie-card">
@@ -529,6 +601,21 @@
           Guardar objetivo activo
           }
         </button>
+
+        @if (isMobileWizardActive()) {
+        <div class="wizard-summary-actions">
+          <button type="button" class="wizard-back-button" (click)="prevWizardStep()"
+            [disabled]="isLoading()">
+            ← Volver a editar
+          </button>
+
+          @if (activeTarget()) {
+          <button type="button" class="wizard-exit-button" (click)="exitMobileWizard()">
+            Ver perfil completo
+          </button>
+          }
+        </div>
+        }
       </div>
     </aside>
   </div>

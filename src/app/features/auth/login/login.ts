@@ -1,8 +1,7 @@
-
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthCredentials } from '../../../core/models/auth.model';
@@ -16,7 +15,6 @@ import { AuthCredentials } from '../../../core/models/auth.model';
 })
 export class Login {
   readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
   readonly credentials: AuthCredentials = {
@@ -24,12 +22,9 @@ export class Login {
     password: ''
   };
 
-  readonly returnUrl = (() => {
-    const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    return requestedUrl?.startsWith('/') && !requestedUrl.startsWith('//')
-      ? requestedUrl
-      : null;
-  })();
+  readonly returnUrl = this.auth.sanitizeReturnUrl(
+    this.route.snapshot.queryParamMap.get('returnUrl')
+  );
 
   readonly isSubmitting = signal(false);
 
@@ -53,12 +48,7 @@ export class Login {
 
       if (success) {
         const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const destination =
-          requestedUrl?.startsWith('/') && !requestedUrl.startsWith('//')
-            ? requestedUrl
-            : '/nutricion';
-
-        await this.router.navigateByUrl(destination);
+        await this.auth.navigateAfterAuth(requestedUrl);
       }
     } finally {
       this.isSubmitting.set(false);
@@ -111,11 +101,10 @@ export class Login {
 
     this.isSubmitting.set(true);
 
-    const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     const returnUrl =
-      requestedUrl?.startsWith('/') && !requestedUrl.startsWith('//')
-        ? requestedUrl
-        : undefined;
+      this.auth.sanitizeReturnUrl(
+        this.route.snapshot.queryParamMap.get('returnUrl')
+      ) ?? undefined;
 
     const success = await this.auth.signInWithGoogle(returnUrl);
 

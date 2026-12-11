@@ -148,7 +148,7 @@ select:focus-visible {
   padding: 25px;
 }
 
-.form-section + .form-section {
+.form-section+.form-section {
   margin-top: 27px;
   padding-top: 25px;
   border-top: 1px solid var(--line-dark);
@@ -373,7 +373,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.input-with-unit > span {
+.input-with-unit>span {
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: 10px;
@@ -466,7 +466,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.calorie-number > span {
+.calorie-number>span {
   display: block;
   margin-top: 4px;
   color: var(--text-muted);
@@ -483,7 +483,7 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.calorie-context > div {
+.calorie-context>div {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -492,7 +492,7 @@ select:focus-visible {
   min-width: 0;
 }
 
-.calorie-context > div + div {
+.calorie-context>div+div {
   border-left: 1px solid var(--line-dark);
 }
 
@@ -559,11 +559,11 @@ select:focus-visible {
   font-weight: 650;
 }
 
-.macro-name > span:nth-child(2) {
+.macro-name>span:nth-child(2) {
   overflow-wrap: anywhere;
 }
 
-.macro-row > strong {
+.macro-row>strong {
   flex-shrink: 0;
   color: var(--text-body);
   font-family: 'SFMono-Regular', Consolas, monospace;
@@ -633,7 +633,7 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.summary-footer > p {
+.summary-footer>p {
   margin: 0 0 13px;
   color: var(--text-faint);
   font-size: 10px;
@@ -727,7 +727,7 @@ select:focus-visible {
   padding-left: 16px;
 }
 
-.warning-message li + li {
+.warning-message li+li {
   margin-top: 5px;
 }
 
@@ -878,13 +878,13 @@ select:focus-visible {
   background: var(--accent-amber-soft);
 }
 
-.modal-metric > span {
+.modal-metric>span {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 750;
 }
 
-.modal-metric > strong {
+.modal-metric>strong {
   color: var(--accent-amber);
   font-size: clamp(22px, 4vw, 29px);
   font-weight: 850;
@@ -893,7 +893,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.modal-metric > small {
+.modal-metric>small {
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.6;
@@ -985,25 +985,25 @@ select:focus-visible {
   font-size: 12px;
 }
 
-.energy-reference-row > span {
+.energy-reference-row>span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.energy-reference-row > strong {
+.energy-reference-row>strong {
   flex-shrink: 0;
   color: var(--text-subheading);
 }
 
-.energy-reference > p,
+.energy-reference>p,
 .modal-disclaimer {
   color: var(--text-faint);
   font-size: 10px;
   line-height: 1.7;
 }
 
-.energy-reference > p {
+.energy-reference>p {
   margin: 12px 0 0;
 }
 
@@ -1263,7 +1263,7 @@ select:focus-visible {
     min-width: 0;
   }
 
-  .macro-row > strong {
+  .macro-row>strong {
     overflow-wrap: anywhere;
     text-align: right;
   }
@@ -1334,7 +1334,7 @@ select:focus-visible {
     padding: 16px 13px;
   }
 
-  .form-section + .form-section {
+  .form-section+.form-section {
     margin-top: 22px;
     padding-top: 21px;
   }
@@ -1437,7 +1437,7 @@ select:focus-visible {
     gap: 5px;
   }
 
-  .calorie-context > div {
+  .calorie-context>div {
     flex-wrap: wrap;
     gap: 4px;
   }
@@ -1456,7 +1456,7 @@ select:focus-visible {
     font-size: 11px;
   }
 
-  .macro-row > strong {
+  .macro-row>strong {
     font-size: 11px;
   }
 
@@ -1520,7 +1520,7 @@ select:focus-visible {
     padding: 13px;
   }
 
-  .modal-metric > strong {
+  .modal-metric>strong {
     font-size: 24px;
   }
 
@@ -1584,7 +1584,7 @@ select:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .calorie-context > div + div {
+  .calorie-context>div+div {
     padding-top: 8px;
     border-top: 1px solid var(--line-dark);
     border-left: 0;
@@ -1595,13 +1595,246 @@ select:focus-visible {
     flex-wrap: wrap;
   }
 
-  .macro-row > strong {
+  .macro-row>strong {
     max-width: 100%;
     margin-left: auto;
   }
 }
 
+/* **** Wizard paso a paso en mobile (primera configuración) **** */
+
+.wizard-loading-card,
+.wizard-progress,
+.wizard-only-heading,
+.wizard-footer,
+.wizard-summary-actions {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .profile-page.mobile-wizard-resolving .profile-layout {
+    display: none;
+  }
+
+  .profile-page.mobile-wizard-resolving .wizard-loading-card {
+    display: block;
+    padding: 20px;
+    border: 1px solid var(--border-main);
+    border-radius: 16px;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .wizard-loading-card strong {
+    display: block;
+    color: var(--text-subheading);
+    font-size: 14px;
+  }
+
+  .wizard-loading-card p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .profile-page.mobile-wizard-active .wizard-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid var(--border-main);
+    border-radius: 15px;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .wizard-progress-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .wizard-progress-meta strong {
+    color: var(--text-heading);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+  }
+
+  .wizard-progress-track {
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--bg-input);
+  }
+
+  .wizard-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--brand-primary);
+    transition: width 0.25s ease;
+  }
+
+  .wizard-step-dots {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+  }
+
+  .wizard-step-dot {
+    min-height: 28px;
+    padding: 4px 2px;
+    border: 1px solid var(--border-main);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-faint);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+  }
+
+  .wizard-step-dot.completed {
+    border-color: var(--btn-green-border);
+    background: var(--btn-green-bg);
+    color: var(--btn-green-text);
+    cursor: pointer;
+  }
+
+  .wizard-step-dot.active {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary);
+    color: #fff;
+  }
+
+  .profile-page.mobile-wizard-active .wizard-footer {
+    display: block;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-dark);
+  }
+
+  .wizard-step-error {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  .wizard-nav {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 10px;
+  }
+
+  .wizard-nav.single-action {
+    grid-template-columns: 1fr;
+  }
+
+  .wizard-back-button,
+  .wizard-exit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid var(--btn-green-border);
+    border-radius: 11px;
+    background: var(--btn-green-bg);
+    color: var(--btn-green-text);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .wizard-back-button:hover:not(:disabled),
+  .wizard-exit-button:hover:not(:disabled) {
+    border-color: var(--btn-green-text);
+    background: var(--btn-green-hover);
+  }
+
+  .wizard-back-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .profile-page.mobile-wizard-active .wizard-summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* Ocultar secciones no activas y mostrar solo el paso actual */
+  .profile-page.mobile-wizard-active .mode-switcher,
+  .profile-page.mobile-wizard-active .wizard-section-anthropometry,
+  .profile-page.mobile-wizard-active .wizard-part-anthropometry,
+  .profile-page.mobile-wizard-active .wizard-part-preferences,
+  .profile-page.mobile-wizard-active .wizard-section-activity,
+  .profile-page.mobile-wizard-active .wizard-section-nutrients,
+  .profile-page.mobile-wizard-active .summary-card {
+    display: none;
+  }
+
+  .profile-page.mobile-wizard-active .form-section+.form-section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* Paso 1: Antropometría */
+  .profile-page.mobile-wizard-active[data-wizard-step='anthropometry'] .mode-switcher {
+    display: grid;
+  }
+
+  .profile-page.mobile-wizard-active[data-wizard-step='anthropometry'] .wizard-section-anthropometry,
+  .profile-page.mobile-wizard-active[data-wizard-step='anthropometry'] .wizard-part-anthropometry {
+    display: block;
+  }
+
+  /* Paso 2: Diabetes y suplementos */
+  .profile-page.mobile-wizard-active[data-wizard-step='preferences'] .wizard-section-anthropometry,
+  .profile-page.mobile-wizard-active[data-wizard-step='preferences'] .wizard-part-preferences {
+    display: block;
+  }
+
+  .profile-page.mobile-wizard-active[data-wizard-step='preferences'] .wizard-only-heading {
+    display: flex;
+  }
+
+  .profile-page.mobile-wizard-active[data-wizard-step='preferences'] .diabetes-toggle-box {
+    margin-top: 0;
+  }
+
+  /* Paso 3: Actividad y objetivo */
+  .profile-page.mobile-wizard-active[data-wizard-step='activity'] .wizard-section-activity {
+    display: block;
+  }
+
+  /* Paso 4: Macronutrientes y fibra */
+  .profile-page.mobile-wizard-active[data-wizard-step='nutrients'] .wizard-section-nutrients {
+    display: block;
+  }
+
+  /* Paso 5: Resumen (TDEE y Guardar) */
+  .profile-page.mobile-wizard-active[data-wizard-step='summary'] .settings-card {
+    display: none;
+  }
+
+  .profile-page.mobile-wizard-active[data-wizard-step='summary'] .summary-card {
+    display: flex;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

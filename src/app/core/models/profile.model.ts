@@ -5,6 +5,7 @@ export type FatMode = 'per_kg' | 'pct_kcal' | 'fixed_g';
 export type FiberMode = 'per_1000kcal' | 'fixed';
 export type ProteinMode = 'per_kg' | 'percent_kcal';
 export type ConfigMode = 'formula' | 'manual';
+export type WizardStepId = 'anthropometry' | 'preferences' | 'activity' | 'nutrients' | 'summary';
 
 export interface MetabolicInput {
   mode: ConfigMode;
@@ -46,4 +47,9 @@ export interface MacroNutrients {
   carbsG: number;
   fatG: number;
   fiberG: number;
+}
+export interface WizardStep {
+  id: WizardStepId;
+  shortLabel: string;
+  title: string;
 }

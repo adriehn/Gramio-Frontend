@@ -39,11 +39,15 @@ import {
   ConfigMode,
   GoalType,
   MetabolicInput,
-  Sex
+  Sex,
+  WizardStepId,
+  WizardStep
 } from '../../core/models/profile.model';
 import { EDUCATION_CONTENT, EducationTopic } from './metabolic-profile-education';
 import { AuthService } from '@core/services/auth.service';
 import { SupabaseService } from '../../core/services/supabase.service';
+import { ActivatedRoute, Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-metabolic-profile',
@@ -61,6 +65,8 @@ export class MetabolicProfile implements OnInit {
   private readonly nutritionApi = inject(NutritionApiService);
   private readonly authService = inject(AuthService);
   private readonly supabase = inject(SupabaseService).client;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   private readonly modalDialog = viewChild<ElementRef<HTMLElement>>('modalDialog');
   private readonly modalCloseButton = viewChild<ElementRef<HTMLButtonElement>>('modalCloseButton');
@@ -156,6 +162,48 @@ export class MetabolicProfile implements OnInit {
   readonly editBirthDate = signal<string>('');
   readonly personalDataMessage = signal<string>('');
   readonly personalDataError = signal<string>('');
+  // Wizard paso a paso en mobile (solo primera configuración)
+  readonly initialProfileResolved = signal(Boolean(this.profileService.activeTarget()));
+  readonly isMobileWizardActive = signal(false);
+  readonly currentWizardStepId = signal<WizardStepId>('anthropometry');
+  readonly wizardStepError = signal<string | null>(null);
+  readonly wizardSteps = computed<WizardStep[]>(() => {
+    const steps: WizardStep[] = [
+      { id: 'anthropometry', shortLabel: 'Datos', title: 'Antropometría' },
+      { id: 'preferences', shortLabel: 'Salud', title: 'Diabetes y suplementos' }
+    ];
+
+    if (this.configMode() === 'formula') {
+      steps.push({ id: 'activity', shortLabel: 'Actividad', title: 'Actividad y objetivo' });
+    }
+
+    steps.push(
+      { id: 'nutrients', shortLabel: 'Macros', title: 'Macronutrientes y fibra' },
+      { id: 'summary', shortLabel: 'Resumen', title: 'Tu objetivo diario' }
+    );
+
+    return steps;
+  });
+
+  readonly currentWizardStepIndex = computed(() => {
+    const steps = this.wizardSteps();
+    const index = steps.findIndex(step => step.id === this.currentWizardStepId());
+    return index >= 0 ? index : 0;
+  });
+
+  readonly currentWizardStep = computed<WizardStep>(
+    () => this.wizardSteps()[this.currentWizardStepIndex()]
+  );
+
+  readonly wizardProgressPct = computed(() => {
+    const total = this.wizardSteps().length;
+    return total > 0 ? Math.round(((this.currentWizardStepIndex() + 1) / total) * 100) : 100;
+  });
+
+  readonly isFirstWizardStep = computed(() => this.currentWizardStepIndex() === 0);
+  readonly isBeforeSummaryStep = computed(
+    () => this.currentWizardStepIndex() === this.wizardSteps().length - 2
+  );
 
   readonly currentInput = computed<MetabolicInput>(() => {
     const base = {
@@ -377,7 +425,18 @@ export class MetabolicProfile implements OnInit {
           }
 
           this.applyActiveTarget(profileAge);
+
+          const forceWizard =
+            this.route.snapshot.queryParamMap.get('wizard') === '1';
+
+          if (forceWizard || (!this.activeTarget() && !this.profileService.error())) {
+            this.isMobileWizardActive.set(true);
+            this.currentWizardStepId.set('anthropometry');
+          } else {
+            this.isMobileWizardActive.set(false);
+          }
         }),
+        finalize(() => this.initialProfileResolved.set(true)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
@@ -387,15 +446,19 @@ export class MetabolicProfile implements OnInit {
     target: WritableSignal<number | null>,
     value: string | number | null | undefined
   ): void {
+    this.wizardStepError.set(null);
     target.set(this.parseNumeric(value));
   }
 
   onBodyFatChange(value: string | number | null | undefined): void {
+    this.wizardStepError.set(null);
     const parsed = this.parseNumeric(value);
     this.bodyFatPct.set(parsed ?? undefined);
   }
 
   setGoalType(value: GoalType): void {
+    this.wizardStepError.set(null);
+    this.wizardStepError.set(null);
     this.goalType.set(value);
     const adjustment = Math.abs(this.kcalAdjustment() ?? 0);
 
@@ -409,6 +472,7 @@ export class MetabolicProfile implements OnInit {
   }
 
   onKcalAdjustmentChange(value: string | number | null | undefined): void {
+    this.wizardStepError.set(null);
     const parsed = this.parseNumeric(value);
     this.kcalAdjustment.set(parsed);
 
@@ -561,20 +625,20 @@ export class MetabolicProfile implements OnInit {
 
     const emailUpdate$ = shouldUpdateEmail
       ? from(this.authService.updateEmail(this.editEmail())).pipe(
-          map(emailSuccess => ({
-            requiresEmailConfirmation: emailSuccess,
-            emailErrorMsg: emailSuccess
-              ? ''
-              : (this.authService.currentError()?.userMessage ||
-                'No se pudo procesar el cambio de email.')
-          })),
-          catchError(() =>
-            of({
-              requiresEmailConfirmation: false,
-              emailErrorMsg: 'No se pudo procesar el cambio de email.'
-            })
-          )
+        map(emailSuccess => ({
+          requiresEmailConfirmation: emailSuccess,
+          emailErrorMsg: emailSuccess
+            ? ''
+            : (this.authService.currentError()?.userMessage ||
+              'No se pudo procesar el cambio de email.')
+        })),
+        catchError(() =>
+          of({
+            requiresEmailConfirmation: false,
+            emailErrorMsg: 'No se pudo procesar el cambio de email.'
+          })
         )
+      )
       : of({ requiresEmailConfirmation: false, emailErrorMsg: '' });
 
     emailUpdate$
@@ -650,12 +714,12 @@ export class MetabolicProfile implements OnInit {
     const manualFiberPer1000 =
       result.targetKcal > 0
         ? Math.min(
-            9999.9,
-            Math.max(
-              0,
-              Math.round((result.fiberG / (result.targetKcal / 1000)) * 10) / 10
-            )
+          9999.9,
+          Math.max(
+            0,
+            Math.round((result.fiberG / (result.targetKcal / 1000)) * 10) / 10
           )
+        )
         : 14;
 
     this.profileService
@@ -693,11 +757,17 @@ export class MetabolicProfile implements OnInit {
             fiber_g: result.fiberG
           });
         }),
-        tap(saved => {
-          if (saved) {
-            this.saveSuccess.set(true);
-            this.clearSaveSuccess$.next();
+        switchMap(saved => {
+          if (!saved) return EMPTY;
+
+          if (this.isMobileWizardActive()) {
+            this.isMobileWizardActive.set(false);
+            return from(this.router.navigate(['/nutricion']));
           }
+
+          this.saveSuccess.set(true);
+          this.clearSaveSuccess$.next();
+          return EMPTY;
         }),
         catchError((error: unknown) => {
           console.error('Error al guardar el objetivo metabólico:', error);
@@ -843,5 +913,156 @@ export class MetabolicProfile implements OnInit {
     }
 
     return calculatedAge >= 0 && calculatedAge <= 120 ? calculatedAge : null;
+  }
+
+  setConfigMode(mode: ConfigMode): void {
+    this.configMode.set(mode);
+    this.wizardStepError.set(null);
+
+    if (mode === 'manual' && this.currentWizardStepId() === 'activity') {
+      this.currentWizardStepId.set('nutrients');
+    }
+  }
+
+  nextWizardStep(): void {
+    const error = this.validateCurrentWizardStep();
+    if (error) {
+      this.wizardStepError.set(error);
+      return;
+    }
+
+    this.wizardStepError.set(null);
+    const steps = this.wizardSteps();
+    const nextIndex = this.currentWizardStepIndex() + 1;
+
+    if (nextIndex < steps.length) {
+      this.currentWizardStepId.set(steps[nextIndex].id);
+      this.scrollToTop();
+    }
+  }
+
+  prevWizardStep(): void {
+    this.wizardStepError.set(null);
+    const steps = this.wizardSteps();
+    const prevIndex = this.currentWizardStepIndex() - 1;
+
+    if (prevIndex >= 0) {
+      this.currentWizardStepId.set(steps[prevIndex].id);
+      this.scrollToTop();
+    }
+  }
+
+  goToWizardStep(stepId: WizardStepId): void {
+    const steps = this.wizardSteps();
+    const targetIndex = steps.findIndex(step => step.id === stepId);
+
+    if (targetIndex < 0 || targetIndex > this.currentWizardStepIndex()) {
+      return;
+    }
+
+    this.wizardStepError.set(null);
+    this.currentWizardStepId.set(stepId);
+    this.scrollToTop();
+  }
+
+  exitMobileWizard(): void {
+    this.wizardStepError.set(null);
+    this.isMobileWizardActive.set(false);
+    this.scrollToTop();
+  }
+
+  private validateCurrentWizardStep(): string | null {
+    switch (this.currentWizardStep().id) {
+      case 'anthropometry': {
+        const age = this.age();
+        const weight = this.weightKg();
+        const height = this.heightCm();
+
+        const validBase =
+          age !== null && Number.isInteger(age) && age >= 14 && age <= 120 &&
+          weight !== null && Number.isFinite(weight) && weight >= 20 && weight <= 500 &&
+          height !== null && Number.isFinite(height) && height >= 80 && height <= 250;
+
+        if (!validBase) {
+          return 'Completá tu edad (14–120), peso (20–500 kg) y altura (80–250 cm) para continuar.';
+        }
+
+        if (this.configMode() === 'formula') {
+          const bf = this.bodyFatPct();
+          if (
+            this.formula() === 'katch' &&
+            (bf === undefined || !Number.isFinite(bf) || bf < 3 || bf > 60)
+          ) {
+            return 'Para usar Katch-McArdle necesitás ingresar tu porcentaje de grasa corporal (3% a 60%).';
+          }
+          if (bf !== undefined && (!Number.isFinite(bf) || bf < 3 || bf > 60)) {
+            return 'El porcentaje de grasa corporal debe estar entre 3% y 60%.';
+          }
+        }
+        return null;
+      }
+
+      case 'activity': {
+        const activity = Number(this.activityFactor());
+        const adjustment = this.kcalAdjustment();
+
+        if (!Number.isFinite(activity) || activity < 1 || activity > 2.5) {
+          return 'Seleccioná un nivel de actividad válido.';
+        }
+
+        if (
+          adjustment === null ||
+          !Number.isInteger(adjustment) ||
+          adjustment < -3000 ||
+          adjustment > 3000
+        ) {
+          return 'Ingresá un ajuste calórico entero entre -3.000 y 3.000 kcal.';
+        }
+        return null;
+      }
+
+      case 'nutrients': {
+        if (this.configMode() === 'manual') {
+          const p = this.manualProteinG();
+          const c = this.manualCarbsG();
+          const f = this.manualFatG();
+          const fib = this.manualFiberG() ?? 0;
+
+          const validManual =
+            p !== null && Number.isFinite(p) && p >= 10 && p <= 600 &&
+            c !== null && Number.isFinite(c) && c >= 0 && c <= 1200 &&
+            f !== null && Number.isFinite(f) && f >= 10 && f <= 400 &&
+            Number.isFinite(fib) && fib >= 0 && fib <= 150;
+
+          if (!validManual) {
+            return 'Revisá los gramos de proteínas (10–600), carbohidratos (0–1200), grasas (10–400) y fibra (0–150).';
+          }
+          return null;
+        }
+
+        const p = this.proteinValue();
+        const f = this.fatValue();
+        const fib = this.fiberValue();
+
+        const validFormula =
+          p !== null && Number.isFinite(p) && p >= 0.8 && p <= 3.5 &&
+          f !== null && Number.isFinite(f) && f >= 0.4 && f <= 2.5 &&
+          fib !== null && Number.isFinite(fib) && fib >= 0 && fib <= 50;
+
+        if (!validFormula) {
+          return 'Revisá proteínas (0,8–3,5 g/kg), grasas (0,4–2,5 g/kg) y fibra (0–50 g/1.000 kcal).';
+        }
+        return null;
+      }
+
+      default:
+        return null;
+    }
+  }
+
+  private scrollToTop(): void {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 }
