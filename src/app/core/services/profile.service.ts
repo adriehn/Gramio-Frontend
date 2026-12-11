@@ -1,12 +1,12 @@
-
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, defer, from, of } from 'rxjs';
-import { catchError, finalize, map, switchMap } from 'rxjs';
+import { Observable, catchError, defer, finalize, from, map, of, switchMap } from 'rxjs';
 import { SupabaseService } from './supabase.service';
 import { MetabolicTargetRecord } from '../models/target.model';
 import { normalizeAppError } from '../utils/error-handler.util';
 import { AppError } from '../models/app-error.model';
 import { Sex } from '../models/profile.model';
+
+export type SupplementKey = 'protein' | 'creatine';
 
 export interface UserProfile {
   sex: Sex;
@@ -14,6 +14,8 @@ export interface UserProfile {
   birthDate: string;
   displayName: string;
   trackNetCarbs: boolean;
+  trackProteinSupplement: boolean;
+  trackCreatineSupplement: boolean;
 }
 
 @Injectable({
@@ -26,14 +28,14 @@ export class ProfileService {
   readonly isLoading = signal<boolean>(false);
   readonly error = signal<AppError | null>(null);
   readonly trackNetCarbs = signal<boolean>(false);
+  readonly trackProteinSupplement = signal<boolean>(false);
+  readonly trackCreatineSupplement = signal<boolean>(false);
 
   /**
    * Obtiene el perfil personal del usuario autenticado.
    */
   loadUserProfile(): Observable<UserProfile | null> {
-    return defer(() =>
-      from(this.supabase.auth.getUser())
-    ).pipe(
+    return defer(() => from(this.supabase.auth.getUser())).pipe(
       switchMap(({ data: { user }, error: authError }) => {
         if (authError) {
           throw authError;
@@ -46,7 +48,9 @@ export class ProfileService {
         return from(
           this.supabase
             .from('profiles')
-            .select('sex, height_cm, birth_date, display_name, track_net_carbs')
+            .select(
+              'sex, height_cm, birth_date, display_name, track_net_carbs, track_protein_supplement, track_creatine_supplement'
+            )
             .eq('id', user.id)
             .maybeSingle()
         ).pipe(
@@ -57,28 +61,34 @@ export class ProfileService {
 
             if (!data) {
               this.trackNetCarbs.set(false);
+              this.trackProteinSupplement.set(false);
+              this.trackCreatineSupplement.set(false);
               return null;
             }
 
             const trackNetCarbs = Boolean(data.track_net_carbs);
+            const trackProteinSupplement = Boolean(data.track_protein_supplement);
+            const trackCreatineSupplement = Boolean(data.track_creatine_supplement);
+
             this.trackNetCarbs.set(trackNetCarbs);
+            this.trackProteinSupplement.set(trackProteinSupplement);
+            this.trackCreatineSupplement.set(trackCreatineSupplement);
 
             return {
               sex: data.sex as Sex,
               heightCm: Number(data.height_cm),
               birthDate: data.birth_date,
               displayName: data.display_name,
-              trackNetCarbs
+              trackNetCarbs,
+              trackProteinSupplement,
+              trackCreatineSupplement
             };
           })
         );
       }),
       catchError((err: unknown) => {
         this.error.set(
-          normalizeAppError(
-            err,
-            'No se pudo cargar el perfil personal.'
-          )
+          normalizeAppError(err, 'No se pudo cargar el perfil personal.')
         );
 
         return of(null);
@@ -87,15 +97,10 @@ export class ProfileService {
   }
 
   /**
-   * Actualiza los datos personales del usuario.
+   * Actualiza los datos antropométricos base del usuario.
    */
-  saveUserProfile(
-    sex: Sex,
-    heightCm: number,
-  ): Observable<boolean> {
-    return defer(() =>
-      from(this.supabase.auth.getUser())
-    ).pipe(
+  saveUserProfile(sex: Sex, heightCm: number): Observable<boolean> {
+    return defer(() => from(this.supabase.auth.getUser())).pipe(
       switchMap(({ data: { user }, error: authError }) => {
         if (authError) {
           throw authError;
@@ -126,10 +131,7 @@ export class ProfileService {
       }),
       catchError((err: unknown) => {
         this.error.set(
-          normalizeAppError(
-            err,
-            'No se pudo guardar el perfil personal.'
-          )
+          normalizeAppError(err, 'No se pudo guardar el perfil personal.')
         );
 
         return of(false);
@@ -163,7 +165,9 @@ export class ProfileService {
         );
       }),
       catchError((err: unknown) => {
-        this.error.set(normalizeAppError(err, 'No se pudieron guardar los datos personales.'));
+        this.error.set(
+          normalizeAppError(err, 'No se pudieron guardar los datos personales.')
+        );
         return of(false);
       }),
       finalize(() => this.isLoading.set(false))
@@ -203,9 +207,7 @@ export class ProfileService {
           throw error;
         }
 
-        this.activeTarget.set(
-          data as MetabolicTargetRecord | null
-        );
+        this.activeTarget.set(data as MetabolicTargetRecord | null);
       }),
       catchError((err: unknown) => {
         this.activeTarget.set(null);
@@ -224,13 +226,10 @@ export class ProfileService {
   }
 
   /**
-     * Desactiva el objetivo anterior y guarda el nuevo de forma atómica vía RPC.
-     */
+   * Desactiva el objetivo anterior y guarda el nuevo de forma atómica vía RPC.
+   */
   saveTarget(
-    target: Omit<
-      MetabolicTargetRecord,
-      'id' | 'user_id' | 'created_at'
-    >
+    target: Omit<MetabolicTargetRecord, 'id' | 'user_id' | 'created_at'>
   ): Observable<boolean> {
     return defer(() => {
       this.isLoading.set(true);
@@ -287,8 +286,8 @@ export class ProfileService {
   }
 
   /**
- * Activa o desactiva el aviso orientativo de carbohidratos netos.
- */
+   * Activa o desactiva el aviso orientativo de carbohidratos netos.
+   */
   updateTrackNetCarbs(enabled: boolean): Observable<boolean> {
     return defer(() => {
       this.error.set(null);
@@ -323,6 +322,63 @@ export class ProfileService {
           normalizeAppError(
             err,
             'No se pudo actualizar la preferencia de carbohidratos netos.'
+          )
+        );
+        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Activa o desactiva el seguimiento diario de proteína o creatina.
+   */
+  updateSupplementPreference(
+    supplement: SupplementKey,
+    enabled: boolean
+  ): Observable<boolean> {
+    const column =
+      supplement === 'protein'
+        ? 'track_protein_supplement'
+        : 'track_creatine_supplement';
+
+    return defer(() => {
+      this.error.set(null);
+      return from(this.supabase.auth.getUser());
+    }).pipe(
+      switchMap(({ data: { user }, error: authError }) => {
+        if (authError || !user) {
+          throw authError || new Error('unauthorized');
+        }
+
+        return from(
+          this.supabase
+            .from('profiles')
+            .update({
+              [column]: enabled,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', user.id)
+        ).pipe(
+          map(({ error }) => {
+            if (error) {
+              throw error;
+            }
+
+            if (supplement === 'protein') {
+              this.trackProteinSupplement.set(enabled);
+            } else {
+              this.trackCreatineSupplement.set(enabled);
+            }
+
+            return true;
+          })
+        );
+      }),
+      catchError((err: unknown) => {
+        this.error.set(
+          normalizeAppError(
+            err,
+            'No se pudo actualizar la preferencia de suplementación.'
           )
         );
         return of(false);

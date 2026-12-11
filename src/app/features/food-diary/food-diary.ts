@@ -1,11 +1,19 @@
-import { Component, DestroyRef, HostListener, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Subject, catchError, distinctUntilChanged, finalize, of, switchMap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RecipeCreatorModal } from './recipe-creator-modal/recipe-creator-modal';
 import { ProfileService } from '../../core/services/profile.service';
-import { FoodDiaryService } from '../../core/services/food-diary.service';
+import { DailySupplementsPayload, FoodDiaryService } from '../../core/services/food-diary.service';
 import { SubscriptionService } from '@core/services/subscription.service';
 import {
   DiaryEntry,
@@ -30,10 +38,13 @@ const MEAL_OPTION_MAP: Record<MealOption, { type: MealType; label: string }> = {
 
 @Component({
   selector: 'app-food-diary',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RecipeCreatorModal],
+  imports: [DecimalPipe, FormsModule, RouterLink, RecipeCreatorModal],
   templateUrl: './food-diary.html',
-  styleUrl: './food-diary.css'
+  styleUrl: './food-diary.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'closeActionMenus()'
+  }
 })
 export class FoodDiary {
   readonly diary = inject(FoodDiaryService);
@@ -86,8 +97,10 @@ export class FoodDiary {
   readonly deleteEntryModal = signal<DiaryEntry | null>(null);
   private readonly editSearchTerms$ = new Subject<string>();
 
-  // Cierre de jornada
+  // Cierre de jornada y suplementación diaria
   readonly trainingNote = signal('');
+  readonly tookProteinToday = signal(false);
+  readonly tookCreatineToday = signal(false);
   readonly closingDay = signal(false);
 
   // Recetas personalizadas
@@ -134,6 +147,12 @@ export class FoodDiary {
   // =========================================================
   // Señales computadas
   // =========================================================
+
+  readonly hasTrackedSupplements = computed(
+    () =>
+      this.profileService.trackProteinSupplement() ||
+      this.profileService.trackCreatineSupplement()
+  );
 
   readonly filteredHistory = computed(() => {
     const filter = this.historyFilter();
@@ -220,6 +239,42 @@ export class FoodDiary {
     };
   });
 
+  readonly netCarbsByGroup = computed<Record<string, NetCarbsSummary>>(() => {
+    const carbsFiberByGroup = new Map<string, { carbs: number; fiber: number }>();
+
+    for (const entry of this.diary.entries()) {
+      if (!entry.meal_group_id) continue;
+
+      const current = carbsFiberByGroup.get(entry.meal_group_id) ?? {
+        carbs: 0,
+        fiber: 0
+      };
+      current.carbs += Number(entry.carbs_g || 0);
+      current.fiber += Number(entry.fiber_g || 0);
+      carbsFiberByGroup.set(entry.meal_group_id, current);
+    }
+
+    const result: Record<string, NetCarbsSummary> = {};
+
+    for (const group of this.diary.groups()) {
+      const totals = carbsFiberByGroup.get(group.id) ?? { carbs: 0, fiber: 0 };
+      const netCarbs = Math.max(
+        0,
+        Math.round((totals.carbs - totals.fiber) * 10) / 10
+      );
+
+      if (netCarbs < 25) {
+        result[group.id] = { netCarbs, level: 'low', label: 'Bajo' };
+      } else if (netCarbs <= 45) {
+        result[group.id] = { netCarbs, level: 'medium', label: 'Medio' };
+      } else {
+        result[group.id] = { netCarbs, level: 'high', label: 'Alto' };
+      }
+    }
+
+    return result;
+  });
+
   constructor() {
     this.initializeDiary();
     this.initializeFoodSearch();
@@ -237,7 +292,6 @@ export class FoodDiary {
   // Split Buttons & Desplegables
   // =========================================================
 
-  @HostListener('document:click')
   closeActionMenus(): void {
     if (this.openActionMenu() !== null) {
       this.openActionMenu.set(null);
@@ -716,6 +770,8 @@ export class FoodDiary {
     this.localError.set(null);
     this.diary.error.set(null);
     this.trainingNote.set('');
+    this.tookProteinToday.set(false);
+    this.tookCreatineToday.set(false);
     this.showFinishDayModal.set(true);
   }
 
@@ -730,7 +786,17 @@ export class FoodDiary {
     this.localError.set(null);
     this.closingDay.set(true);
 
-    this.diary.closeSession(this.trainingNote().trim(), this.selectedDate())
+    const supplementsTaken: DailySupplementsPayload = {
+      protein: this.profileService.trackProteinSupplement()
+        ? this.tookProteinToday()
+        : null,
+      creatine: this.profileService.trackCreatineSupplement()
+        ? this.tookCreatineToday()
+        : null
+    };
+
+    this.diary
+      .closeSession(this.trainingNote().trim(), this.selectedDate(), supplementsTaken)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.closingDay.set(false))
@@ -739,6 +805,8 @@ export class FoodDiary {
         next: () => {
           this.showFinishDayModal.set(false);
           this.trainingNote.set('');
+          this.tookProteinToday.set(false);
+          this.tookCreatineToday.set(false);
           this.selectedDate.set(this.getTodayDate());
           this.sessionClosed.set(true);
         },
@@ -1269,7 +1337,8 @@ export class FoodDiary {
           return this.diary.getAIRecommendation({ ...missing, favoriteFoods: topFoods });
         }),
         catchError(() => this.diary.getAIRecommendation(missing)),
-        finalize(() => this.isAILoading.set(false))
+        finalize(() => this.isAILoading.set(false)),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
         next: (recommendation) => this.aiRecommendation.set(recommendation),
@@ -1364,43 +1433,4 @@ export class FoodDiary {
 
     return fallback;
   }
-  
-  //Señales computalizadas
-
-  readonly netCarbsByGroup = computed<Record<string, NetCarbsSummary>>(() => {
-    const carbsFiberByGroup = new Map<string, { carbs: number; fiber: number }>();
-
-    for (const entry of this.diary.entries()) {
-      if (!entry.meal_group_id) continue;
-
-      const current = carbsFiberByGroup.get(entry.meal_group_id) ?? {
-        carbs: 0,
-        fiber: 0
-      };
-      current.carbs += Number(entry.carbs_g || 0);
-      current.fiber += Number(entry.fiber_g || 0);
-      carbsFiberByGroup.set(entry.meal_group_id, current);
-    }
-
-    const result: Record<string, NetCarbsSummary> = {};
-
-    for (const group of this.diary.groups()) {
-      const totals = carbsFiberByGroup.get(group.id) ?? { carbs: 0, fiber: 0 };
-      const netCarbs = Math.max(
-        0,
-        Math.round((totals.carbs - totals.fiber) * 10) / 10
-      );
-
-      if (netCarbs < 25) {
-        result[group.id] = { netCarbs, level: 'low', label: 'Bajo' };
-      } else if (netCarbs <= 45) {
-        result[group.id] = { netCarbs, level: 'medium', label: 'Medio' };
-      } else {
-        result[group.id] = { netCarbs, level: 'high', label: 'Alto' };
-      }
-    }
-
-    return result;
-  });
-
 }

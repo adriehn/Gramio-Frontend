@@ -97,6 +97,7 @@
           </div>
           }
         </div>
+
         <div class="diabetes-toggle-box">
           <label class="diabetes-checkbox-label" for="trackNetCarbs">
             <input id="trackNetCarbs" name="trackNetCarbs" type="checkbox" [checked]="trackNetCarbs()"
@@ -108,6 +109,37 @@
               </span>
             </span>
           </label>
+        </div>
+
+        <div class="supplements-box" role="group" aria-label="Suplementación diaria">
+          <div class="supplements-heading">
+            <strong>Suplementación diaria</strong>
+            <span class="field-hint">
+              Si activás alguno, aparecerá un tilde al cerrar y guardar tu jornada en el Registro diario.
+            </span>
+          </div>
+
+          <div class="supplements-grid">
+            <label class="diabetes-checkbox-label" for="trackProteinSupplement">
+              <input id="trackProteinSupplement" name="trackProteinSupplement" type="checkbox"
+                [checked]="trackProteinSupplement()" [disabled]="isSavingSupplements()"
+                (click)="onSupplementCheckboxClick('protein', $event)" />
+              <span class="diabetes-checkbox-copy">
+                <strong>Tomo proteína</strong>
+                <span class="field-hint">Habilita el tilde diario de proteína al cerrar el día.</span>
+              </span>
+            </label>
+
+            <label class="diabetes-checkbox-label" for="trackCreatineSupplement">
+              <input id="trackCreatineSupplement" name="trackCreatineSupplement" type="checkbox"
+                [checked]="trackCreatineSupplement()" [disabled]="isSavingSupplements()"
+                (click)="onSupplementCheckboxClick('creatine', $event)" />
+              <span class="diabetes-checkbox-copy">
+                <strong>Tomo creatina</strong>
+                <span class="field-hint">Habilita el tilde diario de creatina al cerrar el día.</span>
+              </span>
+            </label>
+          </div>
         </div>
       </section>
 
@@ -533,12 +565,10 @@
         @for (level of [
         { factor: 1.2, name: 'Sedentaria o baja', description: 'Mucho tiempo sentado y poco movimiento cotidiano.' },
         { factor: 1.375, name: 'Ligera', description: 'Algo de caminata y actividad física ligera.' },
-        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano
-        moderado-bajo.' },
+        { factor: 1.45, name: 'Ligera-moderada', description: 'Entrenamiento regular y movimiento cotidiano moderado-bajo.' },
         { factor: 1.55, name: 'Moderada', description: 'Entrenamiento frecuente y una rutina generalmente activa.' },
         { factor: 1.725, name: 'Alta', description: 'Entrenamiento intenso frecuente o trabajo físicamente exigente.' },
-        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del
-        día.' }
+        { factor: 1.9, name: 'Muy alta', description: 'Entrenamiento y actividad física exigentes durante gran parte del día.' }
         ]; track level.factor) {
         <div class="energy-reference-row">
           <span>
@@ -727,8 +757,6 @@
   </section>
 </div>
 }
-
-
 
 <!-- MODAL: AVISO DE CARBOHIDRATOS NETOS -->
 @if (isDiabetesModalOpen()) {

@@ -148,7 +148,7 @@ select:focus-visible {
   padding: 25px;
 }
 
-.form-section+.form-section {
+.form-section + .form-section {
   margin-top: 27px;
   padding-top: 25px;
   border-top: 1px solid var(--line-dark);
@@ -373,7 +373,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.input-with-unit>span {
+.input-with-unit > span {
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: 10px;
@@ -466,7 +466,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.calorie-number>span {
+.calorie-number > span {
   display: block;
   margin-top: 4px;
   color: var(--text-muted);
@@ -483,7 +483,7 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.calorie-context>div {
+.calorie-context > div {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -492,7 +492,7 @@ select:focus-visible {
   min-width: 0;
 }
 
-.calorie-context>div+div {
+.calorie-context > div + div {
   border-left: 1px solid var(--line-dark);
 }
 
@@ -559,11 +559,11 @@ select:focus-visible {
   font-weight: 650;
 }
 
-.macro-name>span:nth-child(2) {
+.macro-name > span:nth-child(2) {
   overflow-wrap: anywhere;
 }
 
-.macro-row>strong {
+.macro-row > strong {
   flex-shrink: 0;
   color: var(--text-body);
   font-family: 'SFMono-Regular', Consolas, monospace;
@@ -633,7 +633,7 @@ select:focus-visible {
   border-top: 1px solid var(--line-dark);
 }
 
-.summary-footer>p {
+.summary-footer > p {
   margin: 0 0 13px;
   color: var(--text-faint);
   font-size: 10px;
@@ -727,7 +727,7 @@ select:focus-visible {
   padding-left: 16px;
 }
 
-.warning-message li+li {
+.warning-message li + li {
   margin-top: 5px;
 }
 
@@ -878,13 +878,13 @@ select:focus-visible {
   background: var(--accent-amber-soft);
 }
 
-.modal-metric>span {
+.modal-metric > span {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 750;
 }
 
-.modal-metric>strong {
+.modal-metric > strong {
   color: var(--accent-amber);
   font-size: clamp(22px, 4vw, 29px);
   font-weight: 850;
@@ -893,7 +893,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.modal-metric>small {
+.modal-metric > small {
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.6;
@@ -985,25 +985,25 @@ select:focus-visible {
   font-size: 12px;
 }
 
-.energy-reference-row>span {
+.energy-reference-row > span {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.energy-reference-row>strong {
+.energy-reference-row > strong {
   flex-shrink: 0;
   color: var(--text-subheading);
 }
 
-.energy-reference>p,
+.energy-reference > p,
 .modal-disclaimer {
   color: var(--text-faint);
   font-size: 10px;
   line-height: 1.7;
 }
 
-.energy-reference>p {
+.energy-reference > p {
   margin: 12px 0 0;
 }
 
@@ -1022,15 +1022,42 @@ select:focus-visible {
   min-height: 44px;
 }
 
+/* **** Preferencias de diabetes y suplementación **** */
 
-/*Estilos de diabetes*/
-
-.diabetes-toggle-box {
+.diabetes-toggle-box,
+.supplements-box {
   margin-top: 16px;
   padding: 14px;
   border: 1px solid var(--border-main);
   border-radius: 12px;
   background: var(--bg-input);
+}
+
+.supplements-box {
+  margin-top: 12px;
+}
+
+.supplements-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.supplements-heading strong {
+  color: var(--text-subheading);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.supplements-heading .field-hint {
+  margin-top: 0;
+}
+
+.supplements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .diabetes-checkbox-label {
@@ -1061,6 +1088,10 @@ select:focus-visible {
   font-weight: 700;
 }
 
+.diabetes-checkbox-copy .field-hint {
+  margin-top: 0;
+}
+
 .diabetes-modal-footer {
   display: flex;
   flex-direction: column-reverse;
@@ -1088,8 +1119,6 @@ select:focus-visible {
   opacity: 0.55;
   cursor: not-allowed;
 }
-
-
 
 /* **** Animaciones **** */
 
@@ -1234,7 +1263,7 @@ select:focus-visible {
     min-width: 0;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     overflow-wrap: anywhere;
     text-align: right;
   }
@@ -1261,6 +1290,12 @@ select:focus-visible {
 
   .modal-footer {
     padding: 14px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .supplements-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1299,7 +1334,7 @@ select:focus-visible {
     padding: 16px 13px;
   }
 
-  .form-section+.form-section {
+  .form-section + .form-section {
     margin-top: 22px;
     padding-top: 21px;
   }
@@ -1402,7 +1437,7 @@ select:focus-visible {
     gap: 5px;
   }
 
-  .calorie-context>div {
+  .calorie-context > div {
     flex-wrap: wrap;
     gap: 4px;
   }
@@ -1421,7 +1456,7 @@ select:focus-visible {
     font-size: 11px;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     font-size: 11px;
   }
 
@@ -1485,7 +1520,7 @@ select:focus-visible {
     padding: 13px;
   }
 
-  .modal-metric>strong {
+  .modal-metric > strong {
     font-size: 24px;
   }
 
@@ -1549,7 +1584,7 @@ select:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .calorie-context>div+div {
+  .calorie-context > div + div {
     padding-top: 8px;
     border-top: 1px solid var(--line-dark);
     border-left: 0;
@@ -1560,14 +1595,13 @@ select:focus-visible {
     flex-wrap: wrap;
   }
 
-  .macro-row>strong {
+  .macro-row > strong {
     max-width: 100%;
     margin-left: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {

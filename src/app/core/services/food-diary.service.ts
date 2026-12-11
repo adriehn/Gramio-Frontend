@@ -16,6 +16,11 @@ import {
 } from '../models/food-diary.model';
 import { AuthService } from './auth.service';
 
+export interface DailySupplementsPayload {
+    protein: boolean | null;
+    creatine: boolean | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FoodDiaryService {
     private readonly supabase = inject(SupabaseService);
@@ -31,6 +36,10 @@ export class FoodDiaryService {
     customFoodsCacheUpdatedAt = 0;
     customFoodsCacheTtlMs = 300_000; // 5 minutos
     myCustomFoods = signal<FoodItem[]>([]);
+
+    private myRecipesCacheUpdatedAt = 0;
+    private readonly myRecipesCache = signal<FoodItem[]>([]);
+
     constructor() {
         effect(() => {
             const currentUserId = this.authService.userProfile()?.id ?? null;
@@ -47,8 +56,6 @@ export class FoodDiaryService {
             }
         });
     }
-    private myRecipesCacheUpdatedAt = 0;
-    private readonly myRecipesCache = signal<FoodItem[]>([]);
 
     readonly activeGroup = computed(
         () => this.groups().find(group => group.status === 'open') ?? null
@@ -506,7 +513,11 @@ export class FoodDiaryService {
     }
 
     // Cerrar la jornada completa mediante el backend en Express.
-    closeSession(trainingNote: string, logDate: string): Observable<void> {
+    closeSession(
+        trainingNote: string,
+        logDate: string,
+        supplementsTaken?: DailySupplementsPayload
+    ): Observable<void> {
         const session = this.session();
 
         if (!session) {
@@ -518,8 +529,10 @@ export class FoodDiaryService {
 
         return this.nutritionApiRequest<void>('/close-session', 'POST', {
             sessionId: session.id,
-            logDate: logDate,
-            trainingNote: trainingNote.trim() || null
+            logDate,
+            trainingNote: trainingNote.trim() || null,
+            tookProteinSupplement: supplementsTaken?.protein ?? null,
+            tookCreatineSupplement: supplementsTaken?.creatine ?? null
         }).pipe(
             tap(() => {
                 this.session.set(null);

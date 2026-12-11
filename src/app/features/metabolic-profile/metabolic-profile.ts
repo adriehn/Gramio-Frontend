@@ -18,6 +18,7 @@ import {
   EMPTY,
   Subject,
   catchError,
+  exhaustMap,
   finalize,
   forkJoin,
   from,
@@ -27,12 +28,11 @@ import {
   switchMap,
   tap,
   throwError,
-  timer,
-  exhaustMap
+  timer
 } from 'rxjs';
 
 import { NutritionApiService } from '../../core/services/nutrition-api.service';
-import { ProfileService } from '../../core/services/profile.service';
+import { ProfileService, SupplementKey } from '../../core/services/profile.service';
 import {
   BmrFormula,
   CalculatedTarget,
@@ -68,30 +68,38 @@ export class MetabolicProfile implements OnInit {
     viewChild<ElementRef<HTMLElement>>('personalDataModalDialog');
   private readonly personalDataCloseButton =
     viewChild<ElementRef<HTMLButtonElement>>('personalDataCloseButton');
-
-  private readonly clearSaveSuccess$ = new Subject<void>();
-  private readonly clearPersonalDataMessage$ = new Subject<void>();
-  private lastFocusedElement: HTMLElement | null = null;
-
-  private readonly isSavingTarget = signal(false);
-  private readonly isSavingPersonalData = signal(false);
-
-  //Si el usuario es Diabetico
   private readonly diabetesModalDialog =
     viewChild<ElementRef<HTMLElement>>('diabetesModalDialog');
   private readonly diabetesModalCloseButton =
     viewChild<ElementRef<HTMLButtonElement>>('diabetesModalCloseButton');
 
+  private readonly clearSaveSuccess$ = new Subject<void>();
+  private readonly clearPersonalDataMessage$ = new Subject<void>();
   private readonly saveDiabetesPreference$ = new Subject<{
     enabled: boolean;
     closeModal: boolean;
   }>();
+  private readonly saveSupplementPreference$ = new Subject<{
+    supplement: SupplementKey;
+    enabled: boolean;
+  }>();
 
+  private lastFocusedElement: HTMLElement | null = null;
+
+  private readonly isSavingTarget = signal(false);
+  private readonly isSavingPersonalData = signal(false);
+
+  // Preferencias de diabetes (carbohidratos netos)
   readonly trackNetCarbs = this.profileService.trackNetCarbs;
   readonly isDiabetesModalOpen = signal(false);
   readonly isSavingDiabetesMode = signal(false);
 
-  //google
+  // Preferencias de suplementación diaria
+  readonly trackProteinSupplement = this.profileService.trackProteinSupplement;
+  readonly trackCreatineSupplement = this.profileService.trackCreatineSupplement;
+  readonly isSavingSupplements = signal(false);
+
+  // Proveedor Google
   readonly isGoogleAuth = toSignal(
     from(this.supabase.auth.getUser()).pipe(
       map(({ data }) => data?.user?.app_metadata?.provider === 'google'),
@@ -312,6 +320,7 @@ export class MetabolicProfile implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+
     this.saveDiabetesPreference$
       .pipe(
         exhaustMap(({ enabled, closeModal }) => {
@@ -330,6 +339,20 @@ export class MetabolicProfile implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe();
+
+    this.saveSupplementPreference$
+      .pipe(
+        exhaustMap(({ supplement, enabled }) => {
+          this.isSavingSupplements.set(true);
+
+          return this.profileService
+            .updateSupplementPreference(supplement, enabled)
+            .pipe(finalize(() => this.isSavingSupplements.set(false)));
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+
     forkJoin({
       profile: this.profileService.loadUserProfile(),
       target: this.profileService.loadActiveTarget()
@@ -424,6 +447,47 @@ export class MetabolicProfile implements OnInit {
     this.restoreFocus();
   }
 
+  onDiabetesCheckboxClick(event: MouseEvent): void {
+    event.preventDefault();
+
+    if (this.isSavingDiabetesMode()) return;
+
+    if (!this.trackNetCarbs()) {
+      this.lastFocusedElement = event.currentTarget as HTMLElement;
+      this.isDiabetesModalOpen.set(true);
+      this.focusCloseButton(this.diabetesModalCloseButton);
+      return;
+    }
+
+    this.saveDiabetesPreference$.next({ enabled: false, closeModal: false });
+  }
+
+  confirmDiabetesMode(): void {
+    this.saveDiabetesPreference$.next({ enabled: true, closeModal: true });
+  }
+
+  cancelDiabetesModal(): void {
+    if (this.isSavingDiabetesMode()) return;
+    this.isDiabetesModalOpen.set(false);
+    this.restoreFocus();
+  }
+
+  onSupplementCheckboxClick(supplement: SupplementKey, event: MouseEvent): void {
+    event.preventDefault();
+
+    if (this.isSavingSupplements()) return;
+
+    const currentValue =
+      supplement === 'protein'
+        ? this.trackProteinSupplement()
+        : this.trackCreatineSupplement();
+
+    this.saveSupplementPreference$.next({
+      supplement,
+      enabled: !currentValue
+    });
+  }
+
   handleDocumentKeydown(event: KeyboardEvent): void {
     const isEducationOpen = Boolean(this.activeModal());
     const isPersonalOpen = this.isPersonalDataModalOpen();
@@ -482,10 +546,12 @@ export class MetabolicProfile implements OnInit {
 
   savePersonalData(): void {
     if (this.isLoading()) return;
+
     if (!this.editName().trim() || !this.editBirthDate()) {
       this.personalDataError.set('Completá tu nombre y fecha de nacimiento antes de guardar.');
       return;
     }
+
     this.personalDataError.set('');
     this.isSavingPersonalData.set(true);
 
@@ -495,20 +561,20 @@ export class MetabolicProfile implements OnInit {
 
     const emailUpdate$ = shouldUpdateEmail
       ? from(this.authService.updateEmail(this.editEmail())).pipe(
-        map(emailSuccess => ({
-          requiresEmailConfirmation: emailSuccess,
-          emailErrorMsg: emailSuccess
-            ? ''
-            : (this.authService.currentError()?.userMessage ||
-              'No se pudo procesar el cambio de email.')
-        })),
-        catchError(() =>
-          of({
-            requiresEmailConfirmation: false,
-            emailErrorMsg: 'No se pudo procesar el cambio de email.'
-          })
+          map(emailSuccess => ({
+            requiresEmailConfirmation: emailSuccess,
+            emailErrorMsg: emailSuccess
+              ? ''
+              : (this.authService.currentError()?.userMessage ||
+                'No se pudo procesar el cambio de email.')
+          })),
+          catchError(() =>
+            of({
+              requiresEmailConfirmation: false,
+              emailErrorMsg: 'No se pudo procesar el cambio de email.'
+            })
+          )
         )
-      )
       : of({ requiresEmailConfirmation: false, emailErrorMsg: '' });
 
     emailUpdate$
@@ -584,12 +650,12 @@ export class MetabolicProfile implements OnInit {
     const manualFiberPer1000 =
       result.targetKcal > 0
         ? Math.min(
-          9999.9,
-          Math.max(
-            0,
-            Math.round((result.fiberG / (result.targetKcal / 1000)) * 10) / 10
+            9999.9,
+            Math.max(
+              0,
+              Math.round((result.fiberG / (result.targetKcal / 1000)) * 10) / 10
+            )
           )
-        )
         : 14;
 
     this.profileService
@@ -704,9 +770,7 @@ export class MetabolicProfile implements OnInit {
     );
 
     if (!isManual) {
-      this.proteinValue.set(
-        Number(current.protein_value ?? current.protein_per_kg ?? 1.8)
-      );
+      this.proteinValue.set(Number(current.protein_per_kg ?? 1.8));
       this.fatValue.set(Number(current.fat_value ?? 0.8));
       this.fiberValue.set(Number(current.fiber_value ?? 14));
     }
@@ -745,7 +809,8 @@ export class MetabolicProfile implements OnInit {
     const fiber = Number(input.fiberValue);
 
     const validActivity = Number.isFinite(activity) && activity >= 1 && activity <= 2.5;
-    const validAdjustment = Number.isInteger(adjustment) && adjustment >= -3000 && adjustment <= 3000; const validProtein = Number.isFinite(protein) && protein >= 0.8 && protein <= 3.5;
+    const validAdjustment = Number.isInteger(adjustment) && adjustment >= -3000 && adjustment <= 3000;
+    const validProtein = Number.isFinite(protein) && protein >= 0.8 && protein <= 3.5;
     const validFat = Number.isFinite(fat) && fat >= 0.4 && fat <= 2.5;
     const validFiber = Number.isFinite(fiber) && fiber >= 0 && fiber <= 50;
 
@@ -779,45 +844,4 @@ export class MetabolicProfile implements OnInit {
 
     return calculatedAge >= 0 && calculatedAge <= 120 ? calculatedAge : null;
   }
-
-  //Handlers de UI de diabetes
-  onDiabetesCheckboxChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-
-    if (input.checked) {
-      input.checked = false;
-      this.lastFocusedElement = input;
-      this.isDiabetesModalOpen.set(true);
-      this.focusCloseButton(this.diabetesModalCloseButton);
-      return;
-    }
-
-    this.saveDiabetesPreference$.next({ enabled: false, closeModal: false });
-  }
-
-  confirmDiabetesMode(): void {
-    this.saveDiabetesPreference$.next({ enabled: true, closeModal: true });
-  }
-
-  cancelDiabetesModal(): void {
-    if (this.isSavingDiabetesMode()) return;
-    this.isDiabetesModalOpen.set(false);
-    this.restoreFocus();
-  }
-  onDiabetesCheckboxClick(event: MouseEvent): void {
-
-    event.preventDefault();
-
-    if (this.isSavingDiabetesMode()) return;
-
-    if (!this.trackNetCarbs()) {
-      this.lastFocusedElement = event.currentTarget as HTMLElement;
-      this.isDiabetesModalOpen.set(true);
-      this.focusCloseButton(this.diabetesModalCloseButton);
-      return;
-    }
-
-    this.saveDiabetesPreference$.next({ enabled: false, closeModal: false });
-  }
-
 }

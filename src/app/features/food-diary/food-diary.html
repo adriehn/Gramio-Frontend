@@ -402,8 +402,7 @@
             <div class="daily-calories daily-calories-progress">
                 <div class="calorie-header">
                     <div class="values">
-                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max)
-                            }}</strong>
+                        <strong>{{ formatNumber(progress.kcal.current) }} / {{ formatNumber(progress.kcal.max) }}</strong>
                         <small>kcal</small>
                     </div>
                 </div>
@@ -821,6 +820,30 @@
                 placeholder="Ej.: Entrenamiento de pecho y tríceps..." [ngModel]="trainingNote()"
                 (ngModelChange)="trainingNote.set($event)" [disabled]="closingDay()"></textarea>
 
+            @if (hasTrackedSupplements()) {
+            <div class="diary-supplements-check" role="group" aria-label="Suplementos del día">
+                <span class="diary-supplements-title">Suplementación de hoy</span>
+
+                @if (profileService.trackProteinSupplement()) {
+                <label class="diary-supplement-option" for="took-protein-today">
+                    <input id="took-protein-today" name="tookProteinToday" type="checkbox"
+                        [ngModel]="tookProteinToday()" (ngModelChange)="tookProteinToday.set($event)"
+                        [disabled]="closingDay()" />
+                    <span>Tomé proteína hoy</span>
+                </label>
+                }
+
+                @if (profileService.trackCreatineSupplement()) {
+                <label class="diary-supplement-option" for="took-creatine-today">
+                    <input id="took-creatine-today" name="tookCreatineToday" type="checkbox"
+                        [ngModel]="tookCreatineToday()" (ngModelChange)="tookCreatineToday.set($event)"
+                        [disabled]="closingDay()" />
+                    <span>Tomé creatina hoy</span>
+                </label>
+                }
+            </div>
+            }
+
             <div class="modal-actions">
                 <button type="button" class="secondary-button" (click)="cancelFinishDay()" [disabled]="closingDay()">
                     Seguir editando
@@ -1047,8 +1070,7 @@
                     style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid #dcebd7; border-radius: 12px; background: #fff;">
                     <div>
                         <strong style="font-size: 13px; color: #2b4e35; display: block;">{{ item.name }}</strong>
-                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado'
-                            }}</small>
+                        <small style="color: #839083; font-size: 11px;">{{ item.category || 'Alimento registrado' }}</small>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 12px; font-weight: 800; color: #32764b; display: block;">

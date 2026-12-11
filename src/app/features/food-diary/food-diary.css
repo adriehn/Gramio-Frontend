@@ -540,8 +540,6 @@ input:disabled {
     min-width: 0;
 }
 
-
-
 .food-result:hover {
     background: var(--bg-hover);
 }
@@ -1000,8 +998,6 @@ input:disabled {
     border: 1px solid var(--net-carbs-high-border);
     color: var(--net-carbs-high-text);
 }
-
-
 
 /* **** Panel resumen y asistente IA **** */
 
@@ -1632,6 +1628,47 @@ input:disabled {
     color: var(--text-muted);
     font-size: 12px;
     line-height: 1.8;
+}
+
+.diary-supplements-check {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 13px 14px;
+    border: 1px solid var(--border-main);
+    border-radius: 12px;
+    background: var(--bg-input);
+}
+
+.diary-supplements-title {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.diary-modal .diary-supplement-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.diary-modal .diary-supplement-option input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--brand-primary);
+    cursor: pointer;
 }
 
 .diary-modal:has(#training-note) .modal-actions {
