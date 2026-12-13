@@ -6,6 +6,7 @@ import { activeDiaryRedirectGuard } from './core/guards/active-diary-redirect.gu
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [activeDiaryRedirectGuard],
     loadComponent: () => import('./shared/home/home').then(m => m.Home),
     pathMatch: 'full'
   },
@@ -49,12 +50,6 @@ export const routes: Routes = [
   {
     path: 'contacto',
     loadComponent: () => import('./shared/contact/contact').then(m => m.ContactComponent)
-  },
-  {
-    path: '',
-    canActivate: [activeDiaryRedirectGuard],
-    loadComponent: () => import('./shared/home/home').then(m => m.Home),
-    pathMatch: 'full'
   },
   {
     path: '**',

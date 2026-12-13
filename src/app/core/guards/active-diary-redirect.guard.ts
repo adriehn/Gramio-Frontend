@@ -1,14 +1,14 @@
 import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router } from '@angular/router';
-import { catchError, filter, map, of, switchMap, take } from 'rxjs';
+import { catchError, filter, map, of, switchMap, take, tap } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { FoodDiaryService } from '../services/food-diary.service';
 
-let redirectedOnBoot = false;
+let initialEntryEvaluated = false;
 
 export const activeDiaryRedirectGuard: CanActivateFn = () => {
-  if (redirectedOnBoot) {
+  if (initialEntryEvaluated) {
     return true;
   }
 
@@ -27,19 +27,21 @@ export const activeDiaryRedirectGuard: CanActivateFn = () => {
     switchMap(() => {
       const userId = auth.session()?.user?.id;
       if (!userId) {
+        initialEntryEvaluated = true;
         return of(true);
       }
 
       return diaryService.hasOpenDiarySession(userId).pipe(
-        map((hasOpenDiary) => {
-          if (!hasOpenDiary) {
-            return true;
-          }
-
-          redirectedOnBoot = true;
-          return router.createUrlTree(['/nutricion']);
+        tap(() => {
+          initialEntryEvaluated = true;
         }),
-        catchError(() => of(true))
+        map((hasOpenDiary) =>
+          hasOpenDiary ? router.createUrlTree(['/nutricion']) : true
+        ),
+        catchError(() => {
+          initialEntryEvaluated = true;
+          return of(true);
+        })
       );
     })
   );
