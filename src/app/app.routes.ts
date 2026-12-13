@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { premiumGuard } from './core/guards/premium.guard';
+import { activeDiaryRedirectGuard } from './core/guards/active-diary-redirect.guard';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,12 @@ export const routes: Routes = [
   {
     path: 'contacto',
     loadComponent: () => import('./shared/contact/contact').then(m => m.ContactComponent)
+  },
+  {
+    path: '',
+    canActivate: [activeDiaryRedirectGuard],
+    loadComponent: () => import('./shared/home/home').then(m => m.Home),
+    pathMatch: 'full'
   },
   {
     path: '**',

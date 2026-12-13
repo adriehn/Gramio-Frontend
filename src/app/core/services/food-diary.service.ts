@@ -1171,4 +1171,24 @@ export class FoodDiaryService {
             payload
         );
     }
+    // Verifica si el usuario tiene una jornada abierta sin crear una nueva.
+    hasOpenDiarySession(userId: string): Observable<boolean> {
+        const currentSession = this.session();
+        if (currentSession && currentSession.user_id === userId && currentSession.status === 'open') {
+            return of(true);
+        }
+
+        return from(
+            this.supabase.client
+                .from('diary_sessions')
+                .select('id')
+                .eq('user_id', userId)
+                .eq('status', 'open')
+                .limit(1)
+                .maybeSingle()
+        ).pipe(
+            map(({ data, error }) => !error && Boolean(data?.id)),
+            catchError(() => of(false))
+        );
+    }
 }
