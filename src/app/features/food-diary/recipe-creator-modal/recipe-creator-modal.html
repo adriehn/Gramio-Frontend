@@ -60,7 +60,14 @@
           @for (food of results(); track food.id) {
           <button type="button" class="recipe-result" (click)="addFood(food)">
             <span class="recipe-result-info">
-              <strong>{{ food.name }}</strong>
+              <span class="recipe-result-title-row">
+                <strong>{{ food.name }}</strong>
+                @if (food.category === 'recipe' || food.is_recipe) {
+                <span class="user-origin-dot" title="Mi receta" aria-label="Mi receta"></span>
+                } @else if (food.is_custom_food || food.user_id) {
+                <span class="user-origin-dot" title="Mi etiqueta" aria-label="Mi etiqueta"></span>
+                }
+              </span>
               <small>
                 {{ format(food.kcal_100) }} kcal ·
                 P {{ format(food.protein_100) }} g ·
@@ -225,9 +232,10 @@
             ⓘ Guía de pesaje
           </button>
         </div>
-        
-        <p class="recipe-hint">Ajustá la pérdida de agua durante la cocción para calcular la concentración real por 100g.</p>
-        
+
+        <p class="recipe-hint">Ajustá la pérdida de agua durante la cocción para calcular la concentración real por
+          100g.</p>
+
         <div class="recipe-tabs" aria-label="Modo de rendimiento">
           <button type="button" [class.active]="yieldMode() === 'raw'" (click)="setYieldMode('raw')">
             Peso Crudo
@@ -241,22 +249,19 @@
         </div>
 
         @if (yieldMode() === 'pct') {
-          <div class="recipe-field yield-control">
-            <label>Reducción por evaporación: {{ evaporationPct() }}%</label>
-            <input type="range" min="0" max="25" step="1" 
-                   [ngModel]="evaporationPct()" 
-                   (ngModelChange)="evaporationPct.set($event)" />
-          </div>
+        <div class="recipe-field yield-control">
+          <label>Reducción por evaporación: {{ evaporationPct() }}%</label>
+          <input type="range" min="0" max="25" step="1" [ngModel]="evaporationPct()"
+            (ngModelChange)="evaporationPct.set($event)" />
+        </div>
         }
 
         @if (yieldMode() === 'manual') {
-          <div class="recipe-field yield-control">
-            <label>Peso final una vez cocinado (g)</label>
-            <input type="number" min="1" step="1"
-                   [ngModel]="manualYieldG()" 
-                   (ngModelChange)="manualYieldG.set(toNullableNumber($event))" 
-                   placeholder="Ej. 450" />
-          </div>
+        <div class="recipe-field yield-control">
+          <label>Peso final una vez cocinado (g)</label>
+          <input type="number" min="1" step="1" [ngModel]="manualYieldG()"
+            (ngModelChange)="manualYieldG.set(toNullableNumber($event))" placeholder="Ej. 450" />
+        </div>
         }
       </section>
 
@@ -279,16 +284,22 @@
 
   <!-- Modal de Guía (Overlay por encima del modal de receta) -->
   @if (showYieldInfo()) {
-    <div class="info-backdrop" (click)="showYieldInfo.set(false)">
-      <div class="info-modal" (click)="$event.stopPropagation()">
-        <h4>Guía de pesaje y cocción</h4>
-        <ul>
-          <li><strong>Carnes y horneados:</strong> Al cocinarse pierden agua (10-25%). Esto hace que sus nutrientes se <em>concentren</em> por gramo. Usá la opción <strong>Reducción %</strong>, o bien pesá la carne terminada y usá <strong>Peso Final</strong>.</li>
-          <li><strong>Arroz, pastas y legumbres:</strong> Al hervirse absorben agua, por lo que se diluyen y pesan más. La regla de oro es pesarlos siempre <strong>en seco</strong> y dejar la receta en <strong>Peso Crudo</strong>.</li>
-          <li><strong>Guisos, sopas o tartas:</strong> Ingresá todos los ingredientes en crudo. Una vez lista la comida, pesá la olla entera terminada (descontando la tara de la olla vacía) y poné ese valor exacto en <strong>Peso Final (Manual)</strong>. Es el método más exacto.</li>
-        </ul>
-        <button type="button" class="info-modal-btn" (click)="showYieldInfo.set(false)">Entendido</button>
-      </div>
+  <div class="info-backdrop" (click)="showYieldInfo.set(false)">
+    <div class="info-modal" (click)="$event.stopPropagation()">
+      <h4>Guía de pesaje y cocción</h4>
+      <ul>
+        <li><strong>Carnes y horneados:</strong> Al cocinarse pierden agua (10-25%). Esto hace que sus nutrientes se
+          <em>concentren</em> por gramo. Usá la opción <strong>Reducción %</strong>, o bien pesá la carne terminada y
+          usá <strong>Peso Final</strong>.</li>
+        <li><strong>Arroz, pastas y legumbres:</strong> Al hervirse absorben agua, por lo que se diluyen y pesan más. La
+          regla de oro es pesarlos siempre <strong>en seco</strong> y dejar la receta en <strong>Peso Crudo</strong>.
+        </li>
+        <li><strong>Guisos, sopas o tartas:</strong> Ingresá todos los ingredientes en crudo. Una vez lista la comida,
+          pesá la olla entera terminada (descontando la tara de la olla vacía) y poné ese valor exacto en <strong>Peso
+            Final (Manual)</strong>. Es el método más exacto.</li>
+      </ul>
+      <button type="button" class="info-modal-btn" (click)="showYieldInfo.set(false)">Entendido</button>
     </div>
+  </div>
   }
 </div>

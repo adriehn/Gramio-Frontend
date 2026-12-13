@@ -264,6 +264,26 @@
     background: var(--bg-hover);
 }
 
+.recipe-result-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.recipe-result-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.user-origin-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-amber);
+    box-shadow: 0 0 0 3px var(--brand-focus-ring);
+}
+
 .recipe-results button strong {
     font-size: 11px;
     overflow-wrap: anywhere;
