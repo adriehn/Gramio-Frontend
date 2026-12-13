@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router } from '@angular/router';
-import { catchError, from, map, of, switchMap, tap } from 'rxjs';
-import { SupabaseService } from '../services/supabase.service';
+import { filter, map, of, switchMap, take, tap } from 'rxjs';
+import { AuthService } from '../services/auth.service';
 import { FoodDiaryService } from '../services/food-diary.service';
 
 let initialEntryEvaluated = false;
@@ -11,29 +12,28 @@ export const activeDiaryRedirectGuard: CanActivateFn = () => {
     return true;
   }
 
-  const supabase = inject(SupabaseService).client;
+  const auth = inject(AuthService);
   const diaryService = inject(FoodDiaryService);
   const router = inject(Router);
 
-  return from(supabase.auth.getSession()).pipe(
-    switchMap(({ data, error }) => {
-      const userId = data.session?.user?.id;
-      if (error || !userId) {
+  return toObservable(auth.isLoading).pipe(
+    filter((isLoading) => !isLoading),
+    take(1),
+    switchMap(() => {
+      const userId = auth.session()?.user?.id;
+      if (!userId) {
+        initialEntryEvaluated = true;
         return of(true);
       }
 
       return diaryService.hasOpenDiarySession(userId).pipe(
+        tap(() => {
+          initialEntryEvaluated = true;
+        }),
         map((hasOpenDiary) =>
           hasOpenDiary ? router.createUrlTree(['/nutricion']) : true
         )
       );
-    }),
-    tap(() => {
-      initialEntryEvaluated = true;
-    }),
-    catchError(() => {
-      initialEntryEvaluated = true;
-      return of(true);
     })
   );
 };
