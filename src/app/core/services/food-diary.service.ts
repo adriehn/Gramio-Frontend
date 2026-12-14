@@ -31,6 +31,7 @@ export class FoodDiaryService {
     readonly entries = signal<DiaryEntry[]>([]);
     readonly loading = signal(false);
     readonly error = signal<string | null>(null);
+    private readonly openDiaryStorageKey = 'gramio_open_diary_user';
 
     // Caché en memoria de etiquetas personalizadas y recetas.
     customFoodsCacheUpdatedAt = 0;
@@ -53,6 +54,10 @@ export class FoodDiaryService {
                 this.customFoodsCacheUpdatedAt = 0;
                 this.myRecipesCache.set([]);
                 this.myRecipesCacheUpdatedAt = 0;
+
+                if (!currentUserId && typeof localStorage !== 'undefined') {
+                    localStorage.removeItem(this.openDiaryStorageKey);
+                }
             }
         });
     }
@@ -183,8 +188,12 @@ export class FoodDiaryService {
         this.error.set(null);
 
         return this.nutritionApiRequest<DiarySession>('/start-session', 'POST').pipe(
-            tap(session => this.session.set(session)),
-            switchMap(() => this.reloadSessionData()),
+            tap(session => {
+                this.session.set(session);
+                if (typeof localStorage !== 'undefined' && session.status === 'open') {
+                    localStorage.setItem(this.openDiaryStorageKey, session.user_id);
+                }
+            }), switchMap(() => this.reloadSessionData()),
             catchError(error => this.handleError(error)),
             finalize(() => this.loading.set(false))
         );
@@ -538,6 +547,9 @@ export class FoodDiaryService {
                 this.session.set(null);
                 this.groups.set([]);
                 this.entries.set([]);
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem(this.openDiaryStorageKey);
+                }
             }),
             map(() => undefined),
             catchError(error => this.handleError(error)),
@@ -1172,9 +1184,17 @@ export class FoodDiaryService {
         );
     }
     // Verifica si el usuario tiene una jornada abierta sin crear una nueva.
+    // Reemplazá hasOpenDiarySession():
     hasOpenDiarySession(userId: string): Observable<boolean> {
         const currentSession = this.session();
         if (currentSession && currentSession.user_id === userId && currentSession.status === 'open') {
+            return of(true);
+        }
+
+        if (
+            typeof localStorage !== 'undefined' &&
+            localStorage.getItem(this.openDiaryStorageKey) === userId
+        ) {
             return of(true);
         }
 
@@ -1187,7 +1207,13 @@ export class FoodDiaryService {
                 .limit(1)
                 .maybeSingle()
         ).pipe(
-            map(({ data, error }) => !error && Boolean(data?.id)),
+            map(({ data, error }) => {
+                const hasOpen = !error && Boolean(data?.id);
+                if (hasOpen && typeof localStorage !== 'undefined') {
+                    localStorage.setItem(this.openDiaryStorageKey, userId);
+                }
+                return hasOpen;
+            }),
             catchError(() => of(false))
         );
     }
